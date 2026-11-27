@@ -17,9 +17,10 @@ export const ephoraxRules = {
       message: 'Colori solo dai token (packages/tokens).',
     },
     {
-      selector: 'Literal[value=/^(rgb|rgba|hsl|hsla)\(/]',
+      selector: 'Literal[value=/^rgba?[(]/]',
       message: 'Colori solo dai token (packages/tokens).',
     },
+    { selector: 'Literal[value=/^hsla?[(]/]', message: 'Colori solo dai token (packages/tokens).' },
   ],
 };
 

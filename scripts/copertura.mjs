@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { tests } from '../sviluppo/catalogo-test.mjs';
 const blob = tests.map(t => [t.fonte, t.titolo, t.d, t.q, t.a].join(' ')).join('\n');
 const grab = (f, re) => [...new Set(readFileSync(f, 'utf8').match(re) || [])];
-const rx = (s) => s.replace(/[-]/g,'\-');
+const rx = (s) => s;
 const sets = {
   R: grab('docs/05-regole-di-business.md', /R-\d+b?/g),
   M: grab('docs/08-schermate-mobile.md', /M-\d+b?/g),
