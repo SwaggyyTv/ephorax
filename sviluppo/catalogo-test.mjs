@@ -119,7 +119,7 @@ export const tests = [
   { id: 'TC-236', tipo: 'pgTAP', t: 'T-03', file: DB + 't03-rls-core.test.sql', fonte: '07 regola 1', titolo: 'utente Auth senza profilo → NOT_AUTHENTICATED',
     d: 'utente in `auth.users` senza riga in `profiles`', q: 'chiama una RPC', a: '`NOT_AUTHENTICATED`; `select` senza righe' },
   { id: 'TC-424', tipo: 'build', t: 'T-03', file: CK + 't03-auth-config.test.ts', fonte: '15 Accesso', titolo: 'config Auth: password min 10, MFA TOTP attiva',
-    d: '`supabase/config.toml`', q: 'si legge la config', a: '`minimum_password_length = 10`, MFA TOTP abilitata in iscrizione e verifica' },
+    d: '`supabase/config.jsonc`', q: 'si legge la config', a: '`minimum_password_length = 10`, MFA TOTP abilitata in iscrizione e verifica' },
 
   // ---------------- T-04 Dati di esempio ----------------
   { id: 'TC-237', tipo: 'pgTAP', t: 'T-04', file: DB + 't04-seed.test.sql', fonte: '04 Dati di esempio, 14 T-04', titolo: 'numeri del seed',
@@ -133,7 +133,7 @@ export const tests = [
 
   // ---------------- T-05 Pacchetti condivisi ----------------
   ...['TC-01','TC-02','TC-03','TC-04','TC-05','TC-06','TC-07','TC-08','TC-09','TC-10'].map((id) => ({
-    id, tipo: 'unit', t: 'T-05', file: U + 't05-rules.test.ts', fonte: '13', titolo: ({
+    id, tipo: 'unit', t: 'T-05', file: U + 't05-rules.test.ts', fonte: '13, 05 R-02, R-04', titolo: ({
       'TC-01': 'workMinutes 07:28–19:41 con pausa 30 min → 703', 'TC-02': 'workMinutes con pausa aperta conta fino a 13:00',
       'TC-03': 'inZone 160/150/20 → in zona', 'TC-04': 'inZone 220/150/200 → fuori zona',
       'TC-05': 'conflicts overlap Luca', 'TC-06': 'conflicts rest', 'TC-07': 'conflicts cert_expiring info non contato',
@@ -263,8 +263,8 @@ export const tests = [
     d: 'admin', q: 'modifica requisiti di un tipo; nuova certificazione; parametro riposo minimo', a: 'salvati; `label_en` = `label_it`; registro `settings.updated` "Parametro rest_min_minutes: 660 → 600"' },
 
   // ---------------- T-13 Avvisi e salvataggio turni ----------------
-  { id: 'TC-39', tipo: 'pgTAP', t: 'T-13', file: DB + 't13-save-shift.test.sql', fonte: '13', titolo: 'save_shift con avvisi senza force → CONFLICTS' },
-  { id: 'TC-40', tipo: 'pgTAP', t: 'T-13', file: DB + 't13-save-shift.test.sql', fonte: '13', titolo: 'save_shift con force → shift.forced' },
+  { id: 'TC-39', tipo: 'pgTAP', t: 'T-13', file: DB + 't13-save-shift.test.sql', fonte: '13, 05 R-10', titolo: 'save_shift con avvisi senza force → CONFLICTS' },
+  { id: 'TC-40', tipo: 'pgTAP', t: 'T-13', file: DB + 't13-save-shift.test.sql', fonte: '13, 05 R-10', titolo: 'save_shift con force → shift.forced' },
   { id: 'TC-98', tipo: 'pgTAP', t: 'T-13', file: DB + 't13-save-shift.test.sql', fonte: '13', titolo: 'secondo salvataggio con updated_at vecchio → STALE' },
   { id: 'TC-99', tipo: 'pgTAP', t: 'T-13', file: DB + 't13-save-shift.test.sql', fonte: '13', titolo: 'togliere Luca da s3 → ASSIGNMENT_HAS_ENTRY' },
   { id: 'TC-296', tipo: 'integ', t: 'T-13', file: 'supabase/tests-integ/t13-conflicts-parity.test.ts', fonte: '05 R-11, 14 T-13', titolo: 'fn_conflicts SQL = conflicts() TS su 10 casi',
@@ -332,7 +332,7 @@ export const tests = [
     d: 'Giulia apre s4', q: '`punch_in`', a: '`punch.in` e `service.opened` nel registro; nessuna coordinata in `before`/`after`' },
   { id: 'TC-60', tipo: 'e2e-mobile+pwa', t: 'T-16', file: MA + 't16-tc60.yaml · ' + PW + 't16-timbra.spec.ts', fonte: '13', titolo: 'login Marco → si apre Timbra' },
   { id: 'TC-61a', tipo: 'e2e-mobile+pwa', t: 'T-16', file: MA + 't16-tc61a.yaml · ' + PW + 't16-timbra.spec.ts', fonte: '13 TC-61, 14 T-16', titolo: 'TC-61 fino a Riprendi: timbra in zona → timer → Pausa → Riprendi' },
-  { id: 'TC-63', tipo: 'e2e-mobile+pwa', t: 'T-16', file: MA + 't16-tc63.yaml · ' + PW + 't16-timbra.spec.ts', fonte: '13', titolo: 'posizione lontana → foglio fuori zona → Timbra comunque → riquadro ambra' },
+  { id: 'TC-63', tipo: 'e2e-mobile+pwa', t: 'T-16', file: MA + 't16-tc63.yaml · ' + PW + 't16-timbra.spec.ts', fonte: '13, 08 M-06', titolo: 'posizione lontana → foglio fuori zona → Timbra comunque → riquadro ambra' },
   { id: 'TC-321', tipo: 'pwa', t: 'T-16', file: PW + 't16-timbra.spec.ts', fonte: '08 M-05, 05 R-21', titolo: 'M-05 prima dell\'entrata',
     d: 'adesso ven 27 07:00, Luca su s4, Giulia non ancora entrata', q: 'Timbra; poi Giulia apre il servizio in un altro contesto; poi offline', a: 'chip zona; card ambra "Servizio non ancora aperto…" con la riga del TL senza rete; si sblocca da sola; offline "Sei offline: potrai timbrare lo stesso."' },
   { id: 'TC-322', tipo: 'unit', t: 'T-16', file: MU + 't16-location.test.ts', fonte: '12 Posizione', titolo: 'lettura della posizione',
@@ -390,7 +390,7 @@ export const tests = [
     'TC-94': 'confirm_end dell\'ultimo → servizio closed (R-32b)', 'TC-95': 'Giulia sul proprio fuori zona → FORBIDDEN, admin sì',
     'TC-110': 'save_service_report con servizio ancora open', 'TC-112': 'transfer a chi ha chiesto di finire → INVALID_STATE' })[id] })),
   { id: 'TC-64', tipo: 'e2e-mobile+pwa', t: 'T-19', file: MA + 't19-tc64.yaml · ' + PW + 't19-servizio.spec.ts', fonte: '13', titolo: 'Servizio → Era sul punto → card sparisce, badge diminuisce' },
-  { id: 'TC-65', tipo: 'e2e-mobile+pwa', t: 'T-19', file: MA + 't19-tc65.yaml · ' + PW + 't19-servizio.spec.ts', fonte: '13', titolo: 'Chiudi per tutti tranne Luca → report → note → Salva' },
+  { id: 'TC-65', tipo: 'e2e-mobile+pwa', t: 'T-19', file: MA + 't19-tc65.yaml · ' + PW + 't19-servizio.spec.ts', fonte: '13, 08 M-10, M-11', titolo: 'Chiudi per tutti tranne Luca → report → note → Salva' },
   { id: 'TC-72', tipo: 'e2e-mobile+pwa', t: 'T-19', file: MA + 't19-tc72.yaml · ' + PW + 't19-servizio.spec.ts', fonte: '13', titolo: 'Passa il ruolo: chi ha chiesto di finire non compare' },
   { id: 'TC-337', tipo: 'pgTAP', t: 'T-19', file: DB + 't19-service.test.sql', fonte: '07 close_service, 05 R-32', titolo: 'close_service',
     d: 's3 aperto', q: 'id di un altro turno; Giulia senza la propria; admin non TL; Luca', a: '`VALIDATION`; la sua aggiunta; `closed_by = admin`; `FORBIDDEN`; registro `service.closed_for`' },
@@ -451,7 +451,7 @@ export const tests = [
     d: 'timbrature di s6 e s3', q: 'motivo di 3 caratteri; orario futuro; svuotare l\'uscita di s6; sovrapposizione; pause fuori; togli il flag; Sara sulla propria con Massimiliano attivo; Luca', a: '`REASON_REQUIRED`; `FUTURE_TIME`; `VALIDATION` × 3 (con l\'elenco delle pause); `admin_corrected`, `corrected`, `time_entry.corrected` con before/after; `SELF_DECISION`; `FORBIDDEN`' },
   { id: 'TC-358', tipo: 'pgTAP', t: 'T-22', file: DB + 't22-correct.test.sql', fonte: '05 R-32b, R-40', titolo: 'correzione che chiude l\'ultima timbratura',
     d: 's3 con la sola timbratura di Luca aperta', q: 'admin corregge con l\'uscita', a: 'servizio `closed` nella stessa transazione' },
-  { id: 'TC-359', tipo: 'pgTAP', t: 'T-22', file: DB + 't22-month.test.sql', fonte: '05 R-41, R-42', titolo: 'chiusura e riapertura del mese',
+  { id: 'TC-359', tipo: 'pgTAP', t: 'T-22', file: DB + 't22-month.test.sql', fonte: '05 R-41, R-42, 07 close_month, reopen_month', titolo: 'chiusura e riapertura del mese',
     d: 'ottobre senza timbrature aperte', q: 'Luca chiude; admin chiude; riapre senza motivo; riapre; richiude; con ottobre chiuso `punch_in` offline, `save_shift`, `resolve_out_of_zone`', a: '`FORBIDDEN`; chiuso con `month.closed`; `REASON_REQUIRED`; `month.reopened`; stessa riga aggiornata; `MONTH_CLOSED` (dalla coda `{ ok: false }` e notifica admin)' },
   { id: 'TC-360', tipo: 'pgTAP', t: 'T-22', file: DB + 't22-hours.test.sql', fonte: '07 hours_report', titolo: 'hours_report',
     d: 'seed', q: 'Luca; admin senza filtri e con ogni stato', a: '`FORBIDDEN`; righe e totali operatore × progetto; filtri `out_of_zone`, `open`, `end_requested`, `corrected`, `closed_by_tl`, `clock_skew`; `worked_min` = `fn_work_minutes`' },
@@ -520,14 +520,14 @@ export const tests = [
   { id: 'TC-97', tipo: 'pgTAP', t: 'T-30', file: DB + 't30-expenses.test.sql', fonte: '13', titolo: 'invio il 26 → REPORT_TOO_EARLY, il 30 passa' },
   { id: 'TC-122', tipo: 'pgTAP', t: 'T-30', file: DB + 't30-expenses.test.sql', fonte: '13', titolo: 'file non caricato → RECEIPT_REQUIRED' },
   { id: 'TC-66', tipo: 'e2e-mobile+pwa', t: 'T-30', file: MA + 't30-tc66.yaml · ' + PW + 't30-spese.spec.ts', fonte: '13', titolo: 'Nuova spesa senza foto disabilitata; con foto → riga' },
-  { id: 'TC-67', tipo: 'e2e-mobile+pwa', t: 'T-30', file: MA + 't30-tc67.yaml · ' + PW + 't30-spese.spec.ts', fonte: '13', titolo: 'invio dall\'ultimo giorno; prima "Potrai inviarla dal 30 novembre"' },
+  { id: 'TC-67', tipo: 'e2e-mobile+pwa', t: 'T-30', file: MA + 't30-tc67.yaml · ' + PW + 't30-spese.spec.ts', fonte: '13, 08 M-15, R-74', titolo: 'invio dall\'ultimo giorno; prima "Potrai inviarla dal 30 novembre"' },
   { id: 'TC-383', tipo: 'pgTAP', t: 'T-30', file: DB + 't30-expenses.test.sql', fonte: '05 R-70, R-71, R-72', titolo: 'add_expense',
     d: 'Luca senza turno attivo', q: 'percorso diverso; importo 0 e 500001; progetto non suo; VIP-A; `device_at` 30/11 23:30 Roma inviato l\'1/12; `device_at` futuro', a: '`VALIDATION` × 4; spesa e nota del mese creata; `spent_on` = 30/11 nella nota di novembre; `FUTURE_TIME`' },
   { id: 'TC-384', tipo: 'pgTAP', t: 'T-30', file: DB + 't30-expenses.test.sql', fonte: '05 R-74, 07 8b', titolo: 'spesa dalla coda su nota inviata',
     d: 'nota di ottobre di Giulia inviata', q: '`add_expense` di ottobre con `p_offline = true`', a: '`{ ok: false, error: REPORT_LOCKED }`, `expense_late` agli admin, riga in `client_ops`' },
   { id: 'TC-385', tipo: 'pgTAP', t: 'T-30', file: DB + 't30-expenses.test.sql', fonte: '05 R-73, 07 delete_expense', titolo: 'delete_expense',
     d: 'spesa di Luca in bozza; spesa di Giulia inviata', q: 'Marco cancella quella di Luca; Luca la sua; Giulia la sua', a: '`FORBIDDEN`; cancellata e il file diventa cancellabile; `REPORT_LOCKED`' },
-  { id: 'TC-386', tipo: 'pgTAP', t: 'T-30', file: DB + 't30-reports.test.sql', fonte: '05 R-74, R-75, 06', titolo: 'send e reopen della nota',
+  { id: 'TC-386', tipo: 'pgTAP', t: 'T-30', file: DB + 't30-reports.test.sql', fonte: '05 R-74, R-75, 06, 07 send_expense_report, reopen_expense_report', titolo: 'send e reopen della nota',
     d: 'adesso lun 30/11', q: 'nota vuota; nota di un altro; nota di Luca; reopen di una `sent`; reopen di una `rejected`', a: '`REPORT_EMPTY`; `FORBIDDEN`; `sent` con righe `sent`, `expense_report_sent` agli admin, `expense_report.sent`; `INVALID_STATE`; `draft` con righe `draft`, `expense_report.reopened`' },
   { id: 'TC-387', tipo: 'unit', t: 'T-30', file: U + 't30-expenses.test.ts', fonte: '05 R-76, 02 Foto scontrino', titolo: 'totali e compressione',
     d: 'righe approvate e rifiutate, VIP e non; foto 4000×3000', q: '`totals`; `compressReceipt`', a: 'da rimborsare e da fatturare come R-76; JPEG lato lungo 1600, qualità 0.7' },
@@ -546,7 +546,7 @@ export const tests = [
   { id: 'TC-85', tipo: 'e2e-admin', t: 'T-31', file: AD + 't31-spese.spec.ts', fonte: '13', titolo: 'Note spese → togli una spunta → Approva → totali' },
   { id: 'TC-391', tipo: 'pgTAP', t: 'T-31', file: DB + 't31-decide.test.sql', fonte: '05 R-75, 06', titolo: 'decide_expense_report',
     d: 'nota di ottobre di Giulia `sent`', q: 'id di un\'altra nota; nessun id; Luca; rifiuto con motivo; decisione su nota non `sent`', a: '`VALIDATION`; `NOTHING_SELECTED`; `FORBIDDEN`; tutte `rejected`, `expense_report_decided`, `expense_report.decided`; `INVALID_STATE`' },
-  { id: 'TC-392', tipo: 'pgTAP', t: 'T-31', file: DB + 't31-nudge.test.sql', fonte: '05 R-77', titolo: 'sollecito singolo',
+  { id: 'TC-392', tipo: 'pgTAP', t: 'T-31', file: DB + 't31-nudge.test.sql', fonte: '05 R-77, 07 nudge_expense_report', titolo: 'sollecito singolo',
     d: 'nota di novembre di Luca in bozza', q: 'Massimiliano sollecita Luca; Luca sollecita', a: '`expense_nudge` "Massimiliano ti chiede di inviare la nota spese di novembre.", `last_nudged_at`, `expense.nudge`; `FORBIDDEN`' },
   { id: 'TC-393', tipo: 'pgTAP', t: 'T-31', file: DB + 't31-nudge.test.sql', fonte: '05 R-77 automatico, 11', titolo: 'job_expense_reminder',
     d: 'note di novembre in bozza con righe', q: '`job_expense_reminder()` l\'1, 2, 3 e 4 dicembre alle 09 e alle 10, due volte', a: '`expense_reminder` l\'1, 2, 3 alle 09, una volta al giorno; niente il 4 né alle 10' },

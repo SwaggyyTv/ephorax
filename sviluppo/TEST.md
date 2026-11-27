@@ -89,16 +89,16 @@ Tipi: `unit` Vitest · `pgTAP` database · `integ` RPC via supabase-js · `edge`
 
 | ID | Tipo | Cosa | Fonte | File | Accesso |
 |---|---|---|---|---|---|
-| TC-01 | unit | workMinutes 07:28–19:41 con pausa 30 min → 703 | 13 | `packages/shared/src/__tests__/t05-rules.test.ts` |  |
-| TC-02 | unit | workMinutes con pausa aperta conta fino a 13:00 | 13 | `packages/shared/src/__tests__/t05-rules.test.ts` |  |
-| TC-03 | unit | inZone 160/150/20 → in zona | 13 | `packages/shared/src/__tests__/t05-rules.test.ts` |  |
-| TC-04 | unit | inZone 220/150/200 → fuori zona | 13 | `packages/shared/src/__tests__/t05-rules.test.ts` |  |
-| TC-05 | unit | conflicts overlap Luca | 13 | `packages/shared/src/__tests__/t05-rules.test.ts` |  |
-| TC-06 | unit | conflicts rest | 13 | `packages/shared/src/__tests__/t05-rules.test.ts` |  |
-| TC-07 | unit | conflicts cert_expiring info non contato | 13 | `packages/shared/src/__tests__/t05-rules.test.ts` |  |
-| TC-08 | unit | conflicts dog_owned_by_other | 13 | `packages/shared/src/__tests__/t05-rules.test.ts` |  |
-| TC-09 | unit | conflicts k9_without_dog | 13 | `packages/shared/src/__tests__/t05-rules.test.ts` |  |
-| TC-10 | unit | formattazione 11 h 43, 11:43, 38,50 € | 13 | `packages/shared/src/__tests__/t05-rules.test.ts` |  |
+| TC-01 | unit | workMinutes 07:28–19:41 con pausa 30 min → 703 | 13, 05 R-02, R-04 | `packages/shared/src/__tests__/t05-rules.test.ts` |  |
+| TC-02 | unit | workMinutes con pausa aperta conta fino a 13:00 | 13, 05 R-02, R-04 | `packages/shared/src/__tests__/t05-rules.test.ts` |  |
+| TC-03 | unit | inZone 160/150/20 → in zona | 13, 05 R-02, R-04 | `packages/shared/src/__tests__/t05-rules.test.ts` |  |
+| TC-04 | unit | inZone 220/150/200 → fuori zona | 13, 05 R-02, R-04 | `packages/shared/src/__tests__/t05-rules.test.ts` |  |
+| TC-05 | unit | conflicts overlap Luca | 13, 05 R-02, R-04 | `packages/shared/src/__tests__/t05-rules.test.ts` |  |
+| TC-06 | unit | conflicts rest | 13, 05 R-02, R-04 | `packages/shared/src/__tests__/t05-rules.test.ts` |  |
+| TC-07 | unit | conflicts cert_expiring info non contato | 13, 05 R-02, R-04 | `packages/shared/src/__tests__/t05-rules.test.ts` |  |
+| TC-08 | unit | conflicts dog_owned_by_other | 13, 05 R-02, R-04 | `packages/shared/src/__tests__/t05-rules.test.ts` |  |
+| TC-09 | unit | conflicts k9_without_dog | 13, 05 R-02, R-04 | `packages/shared/src/__tests__/t05-rules.test.ts` |  |
+| TC-10 | unit | formattazione 11 h 43, 11:43, 38,50 € | 13, 05 R-02, R-04 | `packages/shared/src/__tests__/t05-rules.test.ts` |  |
 | TC-241 | unit | breakMinutes | 05 R-03 | `packages/shared/src/__tests__/t05-rules.test.ts` |  |
 | TC-242 | unit | haversine | 05 R-22 | `packages/shared/src/__tests__/t05-rules.test.ts` |  |
 | TC-243 | unit | posizione assente o simulata = fuori zona | 05 R-22 | `packages/shared/src/__tests__/t05-rules.test.ts` |  |
@@ -194,8 +194,8 @@ Tipi: `unit` Vitest · `pgTAP` database · `integ` RPC via supabase-js · `edge`
 
 | ID | Tipo | Cosa | Fonte | File | Accesso |
 |---|---|---|---|---|---|
-| TC-39 | pgTAP | save_shift con avvisi senza force → CONFLICTS | 13 | `supabase/tests/t13-save-shift.test.sql` |  |
-| TC-40 | pgTAP | save_shift con force → shift.forced | 13 | `supabase/tests/t13-save-shift.test.sql` |  |
+| TC-39 | pgTAP | save_shift con avvisi senza force → CONFLICTS | 13, 05 R-10 | `supabase/tests/t13-save-shift.test.sql` |  |
+| TC-40 | pgTAP | save_shift con force → shift.forced | 13, 05 R-10 | `supabase/tests/t13-save-shift.test.sql` |  |
 | TC-98 | pgTAP | secondo salvataggio con updated_at vecchio → STALE | 13 | `supabase/tests/t13-save-shift.test.sql` |  |
 | TC-99 | pgTAP | togliere Luca da s3 → ASSIGNMENT_HAS_ENTRY | 13 | `supabase/tests/t13-save-shift.test.sql` |  |
 | TC-296 | integ | fn_conflicts SQL = conflicts() TS su 10 casi | 05 R-11, 14 T-13 | `supabase/tests-integ/t13-conflicts-parity.test.ts` |  |
@@ -247,7 +247,7 @@ Tipi: `unit` Vitest · `pgTAP` database · `integ` RPC via supabase-js · `edge`
 | TC-320 | pgTAP | registro dell'entrata senza coordinate | 05 R-90, 15 Dati | `supabase/tests/t16-punch.test.sql` |  |
 | TC-60 | e2e-mobile+pwa | login Marco → si apre Timbra | 13 | `apps/mobile/e2e/maestro/t16-tc60.yaml · apps/mobile/e2e/pwa/t16-timbra.spec.ts` |  |
 | TC-61a | e2e-mobile+pwa | TC-61 fino a Riprendi: timbra in zona → timer → Pausa → Riprendi | 13 TC-61, 14 T-16 | `apps/mobile/e2e/maestro/t16-tc61a.yaml · apps/mobile/e2e/pwa/t16-timbra.spec.ts` |  |
-| TC-63 | e2e-mobile+pwa | posizione lontana → foglio fuori zona → Timbra comunque → riquadro ambra | 13 | `apps/mobile/e2e/maestro/t16-tc63.yaml · apps/mobile/e2e/pwa/t16-timbra.spec.ts` |  |
+| TC-63 | e2e-mobile+pwa | posizione lontana → foglio fuori zona → Timbra comunque → riquadro ambra | 13, 08 M-06 | `apps/mobile/e2e/maestro/t16-tc63.yaml · apps/mobile/e2e/pwa/t16-timbra.spec.ts` |  |
 | TC-321 | pwa | M-05 prima dell'entrata | 08 M-05, 05 R-21 | `apps/mobile/e2e/pwa/t16-timbra.spec.ts` |  |
 | TC-322 | unit | lettura della posizione | 12 Posizione | `apps/mobile/src/__tests__/t16-location.test.ts` |  |
 
@@ -302,7 +302,7 @@ Tipi: `unit` Vitest · `pgTAP` database · `integ` RPC via supabase-js · `edge`
 | TC-110 | pgTAP | save_service_report con servizio ancora open | 13 | `supabase/tests/t19-service.test.sql` |  |
 | TC-112 | pgTAP | transfer a chi ha chiesto di finire → INVALID_STATE | 13 | `supabase/tests/t19-service.test.sql` |  |
 | TC-64 | e2e-mobile+pwa | Servizio → Era sul punto → card sparisce, badge diminuisce | 13 | `apps/mobile/e2e/maestro/t19-tc64.yaml · apps/mobile/e2e/pwa/t19-servizio.spec.ts` |  |
-| TC-65 | e2e-mobile+pwa | Chiudi per tutti tranne Luca → report → note → Salva | 13 | `apps/mobile/e2e/maestro/t19-tc65.yaml · apps/mobile/e2e/pwa/t19-servizio.spec.ts` |  |
+| TC-65 | e2e-mobile+pwa | Chiudi per tutti tranne Luca → report → note → Salva | 13, 08 M-10, M-11 | `apps/mobile/e2e/maestro/t19-tc65.yaml · apps/mobile/e2e/pwa/t19-servizio.spec.ts` |  |
 | TC-72 | e2e-mobile+pwa | Passa il ruolo: chi ha chiesto di finire non compare | 13 | `apps/mobile/e2e/maestro/t19-tc72.yaml · apps/mobile/e2e/pwa/t19-servizio.spec.ts` |  |
 | TC-337 | pgTAP | close_service | 07 close_service, 05 R-32 | `supabase/tests/t19-service.test.sql` |  |
 | TC-338 | pgTAP | TL rimasto solo | 05 R-31 | `supabase/tests/t19-service.test.sql` |  |
@@ -354,7 +354,7 @@ Tipi: `unit` Vitest · `pgTAP` database · `integ` RPC via supabase-js · `edge`
 | TC-84 | e2e-admin | Chiudi novembre → Correggi sparisce → Riapri con motivo | 13 | `apps/admin/e2e/t22-ore.spec.ts` |  |
 | TC-357 | pgTAP | correct_time_entry | 05 R-40, D-17 | `supabase/tests/t22-correct.test.sql` |  |
 | TC-358 | pgTAP | correzione che chiude l'ultima timbratura | 05 R-32b, R-40 | `supabase/tests/t22-correct.test.sql` |  |
-| TC-359 | pgTAP | chiusura e riapertura del mese | 05 R-41, R-42 | `supabase/tests/t22-month.test.sql` |  |
+| TC-359 | pgTAP | chiusura e riapertura del mese | 05 R-41, R-42, 07 close_month, reopen_month | `supabase/tests/t22-month.test.sql` |  |
 | TC-360 | pgTAP | hours_report | 07 hours_report | `supabase/tests/t22-hours.test.sql` |  |
 | TC-361 | pwa | M-27 Ore di oggi | 08 M-27 | `apps/mobile/e2e/pwa/t22-ore.spec.ts` |  |
 | TC-362 | e2e-admin | A-09 riquadri e filtri | 09 A-09 | `apps/admin/e2e/t22-ore.spec.ts` |  |
@@ -415,11 +415,11 @@ Tipi: `unit` Vitest · `pgTAP` database · `integ` RPC via supabase-js · `edge`
 | TC-97 | pgTAP | invio il 26 → REPORT_TOO_EARLY, il 30 passa | 13 | `supabase/tests/t30-expenses.test.sql` |  |
 | TC-122 | pgTAP | file non caricato → RECEIPT_REQUIRED | 13 | `supabase/tests/t30-expenses.test.sql` |  |
 | TC-66 | e2e-mobile+pwa | Nuova spesa senza foto disabilitata; con foto → riga | 13 | `apps/mobile/e2e/maestro/t30-tc66.yaml · apps/mobile/e2e/pwa/t30-spese.spec.ts` |  |
-| TC-67 | e2e-mobile+pwa | invio dall'ultimo giorno; prima "Potrai inviarla dal 30 novembre" | 13 | `apps/mobile/e2e/maestro/t30-tc67.yaml · apps/mobile/e2e/pwa/t30-spese.spec.ts` |  |
+| TC-67 | e2e-mobile+pwa | invio dall'ultimo giorno; prima "Potrai inviarla dal 30 novembre" | 13, 08 M-15, R-74 | `apps/mobile/e2e/maestro/t30-tc67.yaml · apps/mobile/e2e/pwa/t30-spese.spec.ts` |  |
 | TC-383 | pgTAP | add_expense | 05 R-70, R-71, R-72 | `supabase/tests/t30-expenses.test.sql` |  |
 | TC-384 | pgTAP | spesa dalla coda su nota inviata | 05 R-74, 07 8b | `supabase/tests/t30-expenses.test.sql` |  |
 | TC-385 | pgTAP | delete_expense | 05 R-73, 07 delete_expense | `supabase/tests/t30-expenses.test.sql` |  |
-| TC-386 | pgTAP | send e reopen della nota | 05 R-74, R-75, 06 | `supabase/tests/t30-reports.test.sql` |  |
+| TC-386 | pgTAP | send e reopen della nota | 05 R-74, R-75, 06, 07 send_expense_report, reopen_expense_report | `supabase/tests/t30-reports.test.sql` |  |
 | TC-387 | unit | totali e compressione | 05 R-76, 02 Foto scontrino | `packages/shared/src/__tests__/t30-expenses.test.ts` |  |
 | TC-388 | pwa | M-13 stati | 08 M-13 | `apps/mobile/e2e/pwa/t30-spese.spec.ts` |  |
 | TC-389 | pwa | M-14 progetto | 08 M-14 | `apps/mobile/e2e/pwa/t30-spese.spec.ts` |  |
@@ -435,7 +435,7 @@ Tipi: `unit` Vitest · `pgTAP` database · `integ` RPC via supabase-js · `edge`
 | TC-96 | pgTAP | Sara sulla propria nota → SELF_DECISION | 13 | `supabase/tests/t31-decide.test.sql` |  |
 | TC-85 | e2e-admin | Note spese → togli una spunta → Approva → totali | 13 | `apps/admin/e2e/t31-spese.spec.ts` |  |
 | TC-391 | pgTAP | decide_expense_report | 05 R-75, 06 | `supabase/tests/t31-decide.test.sql` |  |
-| TC-392 | pgTAP | sollecito singolo | 05 R-77 | `supabase/tests/t31-nudge.test.sql` |  |
+| TC-392 | pgTAP | sollecito singolo | 05 R-77, 07 nudge_expense_report | `supabase/tests/t31-nudge.test.sql` |  |
 | TC-393 | pgTAP | job_expense_reminder | 05 R-77 automatico, 11 | `supabase/tests/t31-nudge.test.sql` |  |
 | TC-394 | edge | export-expenses | 07 export-expenses | `supabase/functions/_tests/t31-export-expenses.test.ts` |  |
 | TC-395 | pwa | M-25 e M-26 | 08 M-25, M-26 | `apps/mobile/e2e/pwa/t31-approva.spec.ts` |  |

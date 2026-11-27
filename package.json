@@ -1,0 +1,38 @@
+{
+  "name": "ephorax",
+  "private": true,
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=22"
+  },
+  "type": "module",
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:checks": "vitest run --project checks",
+    "test:catalog": "node scripts/catalogo.mjs check",
+    "test:gate": "node scripts/test-gate.mjs",
+    "test:all": "node scripts/test-all.mjs",
+    "catalog:md": "node scripts/catalogo.mjs md",
+    "db:start": "supabase start",
+    "db:reset": "supabase db reset",
+    "db:test": "supabase test db",
+    "db:types": "supabase gen types typescript --local > packages/shared/src/db.types.ts",
+    "db:seed-passwords": "node supabase/scripts/seed-passwords.mjs",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.15.0",
+    "eslint-config-prettier": "^10.1.0",
+    "globals": "^16.0.0",
+    "prettier": "^3.10.1",
+    "supabase": "^3.4.0",
+    "turbo": "^2.11.13",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

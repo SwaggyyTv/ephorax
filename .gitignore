@@ -9,3 +9,6 @@ out/
 .expo/
 supabase/.temp/
 *.log
+supabase/seed.local.md
+playwright-report/
+test-results/
