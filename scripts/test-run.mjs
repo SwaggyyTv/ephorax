@@ -15,6 +15,8 @@ const LAYER_OF = (tipo, file) => {
   if (file.startsWith('apps/mobile/e2e/pwa/')) return 'pwa';
   if (file.startsWith('apps/mobile/e2e/maestro/')) return 'maestro';
   if (tipo === 'build') return 'build';
+  // controlli 'ci' scritti in Vitest che leggono il DB locale (es. TC-207 db:types): vanno con lo stack Supabase
+  if (tipo === 'ci' && file.endsWith('.test.ts')) return 'integ';
   if (file.endsWith('.test.ts')) return 'unit';
   return null; // ci, manuale, workflow
 };
