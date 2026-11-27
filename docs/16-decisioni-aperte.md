@@ -5,11 +5,14 @@ Domande che il codice non può risolvere da solo. Finché una decisione è apert
 | # | Domanda | Default fino alla decisione | Documento |
 |---|---|---|---|
 | D-23 | Per il commercialista: come archivio fiscale delle spese basta il PDF mensile (elenco + foto degli scontrini così come le salva l'app, JPEG 1600 px), senza i file delle foto? E le foto sono abbastanza leggibili? (Il 27/11 la riduzione a 1000 px è stata tolta: costava troppa CPU sul server, vedi `18` #54. Nel PDF ora c'è la stessa foto salvata.) | Finché non risponde, le foto originali si cancellano solo dopo la conferma dell'admin (R-78); prima del primo cancellamento va mostrato a lui un PDF di prova | 05 R-78, 15 |
-| D-25 | **Mappe.** react-native-maps non funziona sulla PWA e il pannello non aveva una libreria di mappe | Telefono: nessuna mappa, schema SVG del raggio e **Apri in Mappe** (Apple Mappe o Google Maps). Pannello: Leaflet con le tile gratuite di OpenStreetMap, senza chiave (le tile fanno sapere a OpenStreetMap quale zona si guarda, non il nome del cliente). Alternativa con chiave e costi: Mapbox o Google Maps | 02, 08 M-03, M-22b, 09 A-13, 10, 15 |
-| D-26 | **Pannello come sito statico** (Next.js `output: 'export'`) al posto di OpenNext. Il pannello legge tutto dal browser, quindi il server non serve: spariscono i limiti di 3 MB e di 10 ms di CPU del piano Free, le richieste sono gratuite e senza limite, il deploy è più semplice. In cambio: niente middleware (le intestazioni vanno in `_headers`), niente rotte dinamiche (`/operatori/scheda?id=`), CSP con `unsafe-inline` (`15`) | Sito statico. Si torna a OpenNext solo se servirà codice lato server nel pannello | 02, 09, 14 T-01 e T-07, 15 |
-| D-27 | **Email di sistema** (inviti, reset password). L'SMTP predefinito di Supabase invia solo ai membri del team Supabase, con un limite di poche email all'ora | Casella `noreply@k9pro.it` su Aruba usata come SMTP da Supabase Auth (va creata). Alternativa: Resend, gratis fino a 3.000 email al mese, con record DNS da aggiungere su Aruba | 02, 15, 13 |
 
 ## Decisioni prese
+
+Risposte di Andrea del 27/11/2026 (Parte A dello sviluppo, `sviluppo/RISPOSTE.md`):
+- **D-24, sottodominio Cloudflare**: `k9pro`. Indirizzi: `ephorax-app.k9pro.workers.dev`, `ephorax-admin.k9pro.workers.dev`, staging `ephorax-app-staging.k9pro.workers.dev`, `ephorax-admin-staging.k9pro.workers.dev`.
+- **D-25 Mappe**: confermato il default. Telefono: schema SVG del raggio e **Apri in Mappe**. Pannello: Leaflet con le tile di OpenStreetMap.
+- **D-26 Pannello statico**: confermato il default (Next.js `output: 'export'`).
+- **D-27 Email di sistema**: confermato il default, SMTP con la casella `noreply@k9pro.it` di Aruba.
 
 Risposte di Andrea del 26/11/2026:
 - **D-02 iPhone**: primo rilascio gratuito come **PWA** (app installata dal sito, senza App Store né account Apple Developer), costruita dallo **stesso codice Expo** con l'export web. Android resta APK nativo (D-03). Vedi `02` (Target), `08` M-00, `12`. Si passa all'app nativa su iPhone (account Developer, 99 $ l'anno) quando servono SOS con allarme anche in silenzioso o se le notifiche web non bastano.
