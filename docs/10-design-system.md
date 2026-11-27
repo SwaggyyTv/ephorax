@@ -81,7 +81,7 @@ Supporta il testo grande di sistema fino al 200%: niente altezze fisse sui conte
 | **Tab bar** | vedi sotto |
 | **Badge** | cerchio `bad`, numero bianco 10/700, min 17×17, bordo 2 px del colore della barra |
 | **Avatar** | cerchio 34–40 con iniziali 13/600; `ink` per il TL, `surface-2` per gli altri |
-| **Map preview** | mappa statica in grigi, cerchio del raggio tratteggiato `ink` 1.2 px con riempimento `ink` 6%, punto `ink` con bordo bianco |
+| **Radius schema** (era Map preview) | schema SVG, non una mappa (D-25): sfondo `surface-2` con una griglia leggera `line`, cerchio del raggio tratteggiato `ink` 1.2 px con riempimento `ink` 6%, punto `ink` con bordo bianco, etichetta "raggio {r} m" `footnote muted`. Sotto, pulsante secondario **Apri in Mappe**. Nel pannello (A-13) al suo posto c'è la mappa Leaflet, in grigi (tile con filtro `grayscale(1)`), con lo stesso cerchio |
 | **KPI** | numero `kpi` + etichetta `footnote muted` |
 | **Empty / error** | testo `callout muted` centrato; errore con pulsante secondario Riprova |
 

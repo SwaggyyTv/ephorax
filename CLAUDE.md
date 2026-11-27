@@ -2,7 +2,7 @@ Sviluppo in corso: prima di tutto leggi `sviluppo/PROMPT.md` e `sviluppo/PROGRES
 
 # Ephorax
 
-App interna per turni, timbrature, team leader di servizio, K9 e note spese. Le specifiche complete sono in `docs/`: inizia da `docs/README.md`.
+App interna per turni, timbrature, team leader di servizio, K9 e note spese. Le specifiche complete sono in `docs/`: inizia da `docs/README.md`. Le revisioni del 26/11/2026 (`docs/17-revisione-architettura.md`) e del 27/11/2026 (`docs/18-seconda-revisione.md`) spiegano perché alcune regole sono come sono.
 
 ## Regole di lavoro
 
@@ -16,4 +16,6 @@ App interna per turni, timbrature, team leader di servizio, K9 e note spese. Le 
 - Importi in centesimi interi. Orari in UTC, mostrati in Europe/Rome.
 - Cita i codici `R-xx`, `M-xx`, `A-xx`, `TC-xx` nei commenti e nei nomi dei test.
 - Un ticket è finito quando passano i suoi casi di `docs/13-test-e-accettazione.md`, più `pnpm lint` e `pnpm typecheck`.
+- Deploy solo da GitHub Actions (vedi `docs/02`, sezione Rilascio): pannello e PWA come siti statici su Cloudflare Workers, APK con EAS. Niente deploy a mano in produzione.
+- Resta dentro i piani gratuiti (`docs/02`, Limiti dei piani gratuiti): niente codice server nel pannello, niente elaborazione di immagini nelle Edge Functions.
 - Mai segreti nel repository. `SUPABASE_SERVICE_ROLE_KEY` solo nelle Edge Functions e in CI.

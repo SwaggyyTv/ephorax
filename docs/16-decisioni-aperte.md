@@ -4,23 +4,42 @@ Domande che il codice non può risolvere da solo. Finché una decisione è apert
 
 | # | Domanda | Default fino alla decisione | Documento |
 |---|---|---|---|
-| D-02 | Distribuzione su iPhone: TestFlight (build valide 90 giorni) o app privata sullo store? Serve l'account Apple Developer (circa 99 $ l'anno). | TestFlight durante lo sviluppo | 14 T-36 |
-| D-03 | Distribuzione Android: Google Play (circa 25 $ una tantum, i nuovi account personali possono richiedere un periodo di test con più tester) o APK diretto? | Google Play test interno | 14 T-36 |
-| D-04 | Per quanto conservare spese e scontrini? I dati fiscali possono dover restare più dei 18 mesi. | Non si cancellano | 05 R-95, 15 |
-| D-05 | Geolocalizzazione dei dipendenti: serve un accordo sindacale o l'autorizzazione dell'Ispettorato (art. 4 Statuto dei lavoratori)? | Da verificare con il consulente prima della produzione | 15 |
-| D-06 | Il promemoria parte 4 ore dopo la fine presunta del turno. Confermato? | 4 ore dopo la fine presunta | 05 R-33 |
-| D-07 | Il cane personale blocca il cambio turno (segue sempre il proprietario). Va bene, o il subentrante K9 può portare il suo cane? | Blocca | 05 R-62 |
-| D-08 | L'operation manager (planner) serve davvero come ruolo separato, o bastano admin e operatori? | Esiste, con i permessi della matrice | 03 |
-| D-09 | Se il TL non conferma la fine turno di un operatore, dopo quanto tempo la richiesta passa agli admin? | Mai in automatico: gli admin vedono le richieste nella scheda Ore | 05 R-30 |
-| D-10 | Spese senza turno attivo: si può scegliere qualsiasi progetto o solo quelli dove si è lavorato? | Solo progetti dei propri turni degli ultimi 31 giorni | 05 R-72 |
-| D-11 | Limite massimo di una singola spesa. | 5.000 € | 04, 05 R-71 |
-| D-12 | Doppia autenticazione obbligatoria anche per gli operatori? | No, solo admin e planner | 15 |
-| D-13 | Lingua inglese: serve dal primo rilascio? | Sì, con i file i18n completi | 02 |
-| D-14 | Il report del servizio va mandato anche al cliente (PDF via email)? | No | 05 R-34 |
+| D-23 | Per il commercialista: come archivio fiscale delle spese basta il PDF mensile (elenco + foto degli scontrini così come le salva l'app, JPEG 1600 px), senza i file delle foto? E le foto sono abbastanza leggibili? (Il 27/11 la riduzione a 1000 px è stata tolta: costava troppa CPU sul server, vedi `18` #54. Nel PDF ora c'è la stessa foto salvata.) | Finché non risponde, le foto originali si cancellano solo dopo la conferma dell'admin (R-78); prima del primo cancellamento va mostrato a lui un PDF di prova | 05 R-78, 15 |
+| D-25 | **Mappe.** react-native-maps non funziona sulla PWA e il pannello non aveva una libreria di mappe | Telefono: nessuna mappa, schema SVG del raggio e **Apri in Mappe** (Apple Mappe o Google Maps). Pannello: Leaflet con le tile gratuite di OpenStreetMap, senza chiave (le tile fanno sapere a OpenStreetMap quale zona si guarda, non il nome del cliente). Alternativa con chiave e costi: Mapbox o Google Maps | 02, 08 M-03, M-22b, 09 A-13, 10, 15 |
+| D-26 | **Pannello come sito statico** (Next.js `output: 'export'`) al posto di OpenNext. Il pannello legge tutto dal browser, quindi il server non serve: spariscono i limiti di 3 MB e di 10 ms di CPU del piano Free, le richieste sono gratuite e senza limite, il deploy è più semplice. In cambio: niente middleware (le intestazioni vanno in `_headers`), niente rotte dinamiche (`/operatori/scheda?id=`), CSP con `unsafe-inline` (`15`) | Sito statico. Si torna a OpenNext solo se servirà codice lato server nel pannello | 02, 09, 14 T-01 e T-07, 15 |
+| D-27 | **Email di sistema** (inviti, reset password). L'SMTP predefinito di Supabase invia solo ai membri del team Supabase, con un limite di poche email all'ora | Casella `noreply@k9pro.it` su Aruba usata come SMTP da Supabase Auth (va creata). Alternativa: Resend, gratis fino a 3.000 email al mese, con record DNS da aggiungere su Aruba | 02, 15, 13 |
 
 ## Decisioni prese
 
-- **D-01 Stack** (confermato il 26/11/2026): Expo (React Native) per l'app iPhone e Android, Next.js per il pannello admin, Supabase in regione UE come backend. Sostituisce l'idea iniziale della web app installabile. Dettagli in `02-stack-e-architettura.md`.
+Risposte di Andrea del 26/11/2026:
+- **D-02 iPhone**: primo rilascio gratuito come **PWA** (app installata dal sito, senza App Store né account Apple Developer), costruita dallo **stesso codice Expo** con l'export web. Android resta APK nativo (D-03). Vedi `02` (Target), `08` M-00, `12`. Si passa all'app nativa su iPhone (account Developer, 99 $ l'anno) quando servono SOS con allarme anche in silenzioso o se le notifiche web non bastano.
+- **D-22 Hosting del pannello e della PWA** (deciso da Andrea il 27/11/2026): Cloudflare (gratis anche per uso commerciale). Next.js gira su Cloudflare **Workers** (non Pages) con l'adattatore OpenNext `@opennextjs/cloudflare`; la PWA è statica (export web di Expo) su Cloudflare. Piano Free: 100.000 richieste al giorno, 10 ms di CPU per richiesta; se non basta, Workers Paid a 5 $ al mese. Indirizzi iniziali `*.workers.dev`, così il DNS di k9pro.it resta su Aruba con sito e mail. Si passa a Vercel solo se servirà. Fonti: developers.cloudflare.com/workers/platform/pricing, opennext.js.org/cloudflare.
+  Nota della seconda revisione (27/11/2026): la scelta di Cloudflare resta. Il **come** cambia con D-26 (pannello statico, OpenNext non serve più) e l'indirizzo è fissato da D-24 (qui sotto), perché un dominio personalizzato non si aggiunge dopo con un CNAME su Aruba e cambiare l'indirizzo della PWA obbliga a reinstallarla.
+- **D-24 Indirizzo della PWA e del pannello** (deciso da Andrea il 27/11/2026): `*.workers.dev` per sempre. PWA su `ephorax-app.<account>.workers.dev`, pannello su `ephorax-admin.<account>.workers.dev`, staging con `-staging` (`02`, Ambienti). È gratis e il DNS di k9pro.it resta su Aruba con sito e mail. Il sottodominio dell'account Cloudflare (`<account>`: meglio il nome dell'azienda, es. `k9pro` se libero) si sceglie prima del primo deploy (T-07) e poi non si cambia più. Lo stesso vale per i nomi dei Worker di produzione: fanno parte dell'indirizzo, e cambiarli obbliga ogni iPhone a reinstallare la PWA. Un dominio personalizzato resterebbe possibile solo con il DNS su Cloudflare e con la stessa reinstallazione.
+- **D-17**: nessuno decide su sé stesso se esiste un altro admin attivo; se c'è un solo admin decide lui, segnato "su sé stesso" nel registro. Confermato.
+- **D-03 Android**: APK diretto (niente Google Play per ora). Build con EAS (`buildType: apk`), link di download per gli operatori. Gli operatori devono permettere l'installazione da origini sconosciute.
+- **D-04 Spese e scontrini** (aggiornata da Andrea il 27/11/2026, per restare su Supabase Free): le righe delle spese e le note restano nel database. Per ogni nota approvata si genera un **PDF archivio** (elenco delle spese + foto degli scontrini), che un admin scarica e conserva fuori da Supabase; dopo la sua conferma esplicita le foto originali di quella nota si cancellano dallo storage. Un banner avvisa gli admin quando lo spazio sta per finire. Regole in R-78, R-79; backup di database e file in `02` (Rilascio) e `15`. Da verificare col commercialista: D-23.
+- **D-05 Geolocalizzazione dei dipendenti**: già verificata, tutto in regola. Nessun blocco per la produzione.
+- **D-06**: promemoria 4 ore dopo la fine presunta, confermato.
+- **D-07 Cane personale**: confermato che blocca il cambio turno. In più: un cane con un proprietario non ha altri conduttori (vedi R-81).
+- **D-09 Fine turno non confermata**: non passa agli admin in automatico e non blocca niente; finché è in attesa, il sistema ripete la notifica `end_requested` al TL e agli admin ogni 30 minuti (`end_request_reminder_minutes`, R-30).
+- **D-10**: spese senza turno attivo solo sui progetti dei propri turni degli ultimi 31 giorni, confermato.
+- **D-11**: limite 5.000 € per spesa, confermato.
+- **D-08 Ruolo planner (operation manager)** (deciso da Andrea il 27/11/2026): tolto. Restano solo admin e operatori; il team leader resta un ruolo per turno, con i privilegi solo su quel turno.
+- **D-12**: MFA solo per gli admin, confermato.
+- **D-13 Inglese**: non serve dal primo rilascio. Si scrive solo `it.json`; tutti i testi passano comunque da i18n, così l'inglese si aggiunge dopo senza toccare il codice.
+- **D-14**: il report del servizio non va al cliente, confermato.
+- **D-16**: annullare ferie già approvate solo tramite il coordinatore, confermato il default.
+- **D-18**: entrata offline prima dell'apertura del servizio, confermato il default (R-21).
+- **D-19**: chat di progetto fino a 30 giorni dopo l'ultimo turno, confermato.
+- **D-20**: SOS su iPhone, si chiede ad Apple l'entitlement Critical Alerts, confermato. Con la PWA (D-02) non è possibile: vale quando ci sarà l'app nativa su iPhone.
+- **D-21 Ore lavorate**: conservate 18 mesi, poi cancellate dal job (R-95). Va bene a Andrea.
+
+- **D-15 Nota spese inviata a metà mese** (deciso da Andrea il 26/11/2026): la nota si invia solo dall'ultimo giorno del mese, così non si blocca quando restano spese da fare. Dettagli in `05` R-74, `08` M-13, `13` TC-97.
+- **Revisione dell'architettura del 26/11/2026**: elenco dei problemi trovati e delle modifiche in `17-revisione-architettura.md`. Le decisioni D-16…D-21 sono nate lì: valgono i default finché non si decide.
+- **Seconda revisione del 27/11/2026**: `18-seconda-revisione.md`. Le decisioni D-24…D-27 sono nate lì: D-24 è decisa (sopra); per D-25…D-27 valgono i default, già scritti nei documenti.
+
+- **D-01 Stack** (confermato il 26/11/2026): Expo (React Native) per l'app iPhone e Android, Next.js per il pannello admin, Supabase in regione UE come backend. Sostituisce l'idea iniziale della web app installabile. Aggiornato con D-02: su iPhone, per il primo rilascio, lo stesso codice Expo gira come PWA. Dettagli in `02-stack-e-architettura.md`.
 
 Tutte quelle della sezione "Decisioni confermate" del blueprint, più quelle emerse col mockup:
 
@@ -34,7 +53,7 @@ Tutte quelle della sezione "Decisioni confermate" del blueprint, più quelle eme
 - La spesa durante un turno attivo (anche in pausa) si collega da sola al turno. Lo scontrino è obbligatorio.
 - Con un turno attivo l'app si apre su Timbra, con il pulsante SOS.
 - Possono esserci più admin, e un admin può essere anche operatore (selettore Sezione in Altro).
-- Il pannello desktop è solo per gli admin (e i planner). Operatori e TL usano solo il telefono.
+- Il pannello desktop è solo per gli admin. Operatori e TL usano solo il telefono.
 - Nota spese mensile, con solleciti manuali e automatici.
 - Dal Report, aprendo un operatore, il tasto indietro torna al Report.
 - Stile: minimal Apple, bianco e grigi caldi, nero come accento, colore solo per gli stati.

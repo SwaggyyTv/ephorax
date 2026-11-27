@@ -11,14 +11,14 @@ Ephorax è l'app interna di un'azienda di sicurezza, scorta VIP e unità cinofil
 - gestire ferie, cambi turno, certificazioni e cani;
 - produrre ore e spese per pagare e fatturare.
 
-Dimensione: 12 operatori oggi, circa 20 tra un anno. Solo Italia. Lingue: italiano e inglese.
+Dimensione: 12 operatori oggi, circa 20 tra un anno. Solo Italia. Lingua: italiano nel primo rilascio; l'inglese si aggiunge dopo senza toccare il codice (D-13).
 
 ## Due applicazioni, un backend
 
 | Applicazione | Chi la usa | Dove |
 |---|---|---|
-| **App mobile** | Operatori, team leader, admin (anche in sezione operatore) | iPhone e Android, telefono personale |
-| **Pannello admin** | Solo admin e operation manager | Browser su Windows e Mac |
+| **App mobile** | Operatori, team leader, admin (anche in sezione operatore) | Android: app nativa (APK). iPhone: PWA installata dal sito, stesso codice (D-02). Telefono personale |
+| **Pannello admin** | Solo admin | Browser su Windows e Mac |
 | **Backend** | — | Supabase, regione UE (Francoforte) |
 
 Operatori e team leader **non** hanno una versione desktop. Il pannello su computer è solo per chi gestisce.
@@ -39,7 +39,6 @@ Nel codice si usano i nomi inglesi della colonna "Nome nel codice".
 |---|---|---|
 | Operatore | `profile` con `works_shifts = true` | Persona che lavora sui turni |
 | Admin | `system_role = 'admin'` | Gestisce tutto. Può essere anche operatore (`works_shifts = true`) |
-| Operation manager | `system_role = 'planner'` | Pianifica turni e gestisce anagrafiche. Non approva ferie e spese |
 | Team leader (TL) | `shift_assignments.is_team_leader` | Ruolo **per turno**, non per persona. Apre, gestisce e chiude il servizio |
 | Progetto | `project` | Cliente o incarico con nome in codice (es. VIP-A). Ha luogo e raggio di timbratura |
 | Tipo di progetto | `project_type` | escort, event, surveillance, training. Definisce i requisiti |

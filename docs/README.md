@@ -28,8 +28,10 @@ Questa cartella contiene **tutto** quello che serve per costruire Ephorax. Lo sc
 | [12-offline-e-posizione.md](12-offline-e-posizione.md) | Coda offline, posizione, orologio | T-16, T-17 |
 | [13-test-e-accettazione.md](13-test-e-accettazione.md) | Casi di test `TC-xx` | ogni ticket |
 | [14-piano-di-lavoro.md](14-piano-di-lavoro.md) | Ticket `T-xx` in ordine | sempre |
-| [15-sicurezza-e-privacy.md](15-sicurezza-e-privacy.md) | Accesso, dati, GDPR, conservazione | T-03, T-35 |
+| [15-sicurezza-e-privacy.md](15-sicurezza-e-privacy.md) | Accesso, dati, GDPR, conservazione, backup e ripristino | T-03, T-31b, T-35 |
 | [16-decisioni-aperte.md](16-decisioni-aperte.md) | Domande aperte con default, decisioni prese | prima di inventare |
+| [17-revisione-architettura.md](17-revisione-architettura.md) | Revisione del 26/11/2026: problemi trovati, priorità, cosa è cambiato | prima di T-02 e T-03 |
+| [18-seconda-revisione.md](18-seconda-revisione.md) | Seconda revisione del 27/11/2026: limiti dei piani gratuiti, backup, email, indirizzo della PWA, nuovi casi limite | prima di T-01 e T-08 |
 
 ## Riferimenti visivi
 
