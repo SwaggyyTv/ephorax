@@ -1,0 +1,104 @@
+# CI di Ephorax (PROMPT Parte B punto 4; docs/02 Rilascio; docs/15 Controlli in CI).
+# Minuti limitati su repository privato: il gate gira a ogni push, test:all solo su main e a mano.
+name: ci
+on:
+  push:
+  workflow_dispatch:
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  CI: 'true'
+  SEED_PASSWORD: ${{ secrets.SEED_PASSWORD || 'ci-only-password-123' }}
+  SEED_TOTP_SECRET: ${{ secrets.SEED_TOTP_SECRET || 'JBSWY3DPEHPK3PXP' }}
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      # TC-200, TC-425
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm audit --audit-level high
+      - run: node scripts/catalogo.mjs check || true # informativo finché la Parte B non è chiusa
+      - run: node scripts/copertura.mjs
+      - name: Serve il database?
+        id: need
+        run: |
+          echo "db=$(node -e "import('./scripts/needs.mjs').then(m=>console.log(m.needs('gate','db')))")" >> $GITHUB_OUTPUT
+          echo "edge=$(node -e "import('./scripts/needs.mjs').then(m=>console.log(m.needs('gate','edge')||m.needs('gate','integ')))")" >> $GITHUB_OUTPUT
+          echo "e2e=$(node -e "import('./scripts/needs.mjs').then(m=>console.log(m.needs('gate','e2e-admin')||m.needs('gate','pwa')))")" >> $GITHUB_OUTPUT
+          echo "maestro=$(node -e "import('./scripts/needs.mjs').then(m=>console.log(m.needs('gate','maestro')))")" >> $GITHUB_OUTPUT
+      - run: node scripts/test-gate.mjs --layer unit
+      - run: node scripts/test-gate.mjs --layer build
+      - if: steps.need.outputs.db == 'true' || steps.need.outputs.edge == 'true' || steps.need.outputs.e2e == 'true'
+        run: pnpm exec supabase start -x studio,imgproxy,vector,logflare && pnpm db:seed-passwords
+      - if: steps.need.outputs.db == 'true'
+        run: node scripts/test-gate.mjs --layer db
+      - if: steps.need.outputs.edge == 'true'
+        uses: denoland/setup-deno@v2
+        with: { deno-version: v2.x }
+      - if: steps.need.outputs.edge == 'true'
+        run: |
+          pnpm exec supabase functions serve --env-file supabase/functions/.env.test > /tmp/functions.log 2>&1 &
+          node scripts/test-gate.mjs --layer integ
+          node scripts/test-gate.mjs --layer edge
+      - if: steps.need.outputs.e2e == 'true'
+        run: pnpm exec playwright install --with-deps chromium webkit
+      - if: steps.need.outputs.e2e == 'true'
+        run: |
+          node scripts/test-gate.mjs --layer e2e-admin
+          node scripts/test-gate.mjs --layer pwa
+      # TC-404: ripristino di prova (dal T-31b in poi, quando il workflow lo include)
+      - if: steps.need.outputs.db == 'true' && hashFiles('supabase/scripts/restore-check.sh') != ''
+        run: bash supabase/scripts/restore-check.sh
+
+  maestro:
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - id: need
+        run: echo "maestro=$(node -e "import('./scripts/needs.mjs').then(m=>console.log(m.needs('gate','maestro')))")" >> $GITHUB_OUTPUT
+      - if: steps.need.outputs.maestro == 'true'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> $GITHUB_PATH
+      - if: steps.need.outputs.maestro == 'true'
+        run: pnpm exec supabase start -x studio,imgproxy,vector,logflare && pnpm db:seed-passwords
+      - if: steps.need.outputs.maestro == 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          script: pnpm --filter mobile android:e2e && node scripts/test-gate.mjs --layer maestro
+
+  all:
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    continue-on-error: true # PROMPT Parte B punto 4: può restare rosso fino alla fine
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - uses: denoland/setup-deno@v2
+        with: { deno-version: v2.x }
+      - run: pnpm exec supabase start -x studio,imgproxy,vector,logflare && pnpm db:seed-passwords || true
+      - run: pnpm exec playwright install --with-deps chromium webkit || true
+      - run: |
+          for l in unit build db integ edge e2e-admin pwa; do node scripts/test-all.mjs --layer $l || echo "::warning::test:all $l rosso"; done
