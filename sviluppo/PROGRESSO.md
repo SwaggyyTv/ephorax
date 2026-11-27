@@ -26,6 +26,8 @@ Leggere le risposte di Andrea. Se arrivano i documenti aggiornati: copiarli in `
 | Playwright browser | non ancora installati (si installano con `pnpm exec playwright install`) |
 | Maestro / emulatore Android / adb | **non presenti** (nessun SDK Android) → Maestro solo in CI |
 | Java | 23.0.2 |
+| Canvas di design | apribile (claude.ai, 41 file) |
+| Mockup online | identico al locale (137.266 byte) |
 | Rete | npm, GitHub, api.supabase.com, supabase.co, api.cloudflare.com, expo.dev, deno.land, esm.sh, jsr.io, tile.openstreetmap.org: tutti raggiungibili |
 
 ## Test
