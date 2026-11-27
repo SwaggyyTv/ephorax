@@ -8,6 +8,8 @@ export default defineConfig({
       { test: { name: 'tokens', root: 'packages/tokens', include: ['src/**/*.test.ts'] } },
       { test: { name: 'checks', root: 'scripts/checks', include: ['**/*.test.ts'] } },
       { test: { name: 'backup-scripts', root: 'supabase/scripts', include: ['**/*.test.ts'] } },
+      // integrazione: RPC e Auth sullo stack Supabase locale (solo in CI, dopo supabase start)
+      { test: { name: 'integ', root: 'supabase/tests-integ', include: ['**/*.test.ts'] } },
     ],
   },
 });

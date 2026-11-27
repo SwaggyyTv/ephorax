@@ -7,7 +7,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tests, tickets } from '../sviluppo/catalogo-test.mjs';
 
-const LAYER_OF = (tipo, file) => {
+export const LAYER_OF = (tipo, file) => {
   if (file.startsWith('supabase/tests/')) return 'db';
   if (file.startsWith('supabase/tests-integ/')) return 'integ';
   if (file.startsWith('supabase/functions/_tests/')) return 'edge';
@@ -36,14 +36,22 @@ export function run(mode) {
 
   const byLayer = {};
   for (const t of sel)
-    for (const f of t.file.split(' · ').map((s) => s.trim()).filter(Boolean)) {
+    for (const f of t.file
+      .split(' · ')
+      .map((s) => s.trim())
+      .filter(Boolean)) {
       const l = LAYER_OF(t.tipo, f);
       if (!l) continue;
       (byLayer[l] ??= new Set()).add(f);
     }
 
   console.log(`[${mode}] ticket: ${scelti.join(' ') || 'nessuno'}`);
-  const need = { db: 'Postgres di Supabase (supabase start)', integ: 'stack Supabase', edge: 'stack Supabase + Deno', maestro: 'emulatore Android' };
+  const need = {
+    db: 'Postgres di Supabase (supabase start)',
+    integ: 'stack Supabase',
+    edge: 'stack Supabase + Deno',
+    maestro: 'emulatore Android',
+  };
   let failed = 0;
   const sh = (cmd, a) => {
     console.log(`$ ${cmd} ${a.join(' ')}`);
@@ -70,8 +78,24 @@ export function run(mode) {
     if (layer === 'unit' || layer === 'build' || layer === 'integ') sh('pnpm', ['exec', 'vitest', 'run', ...present]);
     else if (layer === 'db') sh('pnpm', ['exec', 'supabase', 'test', 'db', ...present]);
     else if (layer === 'edge') sh('deno', ['test', '-A', '--no-check=remote', ...present]);
-    else if (layer === 'e2e-admin') sh('pnpm', ['--filter', 'admin', 'exec', 'playwright', 'test', ...present.map((f) => f.replace('apps/admin/', ''))]);
-    else if (layer === 'pwa') sh('pnpm', ['--filter', 'mobile', 'exec', 'playwright', 'test', ...present.map((f) => f.replace('apps/mobile/', ''))]);
+    else if (layer === 'e2e-admin')
+      sh('pnpm', [
+        '--filter',
+        'admin',
+        'exec',
+        'playwright',
+        'test',
+        ...present.map((f) => f.replace('apps/admin/', '')),
+      ]);
+    else if (layer === 'pwa')
+      sh('pnpm', [
+        '--filter',
+        'mobile',
+        'exec',
+        'playwright',
+        'test',
+        ...present.map((f) => f.replace('apps/mobile/', '')),
+      ]);
     else if (layer === 'maestro') sh('maestro', ['test', ...present]);
   }
   console.log(failed ? `[${mode}] ${failed} strati rossi` : `[${mode}] verde`);
