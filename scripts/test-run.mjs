@@ -1,0 +1,77 @@
+// Esecuzione dei test per ticket (PROMPT, Parte B punto 4).
+//   node scripts/test-gate.mjs [--layer X]  → ticket fatti + in corso (sviluppo/ticket-fatti.json), senza i test con accesso mancante
+//   node scripts/test-all.mjs  [--layer X]  → tutto
+// Strati: unit, build, db, integ, edge, e2e-admin, pwa, maestro. Senza --layer: tutti quelli eseguibili qui.
+// Selezione per file (prefisso tNN- del ticket), mai con .skip.
+import { readFileSync, existsSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { tests, tickets } from '../sviluppo/catalogo-test.mjs';
+
+const LAYER_OF = (tipo, file) => {
+  if (file.startsWith('supabase/tests/')) return 'db';
+  if (file.startsWith('supabase/tests-integ/')) return 'integ';
+  if (file.startsWith('supabase/functions/_tests/')) return 'edge';
+  if (file.startsWith('apps/admin/e2e/')) return 'e2e-admin';
+  if (file.startsWith('apps/mobile/e2e/pwa/')) return 'pwa';
+  if (file.startsWith('apps/mobile/e2e/maestro/')) return 'maestro';
+  if (tipo === 'build') return 'build';
+  if (file.endsWith('.test.ts')) return 'unit';
+  return null; // ci, manuale, workflow
+};
+
+export function run(mode) {
+  const args = process.argv.slice(2);
+  const only = args.includes('--layer') ? args[args.indexOf('--layer') + 1] : null;
+  const ci = !!process.env.CI;
+
+  let scelti = tickets;
+  if (mode === 'gate') {
+    const st = JSON.parse(readFileSync('sviluppo/ticket-fatti.json', 'utf8'));
+    scelti = [...st.fatti, ...(st.in_corso ? [st.in_corso] : [])];
+  }
+  const set = new Set(scelti);
+  const sel = tests.filter((t) => set.has(t.t) && t.tipo !== 'manuale' && (mode === 'all' || !t.acc));
+
+  const byLayer = {};
+  for (const t of sel)
+    for (const f of t.file.split(' · ').map((s) => s.trim()).filter(Boolean)) {
+      const l = LAYER_OF(t.tipo, f);
+      if (!l) continue;
+      (byLayer[l] ??= new Set()).add(f);
+    }
+
+  console.log(`[${mode}] ticket: ${scelti.join(' ') || 'nessuno'}`);
+  const need = { db: 'Postgres di Supabase (supabase start)', integ: 'stack Supabase', edge: 'stack Supabase + Deno', maestro: 'emulatore Android' };
+  let failed = 0;
+  const sh = (cmd, a) => {
+    console.log(`$ ${cmd} ${a.join(' ')}`);
+    const r = spawnSync(cmd, a, { stdio: 'inherit', shell: process.platform === 'win32' });
+    if (r.status !== 0) failed++;
+  };
+
+  for (const layer of ['unit', 'build', 'db', 'integ', 'edge', 'e2e-admin', 'pwa', 'maestro']) {
+    if (only && only !== layer) continue;
+    const files = [...(byLayer[layer] ?? [])];
+    if (!files.length) continue;
+    // Gli strati che hanno bisogno di Docker o dell'emulatore girano solo in CI (RISPOSTE secondo giro, 2).
+    if (need[layer] && !ci && !only) {
+      console.log(`· ${layer}: ${files.length} file, non eseguiti qui (serve ${need[layer]}: solo in CI)`);
+      continue;
+    }
+    const missing = files.filter((f) => !existsSync(f));
+    if (missing.length) {
+      console.log(`✗ ${layer}: file mancanti ${missing.join(', ')}`);
+      failed++;
+    }
+    const present = files.filter((f) => existsSync(f));
+    if (!present.length) continue;
+    if (layer === 'unit' || layer === 'build' || layer === 'integ') sh('pnpm', ['exec', 'vitest', 'run', ...present]);
+    else if (layer === 'db') sh('pnpm', ['exec', 'supabase', 'test', 'db', ...present]);
+    else if (layer === 'edge') sh('deno', ['test', '-A', '--no-check=remote', ...present]);
+    else if (layer === 'e2e-admin') sh('pnpm', ['--filter', 'admin', 'exec', 'playwright', 'test', ...present.map((f) => f.replace('apps/admin/', ''))]);
+    else if (layer === 'pwa') sh('pnpm', ['--filter', 'mobile', 'exec', 'playwright', 'test', ...present.map((f) => f.replace('apps/mobile/', ''))]);
+    else if (layer === 'maestro') sh('maestro', ['test', ...present]);
+  }
+  console.log(failed ? `[${mode}] ${failed} strati rossi` : `[${mode}] verde`);
+  process.exit(failed ? 1 : 0);
+}

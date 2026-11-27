@@ -5,11 +5,11 @@
 **Aggiornato:** 2026-11-27
 
 ## Ultimo passo fatto
-- Parte B punto 1: catalogo `sviluppo/catalogo-test.mjs` (350 test), `TEST.md` generato, casi TC-200+ in `docs/13`.
+- Parte B punto 1 fatto (350 test, copertura R/M/A/errori/RPC piena: `node scripts/copertura.mjs`). Punto 2 in parte: radice monorepo, ESLint, Vitest, `supabase init`, `test:gate`/`test:all` (`scripts/test-run.mjs`).
 - `gh` 2.106 installato, manca `gh auth login`.
 
 ## Prossimo passo
-Parte B, punto 2: ossatura monorepo (pnpm, turbo, Vitest, Playwright, pgTAP, Maestro, Deno) e workflow CI. Branch `parte-b`.
+Parte B: finire punto 2 (workflow CI, config Playwright/Maestro/Deno, app vuote), poi punto 3 test come codice partendo da T-01…T-05. Branch `parte-b`.
 
 ## Ambiente (provato il 2026-11-27, PC Windows 11 di Andrea, F:\Ephorax)
 | Cosa | Esito |
@@ -28,7 +28,7 @@ Parte B, punto 2: ossatura monorepo (pnpm, turbo, Vitest, Playwright, pgTAP, Mae
 Strategia: DB, Edge Functions, Maestro, EAS in GitHub Actions; in locale lint, typecheck, Vitest, build statiche, Playwright, Postgres portatile per prove veloci.
 
 ## Test
-Nessun test ancora.
+Gate: nessun ticket fatto (verde vuoto). `test:all --layer unit`: rosso, file di test ancora da scrivere.
 
 ## Aspetta Andrea
 - `gh auth login` (poi creo il repository privato `ephorax` e faccio push).
