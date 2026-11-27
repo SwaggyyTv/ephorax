@@ -1,0 +1,1403 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Ephorax Mockup</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+<style>
+/* Concept: minimal in stile Apple. Bianco e grigi caldi, nero inchiostro come accento, colore solo per gli stati. Scuro in nero puro. */
+:root{
+  --bg:#F5F5F7;--surface:#FFFFFF;--surface2:#EEEEF0;--ink:#1D1D1F;--muted:#6E6E73;--line:#E5E5EA;
+  --accent:#1D1D1F;--accent-ink:#FFFFFF;--accent-soft:#EEEEF0;--link:#0066CC;
+  --warn:#9A4F05;--warn-soft:#FBF0E1;--bad:#C4221B;--bad-soft:#FCEBEA;--ok:#1F7A44;--ok-soft:#E8F5EC;
+  --pa:#2D5C93;--pb:#5B4FA8;--pc:#A83A6A;--pd:#9A6A22;--pe:#4C7F3F;--frame:#1D1D1F;--shadow:0 20px 60px rgba(0,0,0,.10);
+  --font-head:"Inter",-apple-system,"Segoe UI",Roboto,system-ui,sans-serif;--font-body:"Inter",-apple-system,"Segoe UI",Roboto,system-ui,sans-serif;--font-mono:"Inter",-apple-system,"Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#000000;--surface:#1C1C1E;--surface2:#2C2C2E;--ink:#F5F5F7;--muted:#98989D;--line:#38383A;
+  --accent:#F5F5F7;--accent-ink:#000000;--accent-soft:#2C2C2E;--link:#4DA3FF;
+  --warn:#FFB340;--warn-soft:#3A2A12;--bad:#FF6961;--bad-soft:#3B1716;--ok:#4CD97B;--ok-soft:#12301D;
+  --pa:#7FAEE8;--pb:#A99BEA;--pc:#EB8DB5;--pd:#E0B060;--pe:#8CC47C;--frame:#3A3A3C;--shadow:0 20px 60px rgba(0,0,0,.6);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#000000;--surface:#1C1C1E;--surface2:#2C2C2E;--ink:#F5F5F7;--muted:#98989D;--line:#38383A;
+  --accent:#F5F5F7;--accent-ink:#000000;--accent-soft:#2C2C2E;--link:#4DA3FF;
+  --warn:#FFB340;--warn-soft:#3A2A12;--bad:#FF6961;--bad-soft:#3B1716;--ok:#4CD97B;--ok-soft:#12301D;
+  --pa:#7FAEE8;--pb:#A99BEA;--pc:#EB8DB5;--pd:#E0B060;--pe:#8CC47C;--frame:#3A3A3C;--shadow:0 20px 60px rgba(0,0,0,.6);color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--font-body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
+button,select,input,textarea{font:inherit;color:inherit}
+h1,h2,h3,h4{font-family:var(--font-head);margin:0;line-height:1.2;text-wrap:balance}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.tiny{font-size:11.5px;color:var(--muted)}
+.muted{color:var(--muted)}
+.wrap{max-width:1180px;margin:0 auto}
+
+/* barra superiore */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--bg);border-bottom:1px solid var(--line);margin-left:calc(-1*max(16px,env(safe-area-inset-left,0px)));margin-right:calc(-1*max(16px,env(safe-area-inset-right,0px)));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:10px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--font-head);font-weight:700;letter-spacing:.14em;font-size:15px}
+.tabs{display:flex;gap:4px;margin-left:8px}
+.tabs button{background:none;border:0;padding:7px 14px;border-radius:8px;color:var(--muted);font-weight:500;cursor:pointer}
+.tabs button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.top .note{margin-left:auto}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:99px;background:var(--surface2);color:var(--muted);font-size:11.5px;font-weight:500;white-space:nowrap}
+.pill.acc{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.pill.warn{background:var(--warn-soft);color:var(--warn);font-weight:600}
+.pill.bad{background:var(--bad-soft);color:var(--bad);font-weight:600}
+.pill.ok{background:var(--ok-soft);color:var(--ok);font-weight:600}
+.pill.k9{background:var(--accent-soft);color:var(--accent);font-weight:600}
+
+/* controlli */
+.bar{display:flex;gap:18px;flex-wrap:wrap;align-items:center;padding:18px 0 8px}
+.seg{display:inline-flex;background:var(--surface2);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:none;padding:6px 13px;border-radius:8px;cursor:pointer;color:var(--muted);font-weight:500;font-size:13px}
+.seg button.on{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-right:8px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer;font-size:13px;display:inline-flex;gap:6px;align-items:center;justify-content:center}
+.btn:hover{background:var(--surface2)}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.warn{background:var(--warn);color:var(--surface);border-color:transparent}
+.btn.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.btn.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.btn.ghost{background:none;border-color:transparent;color:var(--muted)}
+.btn.sm{padding:4px 10px;font-size:12px;border-radius:8px}
+.btn.full{width:100%}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input,select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%;font-size:13px}
+label.f{display:grid;gap:4px;font-size:12px;color:var(--muted);font-weight:500;min-width:0}
+label.c{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--ink)}
+label.c input{width:auto;margin-top:2px}
+
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start;padding-top:12px}
+@media(max-width:980px){.stage{grid-template-columns:1fr}}
+.devwrap{display:flex;justify-content:center;min-width:0}
+.side-panel{display:grid;gap:14px;min-width:0}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.box h3{font-size:14px;margin-bottom:8px}
+.sim{display:grid;gap:10px}
+.sim .row{display:grid;gap:5px}
+.sim .seg{width:100%}.sim .seg button{flex:1;padding:6px 6px;font-size:12px}
+.go{display:grid;gap:6px}
+.go button{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:8px 10px;cursor:pointer;font-size:12.5px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.go button:hover{border-color:var(--accent);background:var(--accent-soft)}
+.go button span:last-child{color:var(--accent);font-weight:600}
+
+/* telefono */
+.phone{width:340px;max-width:100%;height:690px;border:9px solid var(--frame);border-radius:38px;background:var(--bg);overflow:hidden;display:flex;flex-direction:column;position:relative;box-shadow:var(--shadow)}
+.ph-st{display:flex;justify-content:space-between;padding:9px 18px 3px;font-size:11px;color:var(--muted);font-family:var(--font-mono)}
+.ph-st .off{color:var(--warn);font-weight:600}
+.ph-main{flex:1;overflow-y:auto;padding:4px 14px 16px;display:flex;flex-direction:column;gap:11px}
+.ph-h{font-family:var(--font-head);font-size:21px;font-weight:600;padding:2px 0 0}
+.ph-nav{display:flex;border-top:1px solid var(--line);background:var(--surface);padding:6px 4px 10px}
+.ph-nav button{flex:1;background:none;border:0;padding:7px 2px;font-size:11px;color:var(--muted);cursor:pointer;display:grid;gap:3px;justify-items:center;font-weight:500}
+.ph-nav button i{width:22px;height:4px;border-radius:2px;background:transparent}
+.ph-nav button.on{color:var(--accent);font-weight:600}.ph-nav button.on i{background:var(--accent)}
+.badge{background:var(--bad);color:#fff;border-radius:99px;font-size:10px;padding:0 6px;font-weight:700;margin-left:3px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:6px;min-width:0}
+.card.link{cursor:pointer}.card.link:hover{border-color:var(--accent)}
+.card.warn{background:var(--warn-soft);border-color:transparent}
+.card.bad{background:var(--bad-soft);border-color:transparent}
+.card.ok{background:var(--ok-soft);border-color:transparent}
+.card.acc{background:var(--accent-soft);border-color:transparent}
+.card .ttl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.card ul{margin:0;padding-left:17px;font-size:12.5px;display:grid;gap:2px}
+.cr{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.cr b{font-weight:600}
+.pd{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--c)}
+.c-pa{--c:var(--pa)}.c-pb{--c:var(--pb)}.c-pc{--c:var(--pc)}.c-pd{--c:var(--pd)}.c-pe{--c:var(--pe)}
+.big{margin:8px auto 4px;width:176px;height:176px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);font-family:var(--font-head);font-weight:700;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 0 0 12px var(--accent-soft)}
+.big small{font-weight:500;font-size:12px;opacity:.9;margin-top:2px}
+.timer{font-family:var(--font-mono);font-size:34px;font-weight:500;text-align:center;font-variant-numeric:tabular-nums}
+.ctr{text-align:center}
+.ov{position:absolute;inset:0;background:rgba(10,16,22,.5);display:flex;align-items:flex-end;z-index:20}
+.sheet{background:var(--surface);width:100%;max-height:92%;overflow-y:auto;border-radius:20px 20px 0 0;padding:16px 14px 18px;display:grid;gap:10px;align-content:start}
+.sheet.full{height:100%;max-height:100%;border-radius:0;padding-top:14px}
+.ov.mid{align-items:center;justify-content:center;padding:18px}
+.ov.mid .sheet{border-radius:16px;width:min(580px,100%);max-height:90%}
+.sh-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sh-h h3{font-size:16px}
+.chk{display:flex;gap:10px;align-items:center;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.chk input{width:auto}
+.chk .g{flex:1;min-width:0}
+.rcpt{border:1px dashed var(--line);border-radius:10px;padding:10px;font-family:var(--font-mono);font-size:11px;color:var(--muted);background:var(--surface2)}
+.msg{max-width:84%;padding:8px 10px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:13px}
+.msg.me{align-self:flex-end;background:var(--accent-soft);border-color:transparent}
+.msg b{font-size:11px;display:block;color:var(--muted);font-weight:600}
+.hist{display:grid;gap:6px;font-size:12.5px}
+.hist div{display:grid;grid-template-columns:78px 1fr;gap:8px}
+.hist .mono{font-size:11px;color:var(--muted)}
+.map{border-radius:10px;background:var(--surface2);overflow:hidden}
+.map svg{display:block;width:100%;height:auto}
+
+/* desktop */
+.deskscroll{overflow-x:auto;width:100%;border-radius:12px}
+.win{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);min-width:940px;position:relative;height:700px;display:flex;flex-direction:column}
+.win.narrow{min-width:0;width:460px;margin:0 auto}
+.win-bar{display:flex;gap:6px;align-items:center;padding:9px 12px;background:var(--surface2);border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+.win-bar i{width:10px;height:10px;border-radius:50%;background:var(--line);display:inline-block}
+.win-bar span{margin-left:10px;font-family:var(--font-mono)}
+.win-body{flex:1;display:grid;grid-template-columns:176px minmax(0,1fr);min-height:0}
+.win.narrow .win-body{grid-template-columns:1fr}
+.sb{border-right:1px solid var(--line);padding:12px 10px;display:grid;gap:2px;align-content:start;background:var(--surface)}
+.sb button{border:0;background:none;text-align:left;padding:8px 10px;border-radius:8px;cursor:pointer;color:var(--muted);font-weight:500;display:flex;justify-content:space-between;align-items:center}
+.sb button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.sb .u{margin-top:14px;padding:10px;border-top:1px solid var(--line);font-size:12px}
+.dm{padding:16px;overflow:auto;min-width:0;display:flex;flex-direction:column;gap:12px}
+.dm.row{flex-direction:row;gap:16px;align-items:flex-start}
+.dm h2{font-size:20px}
+.dm .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.panel{width:340px;flex:none;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface);align-self:stretch;overflow-y:auto;display:grid;gap:10px;align-content:start}
+.cal{display:grid;grid-template-columns:128px repeat(7,minmax(92px,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:11.5px;min-width:0}
+.cal>div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:5px;min-height:50px;display:flex;flex-direction:column;gap:3px}
+.cal>div:nth-child(8n){border-right:0}
+.cal .h{background:var(--surface2);min-height:0;font-weight:600;font-family:var(--font-head);color:var(--muted)}
+.cal .h.today{color:var(--accent);background:var(--accent-soft)}
+.cal .o{font-weight:600;justify-content:center}
+.cal .cell{cursor:pointer}.cal .cell:hover{background:var(--surface2)}
+.shp{border:0;border-radius:6px;padding:3px 6px;background:var(--surface2);border-left:3px solid var(--c,var(--pa));font-family:var(--font-mono);font-size:10.5px;line-height:1.3;text-align:left;cursor:pointer;color:var(--ink)}
+.shp.cf{background:var(--warn-soft);outline:1.5px solid var(--warn)}
+.shp.lv{background:var(--bad-soft);color:var(--bad);border-left-color:var(--bad);cursor:default}
+.shp.tr{border-left-style:dashed}
+.wkwrap{border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0}
+.wkh,.wkb{display:grid;grid-template-columns:44px repeat(7,minmax(88px,1fr))}
+.wkh{background:var(--surface2);font-family:var(--font-head);font-weight:600;font-size:11.5px;color:var(--muted)}
+.wkh div{padding:6px;border-left:1px solid var(--line)}.wkh div:first-child{border:0}
+.wkh .today{color:var(--accent);background:var(--accent-soft)}
+.wks{overflow-y:auto;max-height:480px}
+.wkt div{height:28px;font-size:10px;color:var(--muted);text-align:right;padding:0 5px;font-family:var(--font-mono)}
+.wkt div:first-child{visibility:hidden}
+.wkd{position:relative;height:672px;border-left:1px solid var(--line);background:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,var(--line) 27px,var(--line) 28px);cursor:cell}
+.ev{position:absolute;border:0;border-radius:6px;padding:3px 5px;text-align:left;font-size:10.5px;line-height:1.25;background:color-mix(in srgb,var(--c) 22%,var(--surface));border-left:3px solid var(--c);color:var(--ink);cursor:pointer;overflow:hidden}
+.ev.cf{outline:1.5px solid var(--warn)}
+.ev b{display:block;font-weight:600}
+.nowl{position:absolute;left:0;right:0;height:0;border-top:2px solid var(--bad);z-index:2;pointer-events:none}
+table.t{border-collapse:collapse;width:100%;font-size:12.5px}
+table.t th{font-family:var(--font-head);font-size:11.5px;color:var(--muted);text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-weight:600}
+table.t td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.t tr:hover td{background:var(--surface2)}
+table.t tr[data-act]{cursor:pointer}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.opg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:2px}
+.kpi b{font-family:var(--font-head);font-size:22px;font-weight:600}
+.frm{display:grid;gap:10px}
+.ed{display:grid;gap:10px}
+.ed .two{display:grid;grid-template-columns:1.2fr .9fr .9fr;gap:8px}
+.edop{border:1px solid var(--line);border-radius:10px;padding:8px 9px;display:grid;gap:5px}
+.edop.on{border-color:var(--accent);background:var(--accent-soft)}
+.edop .top2{display:flex;gap:8px;align-items:center}
+.edop .top2 select{width:auto;max-width:130px;padding:3px 6px;font-size:12px}
+.cfl{font-size:11.5px;display:grid;gap:3px}
+.cfl div{display:flex;gap:6px}
+.cfl .w{color:var(--warn)}.cfl .i{color:var(--muted)}
+.cfl b{font-weight:700}
+.ed-sum{padding:9px 10px;border-radius:10px;font-size:12.5px}
+.ed-sum.ok{background:var(--ok-soft);color:var(--ok)}
+.ed-sum.warn{background:var(--warn-soft);color:var(--warn)}
+.cert{display:grid;grid-template-columns:1fr 150px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.tg{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:13px;z-index:80;max-width:min(92vw,520px);text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.tg.on{opacity:1}
+
+/* workflow */
+.wfh{padding:26px 0 8px;display:grid;gap:6px}
+.wfh h2{font-size:26px}
+.wf{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-top:16px;overflow:hidden}
+.wf>.hd{padding:14px 16px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.wf>.hd h3{font-size:16px}
+.wf-sc{overflow-x:auto}
+.wf-g{position:relative;display:grid;gap:10px 22px;padding:14px;min-width:max-content}
+.wf-lane{grid-column:1/-1;border-radius:10px;background:var(--surface2);opacity:.55;z-index:0}
+.wf-lane:nth-of-type(even){opacity:.3}
+.wf-ln{z-index:2;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;align-self:center;padding-left:8px;width:96px}
+.wf-st{z-index:2;background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.35;align-self:center;width:176px}
+.wf-st b{display:block;font-family:var(--font-mono);font-size:10.5px;color:var(--accent);margin-bottom:2px}
+.wf-st.alt{border-style:dashed;border-color:var(--warn)}
+.wf-st.alt b{color:var(--warn)}
+.wf svg{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:visible}
+.wf svg path{fill:none;stroke:var(--muted);stroke-width:1.5}
+.wf svg polygon{fill:var(--muted)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+
+/* strato Apple: forme morbide, niente bordi superflui, pillole */
+body{-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+h1,h2,h3,h4{letter-spacing:-.02em;font-weight:700}
+.brand{letter-spacing:-.02em;font-weight:600;font-size:17px}
+.top{background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px)}
+.tabs button{border-radius:99px}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+.seg{border-radius:9px;padding:2px}.seg button{border-radius:7px}
+.lbl,.card .ttl,.wf-ln{letter-spacing:.02em;font-weight:500}
+.btn{border:0;background:var(--surface2);color:var(--ink);border-radius:99px;padding:9px 18px;font-weight:500;min-height:36px}
+.btn:hover{background:color-mix(in srgb,var(--surface2) 80%,var(--ink) 8%)}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn.pri:hover{filter:none;opacity:.86}
+.btn.warn{background:var(--warn-soft);color:var(--warn)}
+.btn.ghost{background:none;color:var(--link)}
+.btn.sm{padding:5px 12px;border-radius:99px;min-height:28px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--link)}
+input,select,textarea{background:var(--surface2);border:0;border-radius:10px;padding:9px 11px}
+.box,.card,.panel,.win,.wf,.tw,.wkwrap,.cal,.kpi,.edop,.chk,.go button{border-color:transparent}
+.box{border-radius:20px;padding:18px}
+.card{border-radius:18px;padding:14px 16px}
+.card.link:hover{border-color:transparent;box-shadow:0 0 0 1.5px var(--ink) inset}
+.card.acc{background:var(--surface2)}
+.go button{background:var(--surface2);border-radius:12px}
+.go button:hover{background:var(--surface2);border-color:transparent;box-shadow:0 0 0 1.5px var(--ink) inset}
+.go button span:last-child{color:var(--link)}
+.pill.acc,.pill.k9{background:var(--surface2);color:var(--ink)}
+.phone{border-width:10px;border-radius:50px}
+.ph-st{font-weight:600;color:var(--ink)}
+.ph-h{font-size:28px;font-weight:700;letter-spacing:-.025em}
+.ph-nav{background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line);padding:6px 6px 0}
+.ph-nav button{padding:4px 0 2px;min-height:48px;gap:2px;font-size:10px;font-weight:500;letter-spacing:.01em;color:var(--muted);align-content:center}
+.ph-nav button.on{color:var(--ink);font-weight:600}
+.ph-nav .nic{position:relative;display:block;height:25px}
+.ph-nav .nic svg{display:block}
+.ph-nav .badge{position:absolute;top:-3px;left:16px;margin:0;min-width:17px;height:17px;line-height:17px;padding:0 5px;font-size:10px;text-align:center;box-shadow:0 0 0 2px var(--surface)}
+.ph-home{background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);height:22px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px}
+.ph-home i{width:118px;height:5px;border-radius:3px;background:var(--ink)}
+.big{background:var(--ink);color:var(--bg);font-weight:600;box-shadow:0 0 0 10px var(--surface2)}
+.timer{font-weight:300;font-size:54px;letter-spacing:-.04em;line-height:1.05}
+.ov{background:rgba(0,0,0,.32)}
+.sheet{border-radius:28px 28px 0 0;padding:18px 16px 22px}
+.ov.mid .sheet{border-radius:22px}
+.chk{background:var(--surface2);border-radius:12px}
+.msg{border-color:transparent;background:var(--surface2);border-radius:18px}
+.msg.me{background:var(--ink);color:var(--bg)}.msg.me b{color:inherit;opacity:.7}
+.win{border-radius:14px}
+.win-bar{background:var(--surface)}
+.win-bar i:nth-child(1){background:#FF5F57}.win-bar i:nth-child(2){background:#FEBC2E}.win-bar i:nth-child(3){background:#28C840}
+.sb{background:var(--bg);border-right:0}
+.sb button{color:var(--ink)}
+.sb button.on{background:var(--surface2);color:var(--ink)}
+.panel{background:var(--bg);border-radius:20px;padding:16px}
+.cal,.wkwrap{box-shadow:0 0 0 1px var(--line)}
+.cal .h,.wkh{background:var(--surface)}
+.cal .h.today,.wkh .today{background:var(--surface);color:var(--bad)}
+.ev{border-left:0;border-radius:8px;background:color-mix(in srgb,var(--c) 14%,var(--surface));color:color-mix(in srgb,var(--c) 70%,var(--ink))}
+.shp{border-left:0;border-radius:7px;background:color-mix(in srgb,var(--c,var(--pa)) 14%,var(--surface))}
+.wkd{background:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,color-mix(in srgb,var(--line) 60%,transparent) 27px,color-mix(in srgb,var(--line) 60%,transparent) 28px)}
+.nowl{border-top-width:1.5px}
+table.t tr:hover td{background:var(--bg)}
+.tw{box-shadow:0 0 0 1px var(--line);border-radius:14px}
+.kpi{background:var(--surface2);border-radius:16px}
+.kpi b{font-weight:300;font-size:30px;letter-spacing:-.03em}
+.edop{background:var(--surface2)}.edop.on{border-color:transparent;box-shadow:0 0 0 1.5px var(--ink) inset;background:var(--surface)}
+.wf-st{border:0;background:var(--surface);box-shadow:0 0 0 1px var(--line)}
+.wf-st.alt{box-shadow:0 0 0 1.5px var(--warn)}
+.wf-st b{color:var(--muted)}
+.tg{border-radius:99px}
+</style>
+
+<header class="top"><div class="in">
+  <div class="brand"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent)"/><path d="M10 9h12M10 16h8M10 23h12M10 9v14" stroke="var(--accent-ink)" stroke-width="2.6" stroke-linecap="round" fill="none"/><circle cx="23" cy="16" r="2.2" fill="var(--accent-ink)"/></svg>EPHORAX</div>
+  <nav class="tabs" aria-label="Sezioni"><button id="tb-try" data-act="view" data-v="try">Prova l'app</button><button id="tb-flows" data-act="view" data-v="flows">Mappa dei workflow</button></nav>
+  <span class="pill warn note">Mockup con dati di esempio. Niente è salvato.</span>
+</div></header>
+<main id="app" class="wrap"></main>
+<div id="tg" class="tg" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+/* ---------- utilità tempo ---------- */
+const DAYS=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
+const D0=new Date(2026,10,23);
+const dObj=d=>{const x=new Date(D0.getTime());x.setDate(x.getDate()+d);return x};
+const dLab=d=>DAYS[((d%7)+7)%7]+' '+dObj(d).getDate();
+const dFull=d=>dLab(d)+'/'+(dObj(d).getMonth()+1);
+const dDate=d=>dObj(d).toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'});
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>{const x=dObj(d);return x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate())};
+const fromIso=s=>{const a=s.split('-').map(Number);return Math.round((Date.UTC(a[0],a[1]-1,a[2])-Date.UTC(2026,10,23))/86400000)};
+const T=(d,h,m)=>d*1440+h*60+(m||0);
+const hm=m=>{m=((Math.round(m)%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)};
+const dayOf=m=>Math.floor(m/1440);
+const hh=m=>Math.floor(m/60)+' h '+pad(Math.round(m%60));
+const stamp=m=>dLab(dayOf(m))+' '+hm(m);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const NOW0=T(3,7,26);
+const HH=28;
+
+/* ---------- dati di esempio ---------- */
+const OPS0={
+  mp:{n:'Marco Polo',k9:true,dog:'max',certs:[{k:'porto_armi',l:"Porto d'armi",exp:400},{k:'patente',l:'Patente',exp:900},{k:'k9',l:'Certificazione K9',exp:null}]},
+  gb:{n:'Giulia Bianchi',k9:false,certs:[{k:'porto_armi',l:"Porto d'armi",exp:22},{k:'patente',l:'Patente',exp:700}]},
+  lt:{n:'Luca Testa',k9:false,certs:[{k:'porto_armi',l:"Porto d'armi",exp:4},{k:'patente',l:'Patente',exp:500}]},
+  sm:{n:'Sara Marini',k9:false,certs:[{k:'porto_armi',l:"Porto d'armi",exp:300},{k:'guida',l:'Guida difensiva',exp:120}]},
+  dr:{n:'Davide Ricci',k9:true,dog:null,certs:[{k:'porto_armi',l:"Porto d'armi",exp:200},{k:'patente',l:'Patente',exp:600},{k:'k9',l:'Certificazione K9',exp:null}]},
+  mx:{n:'Massimiliano',k9:false,certs:[{k:'porto_armi',l:"Porto d'armi",exp:500},{k:'patente',l:'Patente',exp:800}]}
+};
+const EXTRA={mp:['+39 347 555 0101','Operatore'],gb:['+39 347 555 0102','Operatore'],lt:['+39 347 555 0103','Operatore'],sm:['+39 347 555 0104','Admin'],dr:['+39 347 555 0105','Operatore'],mx:['+39 347 555 0100','Admin']};
+Object.keys(EXTRA).forEach(k=>{OPS0[k].ph=EXTRA[k][0];OPS0[k].sys=EXTRA[k][1];OPS0[k].act=true});
+let OPS=clone(OPS0);
+const USER={op:'dr',tl:'gb',adm:'mx'};
+const ROLE_N={op:'Operatore',tl:'Team leader di servizio',adm:'Admin'};
+const PROJ={
+  A:{n:'VIP-A',t:'escort',c:'pa',zone:'Hotel Principe',r:150},
+  B:{n:'VIP-B',t:'escort',c:'pb',zone:'Residenza Via Verdi',r:100},
+  E:{n:'Evento Milano',t:'evento',c:'pc',zone:'Fiera Rho',r:300},
+  S:{n:'Sorveglianza sede',t:'sorv',c:'pd',zone:'Sede cliente',r:200},
+  K:{n:'Training K9',t:'training',c:'pe',zone:'Campo addestramento',r:400}
+};
+const REQ={escort:['porto_armi'],evento:['porto_armi'],sorv:['porto_armi'],training:[]};
+const CERT_L={porto_armi:"Porto d'armi",patente:'Patente',k9:'Certificazione K9',guida:'Guida difensiva'};
+const DOGS0={
+  max:{n:'Max',own:'mp',oil:'Antidroga',patrol:true,prot:true,st:'operational'},
+  zeus:{n:'Zeus',own:null,oil:'EDD',patrol:true,prot:false,st:'operational'},
+  ila:{n:'Ila',own:null,oil:'Antidroga',patrol:false,prot:false,st:'operational'},
+  bruno:{n:'Bruno',own:null,oil:'Antidroga',patrol:true,prot:true,st:'operational'},
+  tess:{n:'Tess',own:null,oil:'EDD',patrol:false,prot:false,st:'operational'}
+};
+const DOG_ST={operational:'Operativo',training:'In training',resting:'A riposo',injured:'Infortunato'};
+const NOTES={
+  s3:"Briefing alle 07:15 all'ingresso dell'hotel. Percorso B per gli spostamenti. Punto di raccolta K9 sul lato nord.",
+  s4:'Trasferta a Milano nel pomeriggio. Rientro previsto per le 19:30.',
+  s5:"Controllo EDD prima dell'evento dalle 18:00. Accrediti al desk B.",
+  s7:'Ronda ogni 2 ore, firma sul registro di sede.',
+  s6:'Spostamento in studio TV, uscita anticipata alle 05:30.'
+};
+
+function SH(id,pid,d,s,e,o,a){let st=T(d,s[0],s[1]),en=T(d,e[0],e[1]);if(en<=st)en+=1440;return Object.assign({id,pid,s:st,e:en,open:false,k9:false,kind:'op',a},o)}
+function seed(){
+  const shifts=[
+    SH('s6','B',0,[5,30],[19,0],{},[{op:'gb',tl:1},{op:'lt'}]),
+    SH('s9','K',0,[9,0],[13,0],{kind:'tr',k9:true},[{op:'dr',dog:'zeus',tl:1}]),
+    SH('s1','A',1,[7,30],[19,30],{k9:true},[{op:'gb',tl:1},{op:'mp',dog:'max'}]),
+    SH('s2','A',2,[7,30],[19,30],{k9:true},[{op:'gb',tl:1},{op:'mp',dog:'max'},{op:'lt'}]),
+    SH('s3','A',3,[7,30],[19,30],{open:true,k9:true},[{op:'gb',tl:1},{op:'mp',dog:'max'},{op:'dr',dog:'zeus'},{op:'lt'}]),
+    SH('s4','A',4,[7,30],[19,30],{k9:true},[{op:'gb',tl:1},{op:'mp',dog:'max'},{op:'lt'}]),
+    SH('s5','E',4,[18,0],[2,0],{k9:true},[{op:'sm',tl:1},{op:'dr',dog:'zeus'}]),
+    SH('s7','S',5,[22,0],[6,0],{},[{op:'mx',tl:1},{op:'dr'},{op:'sm'}])
+  ];
+  shifts.forEach(s=>{s.notes=NOTES[s.id]||'';s.svc=['s6','s9','s1','s2','s3'].includes(s.id)});
+  const hist={};shifts.forEach(s=>{hist[s.id]=[{t:T(-4,10,0),x:'Turno creato da un admin'}]});
+  hist.s3.unshift({t:T(1,18,30),x:'Aggiunto Davide Ricci con Zeus (K9)'});
+  hist.s4.unshift({t:T(2,16,0),x:'Cambio concordato: Sara Marini → Luca Testa'});
+  hist.s5.unshift({t:T(2,9,15),x:'Team leader cambiato da Davide Ricci a Sara Marini'});
+  let eid=0;const E=(sid,op,i,o,x)=>Object.assign({id:'e'+(++eid),sid,op,in:i,out:o,brk:[],oz:false,ack:false,fixed:false,by:'self',queued:false},x||{});
+  const entries=[
+    E('s6','gb',T(0,5,28),T(0,19,3),{brk:[{s:T(0,13,0),e:T(0,13,30)}]}),E('s6','lt',T(0,5,32),T(0,19,0),{oz:true,ack:true,fixed:true,brk:[{s:T(0,13,0),e:T(0,13,30)}]}),
+    E('s9','dr',T(0,9,0),T(0,13,5)),
+    E('s1','gb',T(1,7,25),T(1,19,45),{brk:[{s:T(1,13,0),e:T(1,13,30)}]}),E('s1','mp',T(1,7,28),T(1,19,41),{brk:[{s:T(1,13,0),e:T(1,13,30)}]}),
+    E('s2','gb',T(2,7,24),T(2,19,40)),E('s2','mp',T(2,7,29),T(2,19,35)),E('s2','lt',T(2,7,31),T(2,19,35)),
+    E('s3','gb',T(3,7,25),null),E('s3','mp',T(3,7,28),null),E('s3','lt',T(3,7,31),null,{oz:true})
+  ];
+  return{
+    view:'try',role:'op',dev:'phone',tab:'turni',sub:null,sheet:null,dlg:null,modal:null,form:{xcat:'Carburante',xpid:'A'},
+    pos:'in',net:'on',now:NOW0,weekOff:0,dv:'cal',calMode:'ops',draft:null,infoSid:null,shiftView:null,opd:null,repView:null,repSel:{},swap:null,closed:false,asOp:false,admId:'mx',hf:{op:'',pid:'',st:'',day:''},
+    dogs:clone(DOGS0),shifts,entries,hist,
+    leaves:[{id:'l1',op:'dr',d1:2,d2:2,st:'approved',note:'Visita medica'},{id:'l2',op:'lt',d1:10,d2:11,st:'pending',note:'Impegno familiare'},{id:'l3',op:'sm',d1:21,d2:25,st:'pending',note:'Ferie natalizie'}],
+    exps:[
+      {id:'x1',op:'sm',pid:'E',cat:'Carburante',amt:62.4,d:3,vip:false,st:'sent'},
+      {id:'x2',op:'gb',pid:'A',sid:'s3',cat:'Pasti',amt:38,d:3,vip:true,st:'sent'},
+      {id:'x2b',op:'gb',pid:'A',cat:'Taxi',amt:24,d:2,vip:false,st:'sent'},
+      {id:'x3',op:'lt',pid:'A',cat:'Parcheggio',amt:12,d:2,vip:false,st:'draft'},
+      {id:'x4',op:'mp',pid:'A',cat:'Cane',amt:45,d:2,vip:false,st:'draft'},
+      {id:'x5',op:'dr',pid:'K',sid:'s9',cat:'Taxi',amt:18.5,d:0,vip:false,st:'draft'}
+    ],
+    reports:{sm:{st:'sent',at:T(3,6,10)},gb:{st:'sent',at:T(3,6,40)},lt:{st:'draft'},mp:{st:'draft'},dr:{st:'draft'},mx:{st:'draft'}},
+    chat:{
+      vipa:{n:'VIP-A · Team',msgs:[{who:'gb',t:T(3,6,40),x:"Briefing alle 07:15 all'ingresso. Percorso B confermato."},{who:'mp',t:T(3,6,52),x:'Ricevuto. Con Max sul punto 3.'}]},
+      ann:{n:'Annunci',ro:true,msgs:[{who:'mx',t:T(2,18,0),x:'Da martedì prossimo training K9 al campo, mattina. I turni sono già in app.'}]},
+      k9:{n:'Canale K9',msgs:[{who:'dr',t:T(2,16,10),x:'Zeus ha lavorato bene sul sopralluogo EDD.'}]}
+    },
+    ch:null,notifs:[],log:[]
+  };
+}
+let S=seed();
+let uid=100;
+const ID=p=>p+(++uid);
+
+/* ---------- logica ---------- */
+const me=()=>S.role==='adm'?S.admId:USER[S.role];
+function workMin(en){let m=(en.out==null?S.now:en.out)-en.in;en.brk.forEach(b=>{m-=((b.e==null?S.now:b.e)-b.s)});return Math.max(0,m)}
+function sOf(id){return S.shifts.find(x=>x.id===id)}
+function tlOf(sh){const a=sh.a.find(x=>x.tl);return a?OPS[a.op].n:'da assegnare'}
+function entryOf(sid,op){return S.entries.find(e=>e.sid===sid&&e.op===op)}
+function logAdd(x){S.log.unshift({t:S.now,x})}
+function histAdd(sid,x){(S.hist[sid]=S.hist[sid]||[]).unshift({t:S.now,x})}
+function notify(to,x){S.notifs.unshift({id:ID('n'),to,t:S.now,x})}
+const linesOf=op=>S.exps.filter(x=>x.op===op);
+const eff=()=>S.role==='adm'&&S.asOp?'op':S.role;
+function breakMin(en){let m=0;en.brk.forEach(b=>{m+=((b.e==null?S.now:b.e)-b.s)});return m}
+function activeEntry(op){return S.entries.find(e=>e.op===op&&e.out==null)||null}
+function defTab(role){const r=role==='adm'&&S.asOp?'op':role;if(r!=='adm'&&activeEntry(role==='adm'?S.admId:USER[role]))return 'timbra';return tabsFor(r)[0][0]}
+function tlCands(sid){return S.entries.filter(e=>e.sid===sid&&e.out==null&&e.op!==me()).map(e=>e.op)}
+function swBtn(){return S.role==='adm'?`<button class="btn sm" data-act="asop" data-v="${S.asOp?'adm':'op'}" style="padding:0 8px;font-size:10.5px">${S.asOp?'Passa ad Admin':'Passa a Operatore'}</button>`:''}
+function startBtn(sh,op){const a=sh.a.find(x=>x.op===op);if(sh.svc||(a&&a.tl))return `<button class="big" data-act="punch">${a&&a.tl&&!sh.svc?'Apri il servizio':'Inizia turno'}<small>${hm(S.now)}</small></button>`;return `<div class="card warn"><b>Servizio non ancora aperto</b><div class="tiny">Lo apre il team leader ${esc(tlOf(sh))}. Potrai timbrare subito dopo.</div></div>`}
+const sum=a=>a.reduce((n,x)=>n+x.amt,0);
+
+function conflicts(op,pid,s,e,o){
+  o=o||{};const out=[];const op_=OPS[op],p=PROJ[pid];
+  S.shifts.forEach(sh=>{
+    if(sh.id===o.excl)return;
+    if(!sh.a.some(x=>x.op===op))return;
+    if(s<sh.e&&e>sh.s)out.push({k:'overlap',t:'Già assegnato su '+PROJ[sh.pid].n+', '+stamp(sh.s)+'-'+hm(sh.e)});
+    else if(s<sh.e+660&&e>sh.s-660)out.push({k:'rest',t:'Meno di 11 ore di riposo rispetto a '+PROJ[sh.pid].n+' ('+stamp(sh.s)+')'});
+  });
+  S.leaves.forEach(l=>{if(l.op===op&&l.st==='approved'&&dayOf(s)<=l.d2&&dayOf(e-1)>=l.d1)out.push({k:'leave',t:'Ferie approvate '+dFull(l.d1)+(l.d2>l.d1?' - '+dFull(l.d2):'')})});
+  (REQ[p.t]||[]).forEach(rq=>{
+    const c=op_.certs.find(x=>x.k===rq);
+    if(!c)out.push({k:'cert',t:'Manca: '+CERT_L[rq]});
+    else if(c.exp!=null&&dayOf(s)>c.exp)out.push({k:'cert',t:CERT_L[rq]+' scaduto il '+dFull(c.exp)});
+    else if(c.exp!=null&&c.exp-dayOf(s)<=30)out.push({k:'soon',t:CERT_L[rq]+' scade il '+dFull(c.exp)});
+  });
+  if(o.dog){
+    const d=S.dogs[o.dog];
+    if(!op_.k9)out.push({k:'k9',t:'Non ha la certificazione K9'});
+    if(d.st!=='operational')out.push({k:'dog',t:d.n+' risulta: '+DOG_ST[d.st].toLowerCase()});
+    if(d.own&&d.own!==op)out.push({k:'dogown',t:d.n+' è il cane personale di '+OPS[d.own].n});
+    S.shifts.forEach(sh=>{if(sh.id!==o.excl&&sh.a.some(x=>x.dog===o.dog)&&s<sh.e&&e>sh.s)out.push({k:'dogov',t:d.n+' è già su '+PROJ[sh.pid].n+', '+stamp(sh.s)})});
+  }
+  return out;
+}
+const warnN=l=>l.filter(x=>x.k!=='soon').length;
+function shiftWarn(sh){let n=0;sh.a.forEach(a=>{n+=warnN(conflicts(a.op,sh.pid,sh.s,sh.e,{dog:a.dog,excl:sh.id}))});return n}
+
+/* ---------- helper UI ---------- */
+const btn=(l,act,d,c)=>`<button class="btn ${c||''}" data-act="${act}" ${Object.keys(d||{}).map(k=>`data-${k}="${esc(d[k])}"`).join(' ')}>${l}</button>`;
+const pill=(t,c)=>`<span class="pill ${c||''}">${t}</span>`;
+function toast(m){const t=document.getElementById('tg');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3400)}
+const proj=pid=>`<span class="pd c-${PROJ[pid].c}"></span>${PROJ[pid].n}`;
+const money=n=>n.toFixed(2).replace('.',',')+' €';
+const REPST={draft:['In compilazione','warn'],sent:['Inviata, in attesa','acc'],approved:['Approvata','ok'],rejected:['Rifiutata','bad']};
+const LST={draft:['Bozza','warn'],sent:['Inviata','acc'],approved:['Approvata','ok'],rejected:['Rifiutata','bad']};
+const clearNav=()=>{S.shiftView=null;S.repView=null;S.opd=null;S.infoSid=null;S.sheet=null;S.dlg=null;S.modal=null;S.draft=null};
+
+/* ---------- vista principale ---------- */
+function render(){
+  const keep={};document.querySelectorAll('[data-keep]').forEach(el=>{keep[el.dataset.keep]=el.scrollTop});
+  const app=document.getElementById('app');
+  app.innerHTML=S.view==='flows'?viewFlows():viewTry();
+  document.querySelectorAll('[data-keep]').forEach(el=>{if(keep[el.dataset.keep]!=null)el.scrollTop=keep[el.dataset.keep]});
+  const wk=document.querySelector('[data-keep="wks"]');if(wk&&keep.wks==null)wk.scrollTop=5*HH;
+  document.getElementById('tb-try').classList.toggle('on',S.view==='try');
+  document.getElementById('tb-flows').classList.toggle('on',S.view==='flows');
+  if(S.view==='flows'){requestAnimationFrame(drawLinks);setTimeout(drawLinks,80);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawLinks)}
+}
+function viewTry(){if(S.role!=='adm'||S.asOp)S.dev='phone';
+  const seg=(items,cur,act)=>`<div class="seg">${items.map(i=>`<button class="${cur===i[0]?'on':''}" data-act="${act}" data-v="${i[0]}">${i[1]}</button>`).join('')}</div>`;
+  return `<div class="bar">
+    <div><span class="lbl">Chi sei</span>${seg([['op','Operatore'],['tl','Team leader'],['adm','Admin']],S.role,'role')}</div>
+    ${S.role==='adm'&&!S.asOp?`<div><span class="lbl">Dispositivo</span>${seg([['phone','Telefono'],['desk','Windows / Mac']],S.dev,'dev')}</div>`:`<span class="tiny">Operatori e team leader usano solo l’app sul telefono. Il pannello su computer è solo per gli admin.</span>`}
+    ${S.role==='adm'?`<div><span class="lbl">Quale admin</span>${seg([['mx','Massimiliano'],['sm','Sara Marini']],S.admId,'admid')}</div>`:''}${S.role==='adm'?`<div><span class="lbl">Sezione</span>${seg([['adm','Admin'],['op','Operatore']],S.asOp?'op':'adm','asop')}</div>`:''}<span class="tiny">${esc(OPS[me()].n)} · ${S.role==='adm'&&S.asOp?'Operatore':ROLE_N[S.role]}${S.role==='adm'?' · admin e operatore':''}</span>
+  </div>
+  <div class="stage"><div class="devwrap">${S.dev==='phone'?phoneFrame():deskFrame()}</div><aside class="side-panel">${simPanel()}${tryList()}</aside></div>`;
+}
+function simPanel(){
+  const seg=(items,cur,act)=>`<div class="seg">${items.map(i=>`<button class="${String(cur)===String(i[0])?'on':''}" data-act="${act}" data-v="${i[0]}">${i[1]}</button>`).join('')}</div>`;
+  const times=[[NOW0,'Mattina'],[T(3,13,0),'13:00'],[T(3,19,30),'19:30'],[T(3,23,30),'+4 h']];
+  return `<div class="box sim"><h3>Simulazione</h3>
+   <div class="row"><span class="lbl">Posizione</span>${seg([['in','In zona'],['out','Fuori zona']],S.pos,'pos')}</div>
+   <div class="row"><span class="lbl">Rete</span>${seg([['on','Online'],['off','Offline']],S.net,'net')}</div>
+   <div class="row"><span class="lbl">Ora: <b class="mono">${stamp(S.now)}</b></span>${seg(times,S.now,'now')}</div>
+   <button class="btn sm" data-act="reset">Ricomincia da capo</button></div>`;
+}
+const GO={
+  op_punch:{role:'op',dev:'phone',tab:'timbra',pos:'in',net:'on'},
+  op_oz:{role:'op',dev:'phone',tab:'timbra',pos:'out',net:'on'},
+  op_off:{role:'op',dev:'phone',tab:'timbra',pos:'in',net:'off'},
+  op_swap:{role:'op',dev:'phone',tab:'turni',shiftView:'s5'},
+  op_shift:{role:'op',dev:'phone',tab:'turni',shiftView:'s3'},
+  op_leave:{role:'op',dev:'phone',tab:'altro',sub:'ferie'},
+  op_exp:{role:'op',dev:'phone',tab:'spese'},
+  op_send:{role:'op',dev:'phone',tab:'spese',sheet:{t:'sendrep'}},
+  tl_alert:{role:'tl',dev:'phone',tab:'servizio'},
+  tl_shift:{role:'tl',dev:'phone',tab:'turni',shiftView:'s3'},
+  tl_close:{role:'tl',dev:'phone',tab:'servizio',now:T(3,23,30)},
+  tl_end:{role:'tl',dev:'phone',tab:'timbra',now:T(3,23,30)},
+  adm_sol:{role:'adm',dev:'desk',dv:'spese'},
+  adm_asop:{role:'adm',dev:'phone',asOp:true},
+  adm_plan:{role:'adm',dev:'desk',dv:'cal',calMode:'ops',draft:'new'},
+  adm_week:{role:'adm',dev:'desk',dv:'cal',calMode:'week',infoSid:'s6'},
+  adm_phone:{role:'adm',dev:'phone',tab:'pianifica'},
+  adm_shiftph:{role:'adm',dev:'phone',tab:'pianifica',shiftView:'s3'},
+  adm_op:{role:'adm',dev:'desk',dv:'ops',opd:{id:'dr',tab:'scheda'}},
+  adm_leave:{role:'adm',dev:'desk',dv:'ferie'},
+  adm_hours:{role:'adm',dev:'desk',dv:'ore'},
+  adm_dog:{role:'adm',dev:'desk',dv:'cani'},
+  adm_exp:{role:'adm',dev:'desk',dv:'spese'}
+};
+function tryList(){
+  const L={
+    op:[['op_punch','Timbra l\'entrata in zona'],['op_oz','Timbra fuori zona'],['op_off','Timbra senza rete'],['op_shift','Apri un turno in dettaglio'],['op_swap','Chiedi un cambio turno K9'],['op_leave','Chiedi le ferie'],['op_exp','Compila la nota spese'],['op_send','Invia la nota spese del mese']],
+    tl:[['tl_alert','Vedi l\'avviso fuori zona di Luca'],['tl_shift','Apri il turno e guarda la gestione'],['tl_close','Chiudi il turno per tutti'],['tl_end','Termina: trasferisci o chiudi il servizio']],
+    adm:[['adm_plan','Crea un turno con conflitti'],['adm_week','Calendario classico a ore'],['adm_phone','Pianifica dal telefono'],['adm_shiftph','Gestisci un turno dal telefono'],['adm_op','Apri la scheda di un operatore'],['adm_leave','Approva le ferie'],['adm_hours','Correggi una timbratura'],['adm_dog','Segna un cane infortunato'],['adm_exp','Approva le note spese'],['adm_sol','Sollecita chi non ha inviato la nota'],['adm_asop','Passa alla sezione operatore']]
+  }[S.role];
+  return `<div class="box"><h3>Cosa provare</h3><div class="go">${L.map(i=>`<button data-act="go" data-k="${i[0]}"><span>${i[1]}</span><span>Vai</span></button>`).join('')}</div></div>`;
+}
+
+/* ---------- telefono ---------- */
+function phoneFrame(){
+  return `<div class="phone"><div class="ph-st"><span>${hm(S.now)}</span><span class="${S.net==='off'?'off':''}">${S.net==='off'?'Offline':'5G'}</span></div>
+  <div class="ph-main" data-keep="pm">${appScreen()}</div>${phoneNav()}${overlay()}</div>`;
+}
+function tabsFor(r){r=r||eff();
+  if(r==='op')return[['turni','Turni'],['timbra','Timbra'],['spese','Spese'],['chat','Chat'],['altro','Altro']];
+  if(r==='tl')return[['turni','Turni'],['servizio','Servizio'],['timbra','Timbra'],['chat','Chat'],['altro','Altro']];
+  return[['pianifica','Pianifica'],['approva','Approva'],['ore','Ore'],['chat','Chat'],['altro','Altro']];
+}
+function pendingN(){return S.leaves.filter(l=>l.st==='pending').length+Object.keys(S.reports).filter(k=>S.reports[k].st==='sent').length}
+const NAVI={
+  turni:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  pianifica:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v4M10 15h4"/>',
+  timbra:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  servizio:'<circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M16 14.6c2.2.2 3.8 1.6 4.5 4.4"/>',
+  spese:'<path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z"/><path d="M9 8.5h6M9 12h6"/>',
+  approva:'<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/>',
+  ore:'<path d="M5 19V11M10 19V6M15 19v-5M20 19V9"/>',
+  chat:'<path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 17h-8l-5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 5 5z"/>',
+  altro:'<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>'
+};
+function navBtn(t,b){const on=S.tab===t[0];return `<button class="${on?'on':''}" data-act="tab" data-v="${t[0]}" ${on?'aria-current="page"':''}><span class="nic"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${on?2.1:1.6}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVI[t[0]]||''}</svg>${b||''}</span>${t[1]}</button>`}
+function phoneNav(){
+  const alerts=S.entries.filter(e=>e.oz&&!e.ack).length+S.entries.filter(e=>e.req!=null&&e.out==null).length;
+  return `<div class="ph-nav">${tabsFor().map(t=>{let b='';if(t[0]==='approva'&&pendingN())b=`<span class="badge">${pendingN()}</span>`;if(t[0]==='servizio'&&alerts)b=`<span class="badge">${alerts}</span>`;return navBtn(t,b)}).join('')}</div><div class="ph-home" aria-hidden="true"><i></i></div>`;
+}
+function appScreen(){
+  const t=S.tab;
+  if(S.shiftView)return scrShiftDetail();
+  if(S.repView&&t==='approva')return scrRep();
+  if(t==='turni')return scrTurni();
+  if(t==='timbra')return scrTimbra();
+  if(t==='spese')return scrSpese();
+  if(t==='chat')return scrChat();
+  if(t==='altro')return scrAltro();
+  if(t==='servizio')return scrServizio();
+  if(t==='pianifica')return scrPianifica();
+  if(t==='approva')return scrApprova();
+  if(t==='ore')return scrOreMobile();
+  return '';
+}
+function myShifts(op){return S.shifts.filter(sh=>sh.a.some(a=>a.op===op)&&sh.e>S.now-60).sort((a,b)=>a.s-b.s)}
+function shCard(sh,op){
+  const a=sh.a.find(x=>x.op===op);
+  const others=sh.a.filter(x=>x.op!==op).map(x=>OPS[x.op].n.split(' ')[0]).join(', ');
+  const today=dayOf(sh.s)===dayOf(S.now);
+  return `<div class="card link" data-act="openshift" data-id="${sh.id}">
+   <div class="cr"><b>${proj(sh.pid)}</b>${pill(today?'Oggi':dLab(dayOf(sh.s)),today?'acc':'')}</div>
+   <div class="mono">${hm(sh.s)} → ${sh.open?'aperto (presunto '+hm(sh.e)+')':hm(sh.e)}</div>
+   <div class="tiny">Team leader: ${esc(tlOf(sh))}${others?' · Con te: '+esc(others):''}</div>
+   <div>${a&&a.dog?pill('K9 · '+esc(S.dogs[a.dog].n),'k9')+' ':''}${sh.kind==='tr'?pill('Training, non operativo')+' ':''}${a&&a.tl?pill('Sei team leader','acc'):''} <span class="tiny" style="float:right">Dettagli ›</span></div></div>`;
+}
+function scrTurni(){
+  const op=me();const list=myShifts(op);
+  let sw='';
+  if(S.swap&&S.swap.from===op){
+    const sh=sOf(S.swap.sid);
+    sw=`<div class="card warn"><b>Cambio in attesa</b><div class="tiny">Hai chiesto a ${esc(OPS[S.swap.to].n)} di prendere ${proj(sh.pid)}, ${dLab(dayOf(sh.s))}.</div>
+    <div style="display:flex;gap:6px">${btn('Simula: accetta','swapok',{},'ok sm')}${btn('Simula: rifiuta','swapno',{},'bad sm')}</div></div>`;
+  }
+  let ntf='';
+  if(eff()!=='op'){const mine=S.notifs.filter(n=>n.to==='tl'||n.to==='adm').slice(0,3);if(mine.length)ntf=`<div class="card acc"><b>Notifiche</b>${mine.map(n=>`<div class="tiny">${stamp(n.t)} · ${esc(n.x)}</div>`).join('')}</div>`}
+  return `<div class="ph-h">I miei turni</div>${ntf}${sw}${list.map(sh=>shCard(sh,op)).join('')||'<div class="tiny">Nessun turno in programma.</div>'}
+  ${leaveCards(op)}`;
+}
+function leaveCards(op){
+  const l=S.leaves.filter(x=>x.op===op);if(!l.length)return '';
+  return l.map(x=>`<div class="card"><div class="cr"><b>Ferie</b>${pill(x.st==='pending'?'In attesa':x.st==='approved'?'Approvate':'Rifiutate',x.st==='pending'?'warn':x.st==='approved'?'ok':'bad')}</div><div class="tiny">${dFull(x.d1)}${x.d2>x.d1?' - '+dFull(x.d2):''}</div></div>`).join('');
+}
+
+/* scheda turno (telefono) */
+function mapSvg(r){
+  const rr=Math.min(46,18+r/9);
+  return `<div class="map"><svg viewBox="0 0 300 110" role="img" aria-label="Zona di timbratura"><g stroke="var(--line)" stroke-width="1"><path d="M0 28H300M0 56H300M0 84H300M50 0V110M110 0V110M170 0V110M230 0V110"/></g><circle cx="150" cy="55" r="${rr}" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5 4"/><circle cx="150" cy="55" r="4.5" fill="var(--accent)"/><text x="150" y="${55+rr+13}" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="IBM Plex Mono, monospace">raggio ${r} m</text></svg></div>`;
+}
+function scrShiftDetail(){
+  const sh=sOf(S.shiftView);if(!sh){S.shiftView=null;return ''}
+  const op=me(),a=sh.a.find(x=>x.op===op),p=PROJ[sh.pid];
+  const planner=eff()==='adm',isTL=!!(a&&a.tl);
+  const dd=dayOf(sh.s)===dayOf(S.now);
+  const status=sh.e<S.now?pill('Concluso'):sh.s<=S.now?pill('In corso','ok'):pill(dd?'Oggi':dLab(dayOf(sh.s)),'acc');
+  const cf=a?conflicts(op,sh.pid,sh.s,sh.e,{dog:a.dog,excl:sh.id}):[];
+  const mine=entryOf(sh.id,op);
+  const alerts=S.entries.filter(e=>e.sid===sh.id&&e.oz&&!e.ack).length;
+  const open=S.entries.filter(e=>e.sid===sh.id&&e.out==null).length;
+  const req=[];
+  if(sh.k9)req.push('Serve almeno un binomio K9');
+  (REQ[p.t]||[]).forEach(r=>req.push(CERT_L[r]+' valido'));
+  if(!req.length)req.push('Nessun requisito particolare');
+  let mg='';
+  if(planner){
+    mg+=`<div class="card acc"><div class="ttl">Gestione del turno</div><div class="tiny">Li vedi perché sei admin. Chi ha solo il ruolo di operatore non vede questa parte.</div>
+    <ul><li>Cambiare giorno, orari e durata presunta</li><li>Aggiungere o togliere operatori</li><li>Assegnare il cane e cambiare il team leader</li><li>Rimuovere il turno</li></ul>
+    ${shiftWarn(sh)?`<div class="tiny" style="color:var(--warn)">${shiftWarn(sh)} avvisi su questo turno.</div>`:''}
+    <div style="display:flex;gap:6px;flex-wrap:wrap">${btn('Modifica turno','editsh',{id:sh.id},'pri sm')}${btn('Rimuovi turno','delshift',{id:sh.id},'bad sm')}</div></div>`;
+  }
+  if(isTL){
+    mg+=`<div class="card acc"><div class="ttl">Gestione del servizio</div><div class="tiny">Li vedi perché sei il team leader di questo turno.</div>
+    <ul><li>Chiudere il turno per tutti, deselezionando chi resta</li><li>Confermare o correggere le timbrature fuori zona</li><li>Scrivere al team del progetto</li></ul>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">${sh.s<=S.now?btn('Termina turno','endask',{id:sh.id},'pri sm'):''}${alerts?btn('Avvisi fuori zona ('+alerts+')','toservizio',{},'sm'):''}${btn('Chat del progetto','tochat',{},'sm')}</div></div>`;
+  }
+  if(!mg)mg=`<div class="card"><div class="ttl">Gestione</div><div class="tiny">Solo gli admin e il team leader di questo turno possono gestirlo. Tu puoi chiedere un cambio turno.</div></div>`;
+  const hist=S.hist[sh.id]||[];
+  return `<div class="cr"><button class="btn ghost sm" data-act="shiftback">‹ Indietro</button>${status}</div>
+  <div class="card"><div class="cr"><h3 style="font-size:19px">${proj(sh.pid)}</h3>${sh.kind==='tr'?pill('Training'):''}</div>
+   <div class="mono" style="font-size:15px">${dLab(dayOf(sh.s))} · ${hm(sh.s)} → ${sh.open?'aperto':hm(sh.e)}</div>
+   <div class="tiny">${sh.open?'Turno aperto: finisce quando il VIP ha finito. Durata presunta '+hh(sh.e-sh.s)+', fino alle '+hm(sh.e)+'.':'Durata '+hh(sh.e-sh.s)+'.'}</div>
+   <div>${sh.k9?pill('Richiede K9','k9')+' ':''}${a&&a.dog?pill('Il tuo cane: '+esc(S.dogs[a.dog].n),'k9')+' ':''}${a&&a.tl?pill('Sei team leader','acc'):''}</div></div>
+  <div class="card"><div class="ttl">Cosa succede</div><ul>
+   <li>Puoi timbrare entro ${p.r} m dal punto di servizio</li>
+   ${sh.open?'<li>Quattro ore dopo la fine presunta ti chiediamo se hai finito</li>':''}
+   <li>Il team leader può chiudere il turno per tutti</li>
+   ${sh.kind==='tr'?'<li>È training: conta come ore ma non è un servizio operativo</li>':''}</ul></div>
+  <div class="card"><div class="ttl">Dove</div><div><b>${esc(p.zone)}</b></div>${mapSvg(p.r)}<div class="tiny">Fuori da questo cerchio la timbratura viene segnalata al team leader.</div></div>
+  <div class="card"><div class="ttl">Il team</div>${sh.a.map(x=>`<div class="cr"><span>${esc(OPS[x.op].n)}${x.op===op?' (tu)':''}${x.tl?' · team leader':''}</span><span class="tiny">${x.dog?'K9 · '+esc(S.dogs[x.dog].n):''}</span></div>`).join('')}</div>
+  <div class="card"><div class="ttl">Requisiti</div><ul>${req.map(r=>`<li>${r}</li>`).join('')}</ul>${a?(cf.length?cf.map(c=>`<div class="tiny" style="color:var(--warn)">Per te: ${esc(c.t)}</div>`).join(''):'<div class="tiny" style="color:var(--ok)">Per te: tutto in regola</div>'):''}</div>
+  ${mine?`<div class="card"><div class="ttl">La tua timbratura</div><div class="mono">${hm(mine.in)} → ${mine.out!=null?hm(mine.out):'in corso'} · ${hh(workMin(mine))}</div>${mine.oz?'<div class="tiny" style="color:var(--warn)">Entrata segnalata fuori zona</div>':''}</div>`:''}
+  <div class="card"><div class="ttl">Note del turno</div><div class="tiny" style="color:var(--ink)">${esc(sh.notes||'Nessuna nota.')}</div></div>
+  ${sh.tlnote?`<div class="card"><div class="ttl">Report del servizio</div><div class="tiny" style="color:var(--ink)">${esc(sh.tlnote)}</div></div>`:''}
+  <div class="card"><div class="ttl">Cronologia</div><div class="hist">${hist.map(h=>`<div><span class="mono">${stamp(h.t)}</span><span>${esc(h.x)}</span></div>`).join('')}</div></div>
+  ${a&&sh.s>S.now?btn('Chiedi cambio turno','openswap',{id:sh.id},'pri full'):''}
+  ${mg}`;
+}
+
+/* timbratura */
+function curShift(op){
+  return S.shifts.filter(sh=>sh.a.some(a=>a.op===op)&&S.now>=sh.s-120&&S.now<=sh.e+360).sort((a,b)=>a.s-b.s)[0]||null;
+}
+function scrTimbra(){
+  const op=me();const sh=curShift(op);
+  if(!sh){const n=myShifts(op)[0];return `<div class="ph-h">Timbra</div><div class="card"><b>Nessun turno adesso</b><div class="tiny">${n?'Prossimo: '+proj(n.pid)+', '+stamp(n.s):'Niente in programma.'}</div></div><div class="tiny">Prova a spostare l'ora nella simulazione.</div>`}
+  const en=entryOf(sh.id,op);const inzone=S.pos==='in';
+  const zone=`<div class="ctr">${pill(inzone?'In zona · a 12 m':'Fuori zona · a 480 m',inzone?'ok':'warn')}<div class="tiny" style="margin-top:4px">${esc(PROJ[sh.pid].zone)}, raggio ${PROJ[sh.pid].r} m</div></div>`;
+  const head=`<div class="ph-h">Timbra</div><div class="card link" data-act="openshift" data-id="${sh.id}"><div class="cr"><b>${proj(sh.pid)}</b><span class="mono tiny">${hm(sh.s)} → ${sh.open?'aperto':hm(sh.e)}</span></div><div class="tiny">Team leader: ${esc(tlOf(sh))} · Dettagli ›</div></div>`+S.notifs.filter(n=>n.to==='op:'+op).slice(0,1).map(n=>`<div class="card acc"><div class="tiny">${stamp(n.t)} · ${esc(n.x)}</div></div>`).join('');
+  const q=en&&en.queued?`<div class="card warn"><b>In coda</b><div class="tiny">Senza rete: la timbratura è salvata sul telefono con ora e posizione. Parte appena torna la connessione.</div></div>`:'';
+  if(!en){
+    return head+zone+`${startBtn(sh,op)}${S.net==='off'?'<div class="ctr tiny">Sei offline: potrai timbrare lo stesso.</div>':''}`;
+  }
+  if(en.out!=null){
+    return head+`<div class="card ok"><b>Turno concluso</b><div class="mono">${hm(en.in)} → ${hm(en.out)} · ${hh(workMin(en))}</div>${en.by==='tl'?'<div class="tiny">Chiuso dal team leader</div>':'<div class="tiny">Fine turno confermata dal team leader</div>'}${btn('Report del turno','myrep',{id:sh.id},'sm')}</div>${q}`;
+  }
+  const onBreak=en.brk.length&&en.brk[en.brk.length-1].e==null;
+  const late=S.now>=sh.e+240;
+  const rem=late?`<div class="card warn"><b>Il turno doveva finire alle ${hm(sh.e)}</b><div class="tiny">Sono passate 4 ore. Hai finito?</div><div style="display:flex;gap:6px">${btn('Termina ora','endask',{},'pri sm')}${btn('Sto ancora lavorando','dismiss',{},'sm')}</div></div>`:'';
+  return head+(en.oz?`<div class="card warn"><b>Entrata segnalata fuori zona</b><div class="tiny">Il team leader è stato avvisato e può correggerla.</div></div>`:'')+q+rem+(en.req!=null?`<div class="card warn"><b>Fine turno richiesta alle ${hm(en.req)}</b><div class="tiny">In attesa che il team leader ${esc(tlOf(sh))} la confermi. Intanto il turno resta aperto.</div></div>`:'')+
+   `<div class="timer">${hh(workMin(en)).replace(' h ',':')}</div><div class="ctr tiny">In servizio dalle ${hm(en.in)}${onBreak?' · in pausa':''}</div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${btn(onBreak?'Riprendi':'Pausa','pause',{},'')}${en.req!=null?btn('Annulla richiesta','cancelreq',{},''):btn('Fine turno','endask',{},'pri')}</div>${btn('Aggiungi spesa al turno','openexp',{},'full')}${btn('SOS','sos',{},'bad full')}`;
+}
+
+/* spese: nota mensile */
+function expLine(x,editable){
+  const st=LST[x.st];
+  return `<div class="card"><div class="cr"><b>${esc(x.cat)}</b><span class="mono">${money(x.amt)}</span></div><div class="tiny">${proj(x.pid)} · ${dLab(x.d)}</div><div>${x.st==='approved'||x.st==='rejected'?pill(st[0],st[1])+' ':''}${x.vip?pill('Da fatturare al VIP')+' ':''}${editable?`<button class="btn ghost sm" data-act="delexp" data-id="${x.id}" style="float:right">Elimina</button>`:''}</div></div>`;
+}
+function scrSpese(){
+  const op=me(),r=S.reports[op],ls=linesOf(op),st=REPST[r.st];
+  let o=`<div class="ph-h">Nota spese di novembre</div><div class="card"><div class="cr"><b style="font-size:18px">${money(sum(ls))}</b>${pill(st[0],st[1])}</div><div class="tiny">${ls.length} spese · di cui da fatturare al VIP ${money(sum(ls.filter(x=>x.vip)))}</div></div>`;
+  S.notifs.filter(n=>n.to==='op:'+op).slice(0,2).forEach(n=>{o+=`<div class="card warn"><b>Sollecito</b><div class="tiny">${stamp(n.t)} · ${esc(n.x)}</div>${r.st==='draft'?btn('Invia ora','sendrepsheet',{},'pri sm'):''}</div>`});
+  if(r.st==='rejected')o+=`<div class="card bad"><b>La nota è stata rifiutata</b><div class="tiny">${esc(r.why||'Nessun motivo indicato')}</div>${btn('Correggi e reinvia','reopenrep',{},'pri sm')}</div>`;
+  if(r.st==='sent')o+=`<div class="card acc"><div class="tiny">Inviata ${stamp(r.at)}. Ora le righe non si modificano: aspetta la risposta del coordinatore.</div></div>`;
+  if(r.st==='approved')o+=`<div class="card ok"><div class="tiny">Approvata. Le righe rifiutate sono segnate qui sotto.</div></div>`;
+  if(r.st==='draft')o+=btn('Aggiungi spesa','openexp',{},'full')+`<div class="tiny">Raccogli le spese durante il mese. A fine mese invii la nota una sola volta.</div>`;
+  o+=ls.map(l=>expLine(l,r.st==='draft')).join('')||'<div class="tiny">Ancora nessuna spesa.</div>';
+  if(r.st==='draft')o+=btn('Invia nota spese di novembre','sendrepsheet',{},'pri full');
+  return o;
+}
+function scrChat(){
+  if(!S.ch){return `<div class="ph-h">Chat</div>${Object.keys(S.chat).map(k=>{const c=S.chat[k],m=c.msgs[c.msgs.length-1];return `<div class="card link" data-act="openchat" data-id="${k}"><div class="cr"><b>${esc(c.n)}</b>${c.ro?pill('Solo lettura'):''}</div><div class="tiny">${esc(OPS[m.who].n.split(' ')[0])}: ${esc(m.x)}</div></div>`}).join('')}`}
+  const c=S.chat[S.ch];const can=!c.ro||eff()==='adm';
+  return `<div class="cr"><button class="btn ghost sm" data-act="chatback">‹ Chat</button><b>${esc(c.n)}</b></div>
+  ${c.msgs.map(m=>`<div class="msg ${m.who===me()?'me':''}"><b>${esc(OPS[m.who].n)} · ${hm(m.t)}</b>${esc(m.x)}</div>`).join('')}
+  ${can?`<div style="display:flex;gap:6px;margin-top:auto"><input id="chatin" placeholder="Scrivi un messaggio" data-inp="msg" value="${esc(S.form.msg||'')}"><button class="btn pri" data-act="send">Invia</button></div>`:'<div class="tiny">Solo gli admin scrivono negli annunci.</div>'}`;
+}
+function scrAltro(){
+  const op=me();
+  if(S.sub==='ferie'){
+    const days=[];for(let i=7;i<=40;i++)days.push(i);
+    const f1=S.form.lf!=null?S.form.lf:21,f2=S.form.lt!=null?S.form.lt:25;
+    return `<div class="cr"><button class="btn ghost sm" data-act="subback">‹ Altro</button><b>Chiedi ferie</b></div>
+    <label class="f">Dal<select data-chg="form" data-key="lf">${days.map(d=>`<option value="${d}" ${d==f1?'selected':''}>${dFull(d)}</option>`).join('')}</select></label>
+    <label class="f">Al<select data-chg="form" data-key="lt">${days.map(d=>`<option value="${d}" ${d==f2?'selected':''}>${dFull(d)}</option>`).join('')}</select></label>
+    <label class="f">Nota<input data-inp="lnote" value="${esc(S.form.lnote||'')}" placeholder="Facoltativa"></label>
+    ${btn('Invia richiesta','sendleave',{},'pri full')}<div class="tiny">La richiesta va al coordinatore. Non ci sono saldi da gestire.</div>`;
+  }
+  if(S.sub==='cert'){
+    return `<div class="cr"><button class="btn ghost sm" data-act="subback">‹ Altro</button><b>Le mie certificazioni</b></div>
+    ${OPS[op].certs.map(c=>{const soon=c.exp!=null&&c.exp-dayOf(S.now)<=30&&c.exp>=dayOf(S.now);return `<div class="card ${soon?'warn':''}"><div class="cr"><b>${c.l}</b>${soon?pill('In scadenza','warn'):pill('Valida','ok')}</div><div class="tiny">${c.exp!=null?'Scade il '+dDate(c.exp):'Nessuna scadenza'}</div></div>`}).join('')}
+    ${OPS[op].dog?`<div class="card"><b>Il mio cane: ${esc(S.dogs[OPS[op].dog].n)}</b><div class="tiny">${S.dogs[OPS[op].dog].oil} · ${S.dogs[OPS[op].dog].patrol?'Patrol ':''}${S.dogs[OPS[op].dog].prot?'Protezione':''}</div></div>`:''}`;
+  }
+  if(S.sub==='spese')return `<div class="cr"><button class="btn ghost sm" data-act="subback">‹ Altro</button><b>Nota spese</b></div>${scrSpese()}`;
+  if(S.sub==='ops'&&eff()==='adm'){
+    if(S.opd)return scrOpPhone();
+    return `<div class="cr"><button class="btn ghost sm" data-act="subback">‹ Altro</button><b>Operatori</b></div>${Object.keys(OPS).map(id=>{const o=OPS[id];return `<div class="card link" data-act="opopen" data-id="${id}" data-tab="scheda"><div class="cr"><b>${esc(o.n)}</b>${o.act===false?pill('Non attivo','bad'):o.k9?pill('K9','k9'):''}</div><div class="tiny">${esc(o.sys)}${o.dog?' · cane '+esc(S.dogs[o.dog].n):''} · Scheda ›</div></div>`}).join('')}`;
+  }
+  return `<div class="ph-h">Altro</div>
+  ${S.role==='adm'?`<div class="card acc"><div class="cr"><b>Sezione</b><span class="seg"><button class="${S.asOp?'':'on'}" data-act="asop" data-v="adm">Admin</button><button class="${S.asOp?'on':''}" data-act="asop" data-v="op">Operatore</button></span></div><div class="tiny">Sei admin e anche operatore: scegli come usare l’app.</div></div>`:''}
+  ${eff()==='adm'?'<div class="card link" data-act="sub" data-v="ops"><b>Operatori</b><div class="tiny">Schede, certificazioni e dati</div></div>':''}
+  <div class="card link" data-act="sub" data-v="ferie"><b>Chiedi ferie</b><div class="tiny">Richieste e risposte</div></div>
+  <div class="card link" data-act="sub" data-v="cert"><b>Certificazioni${OPS[op].dog?' e cane':''}</b><div class="tiny">Scadenze e documenti</div></div>
+  ${eff()!=='op'?'<div class="card link" data-act="sub" data-v="spese"><b>La mia nota spese</b><div class="tiny">Compila e invia a fine mese</div></div>':''}
+  <div class="card bad"><b>SOS</b><div class="tiny">Avvisa team leader e admin con la tua posizione.</div>${btn('Invia SOS','sos',{},'bad')}</div>
+  <div class="card"><div class="cr"><b>Lingua</b><span class="seg"><button class="on">IT</button><button data-act="lang">EN</button></span></div></div>
+  <div class="tiny">${esc(OPS[op].n)} · ${ROLE_N[S.role]}</div>`;
+}
+function scrOpPhone(){
+  const id=S.opd.id,o=OPS[id];
+  const mine=S.shifts.filter(sh=>sh.e>S.now&&sh.a.some(a=>a.op===id)).sort((a,b)=>a.s-b.s);
+  const wk=S.entries.filter(e=>e.op===id).reduce((n,e)=>n+workMin(e),0);
+  const r=S.reports[id];
+  return `<div class="cr"><button class="btn ghost sm" data-act="opback">‹ Operatori</button>${o.act===false?pill('Non attivo','bad'):pill('Attivo','ok')}</div>
+  <div class="card"><h3 style="font-size:19px">${esc(o.n)}</h3><div class="tiny">${esc(o.sys)}${o.k9?' · K9':''}${o.dog?' · cane '+esc(S.dogs[o.dog].n):''}</div></div>
+  <div class="card"><div class="ttl">Dati</div>
+   <label class="f">Nome<input data-chg="opf" data-k="n" value="${esc(o.n)}"></label>
+   <label class="f">Telefono<input data-chg="opf" data-k="ph" value="${esc(o.ph)}"></label>
+   <label class="c"><input type="checkbox" data-chg="opf" data-k="k9" ${o.k9?'checked':''}> Operatore K9</label>
+   <label class="c"><input type="checkbox" data-chg="opf" data-k="act" ${o.act!==false?'checked':''}> Attivo</label></div>
+  <div class="card"><div class="ttl">Certificazioni</div>${certRows(id)}</div>
+  <div class="card"><div class="ttl">Turni in arrivo</div>${mine.map(sh=>`<div class="cr" data-act="openshift" data-id="${sh.id}" style="cursor:pointer"><span>${proj(sh.pid)}</span><span class="tiny">${dLab(dayOf(sh.s))} ${hm(sh.s)}</span></div>`).join('')||'<div class="tiny">Nessuno</div>'}</div>
+  <div class="card"><div class="ttl">Ore e spese</div><div class="cr"><span>Ore timbrate in elenco</span><b class="mono">${hh(wk)}</b></div><div class="cr"><span>Nota spese</span>${pill(REPST[r.st][0],REPST[r.st][1])}</div></div>`;
+}
+function certRows(id){
+  const o=OPS[id];
+  return ['porto_armi','patente','guida','k9'].map(k=>{
+    const c=o.certs.find(x=>x.k===k);
+    return `<div class="cert"><label class="c"><input type="checkbox" data-chg="opcert" data-f="held" data-k="${k}" ${c?'checked':''}> ${CERT_L[k]}</label>${c&&k!=='k9'?`<input type="date" data-chg="opcert" data-f="exp" data-k="${k}" value="${iso(c.exp)}" aria-label="Scadenza ${CERT_L[k]}">`:`<span class="tiny">${c?'Senza scadenza':'Non posseduta'}</span>`}</div>`;
+  }).join('');
+}
+/* team leader */
+function scrServizio(){
+  const sh=curShift(me())||sOf('s3');
+  const alerts=S.entries.filter(e=>e.oz&&!e.ack&&e.sid===sh.id);
+  const late=S.now>=sh.e+240;
+  const open=S.entries.filter(e=>e.sid===sh.id&&e.out==null);
+  const ntf=S.notifs.filter(n=>n.to==='tl').slice(0,3);
+  return `<div class="ph-h">Servizio</div>${sh.svc?'':`<div class="card warn"><b>Servizio non ancora aperto</b><div class="tiny">Lo apre il team leader timbrando l’arrivo dalla pagina Timbra.</div></div>`}<div class="card link" data-act="openshift" data-id="${sh.id}"><div class="cr"><b>${proj(sh.pid)}</b><span class="mono tiny">${hm(sh.s)} → ${sh.open?'aperto':hm(sh.e)}</span></div><div class="tiny">${sh.a.length} operatori assegnati · Dettagli e gestione ›</div></div>
+  ${alerts.map(e=>`<div class="card warn"><b>${esc(OPS[e.op].n)} ha timbrato fuori zona</b><div class="tiny">Entrata ${hm(e.in)}, a 480 m dal punto di servizio.</div><div style="display:flex;gap:6px">${btn('Era sul punto','ack',{id:e.id},'ok sm')}${btn('Correggi arrivo','fixoz',{id:e.id},'sm')}</div><div class="tiny">"Era sul punto" toglie il flag. "Correggi arrivo" cambia solo l’ora di arrivo reale.</div></div>`).join('')}
+  ${ntf.map(n=>`<div class="card acc"><div class="tiny">${stamp(n.t)}</div>${esc(n.x)}</div>`).join('')}
+  ${S.entries.filter(e=>e.sid===sh.id&&e.out==null&&e.req!=null).map(e=>`<div class="card warn"><b>${esc(OPS[e.op].n)} chiede di terminare il turno</b><div class="tiny">Richiesta alle ${hm(e.req)} · ${hh(workMin(e))} lavorate.</div><div style="display:flex;gap:6px">${btn('Conferma','confend',{id:e.id},'ok sm')}${btn('Non ancora','denyend',{id:e.id},'sm')}</div></div>`).join('')}
+  ${late&&open.length?`<div class="card warn"><b>Servizio oltre la fine presunta di 4 ore</b><div class="tiny">Chiudi il turno per chi ha finito.</div></div>`:''}
+  ${sh.a.map(a=>{const e=entryOf(sh.id,a.op);const st=!e?pill('Non ancora','warn'):e.out!=null?pill('Uscito '+hm(e.out)):(e.req!=null?pill('Chiede di terminare','warn'):pill('In servizio dalle '+hm(e.in),'ok'));return `<div class="card"><div class="cr"><b>${esc(OPS[a.op].n)}</b>${st}</div><div class="tiny">${a.dog?'K9 · '+esc(S.dogs[a.dog].n)+' · ':''}${e?hh(workMin(e))+' lavorate':''}${e&&e.oz?' · fuori zona':''}</div></div>`}).join('')}
+  ${btn('Termina turno','endask',{id:sh.id},'pri full')}`;
+}
+/* admin su telefono */
+function scrPianifica(){
+  const d=S.form.pd!=null?Number(S.form.pd):dayOf(S.now);
+  const days=[0,1,2,3,4,5,6];
+  const list=S.shifts.filter(sh=>dayOf(sh.s)===d).sort((a,b)=>a.s-b.s);
+  return `<div class="ph-h">Pianifica</div>
+  <div style="display:flex;gap:4px;overflow-x:auto">${days.map(i=>`<button class="btn sm ${i===d?'pri':''}" data-act="pday" data-v="${i}">${dLab(i)}</button>`).join('')}</div>
+  ${btn('Nuovo turno','newphone',{d:d},'pri full')}
+  ${list.map(sh=>{const w=shiftWarn(sh);return `<div class="card link" data-act="openshift" data-id="${sh.id}"><div class="cr"><b>${proj(sh.pid)}</b>${w?pill(w+' avvisi','warn'):''}</div><div class="mono">${hm(sh.s)} → ${sh.open?'aperto':hm(sh.e)}</div><div class="tiny">${sh.a.map(a=>esc(OPS[a.op].n.split(' ')[0])+(a.dog?' + '+esc(S.dogs[a.dog].n):'')).join(', ')} · Gestisci ›</div></div>`}).join('')||'<div class="tiny">Nessun turno in questo giorno.</div>'}`;
+}
+function scrApprova(){
+  const pl=S.leaves.filter(l=>l.st==='pending');
+  const reps=Object.keys(S.reports).filter(k=>S.reports[k].st==='sent');
+  return `<div class="ph-h">Da approvare</div>
+  ${pl.map(l=>`<div class="card"><div class="cr"><b>Ferie · ${esc(OPS[l.op].n)}</b></div><div class="tiny">${dFull(l.d1)}${l.d2>l.d1?' - '+dFull(l.d2):''} · ${esc(l.note||'')}</div><div style="display:flex;gap:6px">${btn('Approva','leaveok',{id:l.id},'ok sm')}${btn('Rifiuta','leaveno',{id:l.id},'bad sm')}</div></div>`).join('')}
+  ${reps.map(k=>{const ls=linesOf(k);return `<div class="card link" data-act="repopen" data-op="${k}"><div class="cr"><b>Nota spese · ${esc(OPS[k].n)}</b><span class="mono">${money(sum(ls))}</span></div><div class="tiny">Novembre · ${ls.length} spese · inviata ${stamp(S.reports[k].at)}</div><div class="tiny" style="color:var(--accent)">Apri e decidi ›</div></div>`}).join('')}
+  ${Object.keys(S.reports).filter(k=>S.reports[k].st==='draft'&&linesOf(k).length).map(k=>`<div class="card"><div class="cr"><b>Nota non inviata · ${esc(OPS[k].n)}</b></div><div class="tiny">${linesOf(k).length} spese in bozza</div>${btn('Sollecita invio','nudge',{op:k},'warn sm')}</div>`).join('')}
+  ${!pl.length&&!reps.length?'<div class="card ok"><b>Tutto approvato</b></div>':''}
+  ${S.notifs.slice(0,4).map(n=>`<div class="card acc"><div class="tiny">${stamp(n.t)}</div>${esc(n.x)}</div>`).join('')}`;
+}
+function scrRep(){
+  const op=S.repView;
+  return `<div class="cr"><button class="btn ghost sm" data-act="repback">‹ Da approvare</button><b>Nota spese</b></div>${repBody(op)}`;
+}
+function scrOreMobile(){
+  const today=S.entries.filter(e=>dayOf(e.in)===dayOf(S.now));
+  return `<div class="ph-h">Ore di oggi</div>${today.map(e=>`<div class="card"><div class="cr"><b>${esc(OPS[e.op].n)}</b><span class="mono">${hh(workMin(e))}</span></div><div class="tiny">${proj(sOf(e.sid).pid)} · ${hm(e.in)} → ${e.out!=null?hm(e.out):'in corso'}${e.oz&&!e.fixed?' · fuori zona':''}</div>${S.closed?'':btn('Correggi','fix',{id:e.id},'sm')}</div>`).join('')}`;
+}
+
+/* nota spese: corpo condiviso tra telefono e desktop */
+function repBody(op){
+  const r=S.reports[op],ls=linesOf(op);const sel=S.repSel[op]||(S.repSel[op]={});
+  ls.forEach(l=>{if(sel[l.id]==null)sel[l.id]=true});
+  const decide=r.st==='sent';
+  const chosen=decide?ls.filter(l=>sel[l.id]):ls.filter(l=>l.st==='approved');
+  const vip=sum(chosen.filter(l=>l.vip)),rb=sum(chosen.filter(l=>!l.vip));
+  return `<div class="tiny">${esc(OPS[op].n)} · nota di novembre${r.at?' · inviata '+stamp(r.at):''}</div><div>${pill(REPST[r.st][0],REPST[r.st][1])}</div>
+  ${ls.map(l=>`<label class="chk">${decide?`<input type="checkbox" data-chg="repsel" data-op="${op}" data-id="${l.id}" ${sel[l.id]?'checked':''}>`:''}<div class="g"><b>${esc(l.cat)}</b> <span class="mono">${money(l.amt)}</span><div class="tiny">${proj(l.pid)} · ${dLab(l.d)}${l.vip?' · anticipata per il VIP':''}</div></div>${decide?'':pill(LST[l.st][0],LST[l.st][1])}</label>`).join('')||'<div class="tiny">Nessuna spesa.</div>'}
+  <div class="card"><div class="cr"><span>${decide?'Selezionate':'Approvate'}</span><b class="mono">${money(sum(chosen))}</b></div><div class="cr"><span class="tiny">Da rimborsare all'operatore</span><span class="mono">${money(rb)}</span></div><div class="cr"><span class="tiny">Da fatturare al VIP</span><span class="mono">${money(vip)}</span></div></div>
+  ${decide?`<label class="f">Motivo (obbligatorio se rifiuti)<input data-inp="repwhy" value="${esc(S.form.repwhy||'')}" placeholder="Es. scontrini illeggibili"></label>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">${btn('Approva '+chosen.length+' spese','repok',{op:op},'ok')}${btn('Rifiuta la nota','repno',{op:op},'bad')}</div><div class="tiny">Le spese senza spunta vengono rifiutate. Rifiutando la nota, l'operatore la corregge e la reinvia.</div>`:(r.st==='rejected'?`<div class="card bad"><div class="tiny">Motivo: ${esc(r.why||'')}</div></div>`:'')}`;
+}
+
+/* ---------- overlay (sheet, dialog, modal) ---------- */
+function overlay(){
+  if(S.dlg==='oz')return `<div class="ov"><div class="sheet"><h3>Sei fuori dal punto di servizio</h3><div class="tiny">Sei a 480 m. Se continui, la timbratura viene segnalata al team leader e registrata nel log. Potrà essere corretta.</div>${btn('Timbra comunque','ozyes',{},'pri full')}${btn('Annulla','ozno',{},'full')}</div></div>`;
+  if(S.draft&&S.dev==='phone'&&eff()==='adm')return `<div class="ov"><div class="sheet full" data-keep="phsheet">${editor()}</div></div>`;
+  const sh=S.sheet;if(!sh)return S.modal?modalHtml():'';
+  if(sh.t==='swap'){
+    const s=sOf(sh.sid),a=s.a.find(x=>x.op===me());
+    const cands=Object.keys(OPS).filter(id=>id!==me()&&!s.a.some(x=>x.op===id)&&OPS[id].act!==false);
+    return `<div class="ov"><div class="sheet" data-keep="sheet"><div class="sh-h"><h3>Con chi cambi?</h3>${btn('Chiudi','closesheet',{},'ghost sm')}</div>
+    <div class="tiny">${proj(s.pid)} · ${dLab(dayOf(s.s))} ${hm(s.s)}. ${a&&a.dog?'Questo turno richiede un binomio K9.':''}</div>
+    ${cands.map(id=>{
+      const bl=[];const cf=conflicts(id,s.pid,s.s,s.e,{dog:a&&a.dog&&!S.dogs[a.dog].own?a.dog:null,excl:s.id});
+      if(a&&a.dog&&S.dogs[a.dog].own)bl.push('Il cane personale segue il proprietario');
+      cf.forEach(c=>{if(c.k==='k9'||c.k==='cert')bl.push(c.t)});
+      const wr=cf.filter(c=>!['k9','cert','soon','dogown'].includes(c.k));
+      return `<div class="chk"><div class="g"><b>${esc(OPS[id].n)}</b> ${OPS[id].k9?pill('K9','k9'):''}${bl.length?`<div class="tiny" style="color:var(--bad)">Bloccato: ${esc(bl.join('; '))}</div>`:wr.length?`<div class="tiny" style="color:var(--warn)">Attenzione: ${esc(wr.map(w=>w.t).join('; '))}</div>`:'<div class="tiny" style="color:var(--ok)">Idoneo</div>'}</div>
+      <button class="btn sm pri" data-act="pickswap" data-id="${id}" ${bl.length?'disabled':''}>Scegli</button></div>`}).join('')}</div></div>`;
+  }
+  if(sh.t==='newexp'){
+    const f=S.form;const ae=activeEntry(me());const asd=ae?sOf(ae.sid):null;
+    return `<div class="ov"><div class="sheet" data-keep="sheet"><div class="sh-h"><h3>Nuova spesa</h3>${btn('Chiudi','closesheet',{},'ghost sm')}</div>
+    <label class="f">Categoria<select data-chg="form" data-key="xcat">${['Carburante','Pasti','Hotel','Taxi','Parcheggio','Cane','Altro'].map(c=>`<option ${f.xcat===c?'selected':''}>${c}</option>`).join('')}</select></label>
+    ${asd?`<div class="card acc"><b>Collegata al turno in corso</b><div class="tiny">${proj(asd.pid)} · ${hm(asd.s)}-${hm(asd.e)}. Turno e progetto sono assegnati in automatico, anche se sei in pausa.</div></div>`:''}<label class="f" ${asd?'style="display:none"':''}>Progetto<select data-chg="form" data-key="xpid">${['A','B','E','S'].map(p=>`<option value="${p}" ${f.xpid===p?'selected':''}>${PROJ[p].n}</option>`).join('')}</select></label>
+    <label class="f">Importo in euro<input inputmode="decimal" placeholder="0,00" data-inp="xamt" value="${esc(f.xamt||'')}"></label>
+    ${f.xph?`<div class="rcpt">SCONTRINO<br>Totale ${esc(f.xamt||'0,00')} EUR<br>26/11/2026 · 07:12<br>[foto allegata]</div>`:btn('Aggiungi foto scontrino (obbligatorio)','photo',{},'full')}
+    <label class="c"><input type="checkbox" data-chg="form" data-key="xvip" ${f.xvip?'checked':''}> Spesa anticipata per il VIP, da fatturare a lui. Se non spuntata viene rimborsata da noi.</label>
+    <button class="btn pri full" data-act="savexp" ${f.xph?'':'disabled'}>Aggiungi alla nota di novembre</button>${f.xph?'':'<div class="tiny">Senza la foto dello scontrino non si può salvare.</div>'}</div></div>`;
+  }
+  if(sh.t==='sendrep'){
+    const ls=linesOf(me());
+    return `<div class="ov"><div class="sheet"><div class="sh-h"><h3>Invia la nota di novembre</h3>${btn('Chiudi','closesheet',{},'ghost sm')}</div>
+    <div class="card"><div class="cr"><span>Spese</span><b>${ls.length}</b></div><div class="cr"><span>Totale</span><b class="mono">${money(sum(ls))}</b></div><div class="cr"><span class="tiny">Da fatturare al VIP</span><span class="mono">${money(sum(ls.filter(x=>x.vip)))}</span></div></div>
+    <div class="tiny">Dopo l'invio non potrai più modificare le righe, a meno che la nota venga rifiutata.</div>
+    ${btn('Invia al coordinatore','dosendrep',{},'pri full')}</div></div>`;
+  }
+  if(sh.t==='endconf'){
+    const s=sOf(sh.sid),e=entryOf(s.id,me());
+    return `<div class="ov"><div class="sheet"><div class="sh-h"><h3>${sh.svc?'Chiudere il servizio?':'Terminare il turno?'}</h3>${btn('Annulla','closesheet',{},'ghost sm')}</div>
+    <div class="tiny">${proj(s.pid)} · ${e?hh(workMin(e))+' lavorate e '+hh(breakMin(e))+' di pausa fino ad ora. ':''}${sh.svc?'Sei rimasto solo in servizio: il servizio finisce per tutti.':'La richiesta va al team leader, che deve confermarla. Il report arriva dopo la sua conferma.'}</div>
+    ${btn(sh.svc?'Conferma: chiudi il servizio':'Conferma fine turno','doend',{},'pri full')}${btn('Annulla','closesheet',{},'full')}</div></div>`;
+  }
+  if(sh.t==='tlend'){
+    const s=sOf(sh.sid),c=tlCands(sh.sid);const to=c.includes(S.form.tlto)?S.form.tlto:c[0];
+    return `<div class="ov"><div class="sheet" data-keep="sheet"><div class="sh-h"><h3>Come concludi il servizio?</h3>${btn('Annulla','closesheet',{},'ghost sm')}</div>
+    <div class="tiny">${proj(s.pid)} · Sei il team leader e ci sono ancora ${c.length} operatori in servizio.</div>
+    <div class="card"><b>Passa il ruolo di team leader</b><div class="tiny">Tu finisci il turno, il servizio continua con il nuovo team leader.</div>
+    <select data-chg="form" data-key="tlto">${c.map(id=>`<option value="${id}" ${id===to?'selected':''}>${esc(OPS[id].n)}</option>`).join('')}</select>${btn('Trasferisci e termina il mio turno','dotransfer',{},'pri full')}</div>
+    <div class="card"><b>Chiudi il servizio per tutti</b><div class="tiny">Tutti selezionati, puoi togliere la spunta a chi resta.</div>${btn('Chiudi per tutti','openclose',{id:s.id},'full')}</div></div></div>`;
+  }
+  if(sh.t==='endrep'){
+    const s=sOf(sh.sid),mine=entryOf(s.id,sh.op),sp=S.exps.filter(x=>x.sid===s.id&&x.op===sh.op);
+    const ents=S.entries.filter(e=>e.sid===s.id),all=S.exps.filter(x=>x.sid===s.id);
+    const first=ents.length?Math.min.apply(null,ents.map(e=>e.in)):S.now,last=ents.length?Math.max.apply(null,ents.map(e=>e.out==null?S.now:e.out)):S.now;
+    const svc=sh.svc?`<div class="card acc"><div class="ttl">Report del servizio</div>
+      <div class="cr"><span>Durata del servizio</span><b class="mono">${hm(first)} → ${hm(last)} · ${hh(last-first)}</b></div>
+      ${ents.map(e=>`<div class="cr"><span>${esc(OPS[e.op].n)}</span><span class="mono tiny">${hm(e.in)} → ${e.out!=null?hm(e.out):'in corso'} · ${hh(workMin(e))} · pausa ${hh(breakMin(e))}</span></div>`).join('')}
+      <div class="cr"><span>Ore totali del team</span><b class="mono">${hh(ents.reduce((n,e)=>n+workMin(e),0))}</b></div>
+      <div class="cr"><span>Spese del servizio</span><b class="mono">${money(sum(all))}</b></div>
+      <label class="f">Note e appunti del team leader<textarea rows="3" data-inp="svcnote" placeholder="Cosa è successo, cosa ricordare, richieste al cliente">${esc(S.form.svcnote||'')}</textarea></label></div>`:'';
+    const pers=`<div class="card"><div class="ttl">Il mio report</div><div class="cr"><span>Ore lavorate</span><b class="mono">${mine?hh(workMin(mine)):'-'}</b></div><div class="cr"><span>Ore di pausa</span><b class="mono">${mine?hh(breakMin(mine)):'-'}</b></div><div class="cr"><span>Soldi spesi</span><b class="mono">${money(sum(sp))}</b></div>${sp.map(x=>`<div class="tiny">${esc(x.cat)} · ${money(x.amt)}</div>`).join('')}</div>`;
+    return `<div class="ov"><div class="sheet" data-keep="sheet"><div class="sh-h"><h3>${sh.svc?'Fine servizio':'Fine turno'} · ${proj(s.pid)}</h3></div>${svc}${pers}${btn('Salva e chiudi','saverep',{},'pri full')}</div></div>`;
+  }
+  if(sh.t==='close'){
+    const s=sOf(sh.sid);const open=S.entries.filter(e=>e.sid===s.id&&e.out==null);
+    return `<div class="ov"><div class="sheet" data-keep="sheet"><div class="sh-h"><h3>Chiudi turno</h3>${btn('Chiudi','closesheet',{},'ghost sm')}</div>
+    <div class="tiny">${proj(s.pid)} · Tutti selezionati. Togli la spunta a chi resta in servizio. Uscita alle ${hm(S.now)}.</div>
+    ${open.map(e=>`<label class="chk"><input type="checkbox" data-chg="closesel" data-id="${e.id}" ${sh.sel[e.id]?'checked':''}><div class="g"><b>${esc(OPS[e.op].n)}</b><div class="tiny">In servizio dalle ${hm(e.in)} · ${hh(workMin(e))}</div></div></label>`).join('')||'<div class="tiny">Nessuno in servizio.</div>'}
+    ${btn('Chiudi turno per '+open.filter(e=>sh.sel[e.id]).length,'doclose',{},'pri full')}</div></div>`;
+  }
+  return '';
+}
+function modalHtml(){
+  const m=S.modal;
+  if(m.t==='fix'){
+    const e=S.entries.find(x=>x.id===m.id);
+    return `<div class="ov mid"><div class="sheet"><div class="sh-h"><h3>Correggi timbratura</h3>${btn('Annulla','closemodal',{},'ghost sm')}</div>
+    <div class="tiny">${esc(OPS[e.op].n)} · ${proj(sOf(e.sid).pid)} · ${dLab(dayOf(e.in))}</div>
+    <div class="grid2"><label class="f">Entrata<input type="time" id="fix-in" value="${hm(e.in)}"></label><label class="f">Uscita<input type="time" id="fix-out" value="${e.out!=null?hm(e.out):''}"></label></div>
+    <label class="c"><input type="checkbox" id="fix-oz" ${e.oz?'':'checked'}> La posizione era corretta: togli il flag fuori zona</label>
+    <label class="f">Motivo (obbligatorio)<input id="fix-why" placeholder="Es. GPS impreciso in garage"></label>
+    ${btn('Salva correzione','savefix',{id:e.id},'pri full')}</div></div>`;
+  }
+  if(m.t==='fixarr'){
+    const e=S.entries.find(x=>x.id===m.id);
+    return `<div class="ov mid"><div class="sheet"><div class="sh-h"><h3>Correggi l’ora di arrivo</h3>${btn('Annulla','closemodal',{},'ghost sm')}</div>
+    <div class="tiny">${esc(OPS[e.op].n)} ha timbrato alle ${hm(e.in)}, fuori zona. Indica quando è arrivato davvero. Non cambia nient’altro.</div>
+    <label class="f">Arrivo reale<input type="time" id="fix-in" value="${hm(e.in)}"></label>
+    ${btn('Salva arrivo','savearr',{id:e.id},'pri full')}</div></div>`;
+  }
+  if(m.t==='rep'){
+    return `<div class="ov mid"><div class="sheet"><div class="sh-h"><h3>Nota spese di novembre</h3>${btn('Chiudi','closemodal',{},'ghost sm')}</div>${repBody(m.op)}</div></div>`;
+  }
+  if(m.t==='export'){
+    return `<div class="ov mid"><div class="sheet"><div class="sh-h"><h3>Anteprima export ${m.fmt}</h3>${btn('Chiudi','closemodal',{},'ghost sm')}</div>
+    <div class="tiny">Nel prodotto vero qui si scarica il file. Nel mockup vedi il contenuto.</div>
+    <div class="tw"><table class="t"><thead><tr>${m.head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${m.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></div>`;
+  }
+  return '';
+}
+
+/* ---------- editor turni (desktop e telefono) ---------- */
+function dTimes(d){
+  const a=d.st.split(':').map(Number),b=d.en.split(':').map(Number);
+  const s=T(d.day,a[0],a[1]);let e=T(d.day,b[0],b[1]);if(e<=s)e+=1440;return{s,e};
+}
+function editor(){
+  const d=S.draft;const tm=dTimes(d);let total=0;
+  const days=[];for(let i=0;i<7;i++)days.push(S.weekOff*7+i);
+  if(!days.includes(d.day))days.unshift(d.day);
+  const rows=Object.keys(OPS).filter(id=>OPS[id].act!==false).map(id=>{
+    const on=d.a.find(x=>x.op===id);const o=OPS[id];
+    const cf=on?conflicts(id,d.pid,tm.s,tm.e,{dog:on.dog,excl:d.id}):[];
+    if(on)total+=warnN(cf);
+    const dogs=Object.keys(S.dogs);
+    return `<div class="edop ${on?'on':''}"><div class="top2"><label class="c" style="flex:1"><input type="checkbox" data-chg="dop" data-op="${id}" ${on?'checked':''}> <b>${esc(o.n)}</b> ${o.k9?pill('K9','k9'):''}</label>
+      ${on?`<label class="c"><input type="radio" name="tl" data-chg="dtl" data-op="${id}" ${on.tl?'checked':''}> TL</label>`:''}
+      ${on&&o.k9?`<select data-chg="ddog" data-op="${id}" aria-label="Cane"><option value="">Senza cane</option>${dogs.map(k=>`<option value="${k}" ${on.dog===k?'selected':''}>${esc(S.dogs[k].n)}${S.dogs[k].own?' (personale)':''}</option>`).join('')}</select>`:''}</div>
+      ${on&&cf.length?`<div class="cfl">${cf.map(c=>`<div class="${c.k==='soon'?'i':'w'}"><b>${c.k==='soon'?'i':'!'}</b><span>${esc(c.t)}</span></div>`).join('')}</div>`:''}</div>`;
+  }).join('');
+  if(d.k9&&!d.a.some(x=>x.dog))total+=1;
+  const sum_=total?`<div class="ed-sum warn"><b>${total} ${total===1?'avviso':'avvisi'}.</b> Puoi salvare lo stesso: chi forza viene registrato nel log.</div>`:`<div class="ed-sum ok">Nessun conflitto. Il turno si può salvare.</div>`;
+  return `<div class="ed"><div class="sh-h"><h3>${d.id?'Modifica turno':'Nuovo turno'}</h3>${btn('Chiudi','dcancel',{},'ghost sm')}</div>
+   <label class="f">Progetto<select data-chg="d_pid">${Object.keys(PROJ).map(k=>`<option value="${k}" ${d.pid===k?'selected':''}>${PROJ[k].n}</option>`).join('')}</select></label>
+   <div class="two"><label class="f">Giorno<select data-chg="d_day">${days.map(x=>`<option value="${x}" ${d.day===x?'selected':''}>${dLab(x)}</option>`).join('')}</select></label>
+   <label class="f">Inizio<input type="time" data-chg="d_st" value="${d.st}"></label><label class="f">Fine<input type="time" data-chg="d_en" value="${d.en}"></label></div>
+   <label class="c"><input type="checkbox" data-chg="d_open" ${d.open?'checked':''}> Turno aperto: finisce quando il VIP ha finito. La fine indicata è la durata presunta.</label>
+   <label class="c"><input type="checkbox" data-chg="d_k9" ${d.k9?'checked':''}> Richiede un binomio K9</label>
+   ${d.k9&&!d.a.some(x=>x.dog)?'<div class="cfl"><div class="w"><b>!</b><span>Turno K9 senza nessun cane assegnato</span></div></div>':''}
+   <label class="f">Note del turno<input data-chg="d_notes" value="${esc(d.notes||'')}" placeholder="Briefing, percorsi, accrediti"></label>
+   <div class="lbl" style="margin:0">Operatori</div>${rows}${sum_}
+   <div style="display:flex;gap:8px;flex-wrap:wrap">${btn(total?'Salva comunque ('+total+')':'Salva turno','dsave',{},total?'warn':'pri')}${d.id?btn('Rimuovi turno','ddel',{},'bad'):''}</div></div>`;
+}
+
+/* ---------- desktop ---------- */
+function deskFrame(){
+  if(eff()!=='adm'){return `<div class="deskscroll"><div class="win narrow"><div class="win-bar"><i></i><i></i><i></i><span>ephorax · app per Windows e Mac</span></div><div class="win-body" style="flex:1;min-height:0"><div class="ph-main" data-keep="pm" style="padding:16px;position:relative">${appScreen()}</div></div>
+   <div class="ph-nav">${tabsFor().map(t=>navBtn(t)).join('')}</div>${overlay()}</div></div>`}
+  const pl=S.leaves.filter(l=>l.st==='pending').length,pe=Object.keys(S.reports).filter(k=>S.reports[k].st==='sent').length;
+  const nav=[['cal','Calendario',''],['ops','Operatori',''],['cani','Cani e binomi',''],['ferie','Ferie',pl],['ore','Ore',''],['spese','Note spese',pe],['report','Report',''],['reg','Registro','']];
+  const views={cal:dvCal,ops:dvOps,cani:dvCani,ferie:dvFerie,ore:dvOre,spese:dvSpese,report:dvReport,reg:dvReg};
+  return `<div class="deskscroll"><div class="win"><div class="win-bar"><i></i><i></i><i></i><span>ephorax · pannello gestione</span></div>
+  <div class="win-body"><nav class="sb">${nav.map(n=>`<button class="${S.dv===n[0]?'on':''}" data-act="dv" data-v="${n[0]}">${n[1]}${n[2]?`<span class="badge">${n[2]}</span>`:''}</button>`).join('')}<div class="u"><b>${esc(OPS[me()].n)}</b><div class="tiny">Admin · anche operatore</div><div style="margin-top:8px">${swBtn()}</div></div></nav>
+  <div class="dm ${S.dv==='cal'?'row':''}" data-keep="dm">${views[S.dv]()}</div></div>${S.modal?modalHtml():''}</div></div>`;
+}
+function layoutDay(segs){
+  segs.sort((x,y)=>x.a-y.a||y.b-x.b);
+  const out=[];let cluster=[],cEnd=-1;
+  const flush=()=>{if(!cluster.length)return;const lanes=[];cluster.forEach(sg=>{let i=lanes.findIndex(le=>le<=sg.a);if(i<0){i=lanes.length;lanes.push(0)}lanes[i]=sg.b;sg.lane=i});cluster.forEach(sg=>{sg.n=lanes.length;out.push(sg)});cluster=[]};
+  segs.forEach(sg=>{if(cluster.length&&sg.a>=cEnd){flush();cEnd=-1}cluster.push(sg);cEnd=Math.max(cEnd,sg.b)});
+  flush();return out;
+}
+function dvWeek(){
+  const base=S.weekOff*7;const days=[0,1,2,3,4,5,6].map(i=>base+i);
+  const hours=Array.from({length:24},(_,h)=>`<div>${pad(h)}:00</div>`).join('');
+  const cols=days.map(d=>{
+    const segs=[];S.shifts.forEach(sh=>{const ds=d*1440,de=ds+1440;if(sh.s<de&&sh.e>ds)segs.push({sh,a:Math.max(sh.s,ds)-ds,b:Math.min(sh.e,de)-ds,cp:sh.s<ds,cn:sh.e>de})});
+    const evs=layoutDay(segs).map(g=>{
+      const sh=g.sh,p=PROJ[sh.pid],w=shiftWarn(sh);const top=g.a*HH/60,hgt=Math.max(20,(g.b-g.a)*HH/60-1);
+      return `<button class="ev c-${p.c} ${w?'cf':''}" style="top:${top}px;height:${hgt}px;left:calc(${g.lane/g.n*100}% + 1px);width:calc(${100/g.n}% - 3px)" data-act="infosh" data-id="${sh.id}"><b>${w?'! ':''}${esc(p.n)}</b>${g.cp?'↳ ':''}${hm(sh.s)}–${hm(sh.e)}${g.cn?' →':''}${hgt>46?'<br>'+sh.a.map(a=>esc(OPS[a.op].n.split(' ')[0])).join(', '):''}</button>`}).join('');
+    const now=dayOf(S.now)===d?`<div class="nowl" style="top:${(S.now-d*1440)*HH/60}px"></div>`:'';
+    return `<div class="wkd" data-act="calnew" data-day="${d}">${evs}${now}</div>`}).join('');
+  return `<div class="wkwrap"><div class="wkh"><div></div>${days.map(d=>`<div class="${d===dayOf(S.now)?'today':''}">${dLab(d)}</div>`).join('')}</div><div class="wks" data-keep="wks"><div class="wkb"><div class="wkt">${hours}</div>${cols}</div></div></div>`;
+}
+function infoPanel(){
+  const sh=sOf(S.infoSid);if(!sh)return '';
+  const p=PROJ[sh.pid];const hist=S.hist[sh.id]||[];const w=shiftWarn(sh);
+  return `<div class="panel" data-keep="dp"><div class="sh-h"><h3>${proj(sh.pid)}</h3>${btn('Chiudi','closeinfo',{},'ghost sm')}</div>
+  <div class="mono" style="font-size:14px">${dLab(dayOf(sh.s))} · ${hm(sh.s)} → ${hm(sh.e)}${dayOf(sh.e-1)>dayOf(sh.s)?' (giorno dopo)':''}</div>
+  <div>${sh.kind==='tr'?pill('Training, non operativo')+' ':pill('Operativo')+' '}${sh.open?pill('Aperto, durata presunta '+hh(sh.e-sh.s),'acc')+' ':''}${sh.k9?pill('K9','k9')+' ':''}${w?pill(w+' avvisi','warn'):pill('Nessun avviso','ok')}</div>
+  <div class="tiny">Punto di servizio: ${esc(p.zone)}, raggio ${p.r} m. Team leader: ${esc(tlOf(sh))}.</div>
+  <div class="lbl" style="margin:0">Operatori e timbrature</div>
+  <div class="tw"><table class="t"><tbody>${sh.a.map(a=>{const e=entryOf(sh.id,a.op);return `<tr><td><b>${esc(OPS[a.op].n)}</b>${a.tl?' <span class="tiny">TL</span>':''}<div class="tiny">${a.dog?'K9 · '+esc(S.dogs[a.dog].n):''}</div></td><td class="tiny">${!e?(sh.e<S.now?'Nessuna timbratura':'Non ancora'):`${hm(e.in)}–${e.out!=null?hm(e.out):'in corso'}${e.oz&&!e.fixed?' · fuori zona':''}`}</td></tr>`}).join('')}</tbody></table></div>
+  <div class="lbl" style="margin:0">Note</div><div class="tiny" style="color:var(--ink)">${esc(sh.notes||'Nessuna nota.')}</div>${sh.tlnote?`<div class="lbl" style="margin:0">Report del team leader</div><div class="tiny" style="color:var(--ink)">${esc(sh.tlnote)}</div>`:''}
+  <div class="lbl" style="margin:0">Transizioni e cronologia</div>
+  <div class="hist">${hist.map(h=>`<div><span class="mono">${stamp(h.t)}</span><span>${esc(h.x)}</span></div>`).join('')}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">${btn('Modifica turno','editsh',{id:sh.id},'pri sm')}${btn('Rimuovi','delshift',{id:sh.id},'bad sm')}</div></div>`;
+}
+function dvCal(){
+  const ops=Object.keys(OPS);const base=S.weekOff*7;
+  const head=`<div class="h">Operatore</div>`+[0,1,2,3,4,5,6].map(i=>`<div class="h ${base+i===dayOf(S.now)?'today':''}">${dLab(base+i)}</div>`).join('');
+  const body=ops.map(id=>`<div class="o">${esc(OPS[id].n)}<span class="tiny">${OPS[id].k9?'K9':''}${OPS[id].sys==='Admin'?' admin':''}</span></div>`+[0,1,2,3,4,5,6].map(i=>{
+    const d=base+i;const items=S.shifts.filter(sh=>dayOf(sh.s)===d&&sh.a.some(x=>x.op===id));
+    const lv=S.leaves.find(l=>l.op===id&&l.st==='approved'&&d>=l.d1&&d<=l.d2);
+    return `<div class="cell" data-act="newat" data-op="${id}" data-day="${d}">${lv?'<span class="shp lv">ferie</span>':''}${items.map(sh=>{const a=sh.a.find(x=>x.op===id);const w=warnN(conflicts(id,sh.pid,sh.s,sh.e,{dog:a.dog,excl:sh.id}));return `<button class="shp c-${PROJ[sh.pid].c} ${w?'cf':''} ${sh.kind==='tr'?'tr':''}" data-act="infosh" data-id="${sh.id}">${w?'! ':''}${hm(sh.s)}${sh.open?' →':'-'+hm(sh.e)} ${PROJ[sh.pid].n.replace('Sorveglianza sede','Sorv. sede').replace('Evento Milano','Evento MI')}${a.dog?' · '+esc(S.dogs[a.dog].n):''}</button>`}).join('')}</div>`}).join('')).join('');
+  const side=S.draft?`<div class="panel" data-keep="dp">${editor()}</div>`:S.infoSid?infoPanel():`<div class="panel"><h3>Notifiche</h3>${S.notifs.length?S.notifs.slice(0,6).map(n=>`<div class="card acc"><div class="tiny">${stamp(n.t)}</div>${esc(n.x)}</div>`).join(''):'<div class="tiny">Qui arrivano cambi turno, fuori zona e richieste.</div>'}<h3>Come si legge</h3><div class="tiny">Clic su un turno: scheda con operatori, timbrature e cronologia. Clic su uno spazio vuoto: nuovo turno. Il bordo ambra e il punto esclamativo indicano un avviso. Il tratteggio è un turno di training.</div></div>`;
+  const tot=S.shifts.reduce((n,sh)=>n+shiftWarn(sh),0);
+  const mode=S.calMode;
+  return `<div style="flex:1;min-width:0;display:grid;gap:10px;align-content:start"><div class="hd"><h2>Calendario</h2><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><div class="seg"><button class="${mode==='ops'?'on':''}" data-act="calmode" data-v="ops">Per operatore</button><button class="${mode==='week'?'on':''}" data-act="calmode" data-v="week">Settimana a ore</button></div>${tot?pill(tot+' avvisi','warn'):pill('Nessun avviso','ok')}${btn('‹','wk',{v:-1},'sm')}<span class="mono tiny">${dFull(base)} - ${dFull(base+6)}</span>${btn('›','wk',{v:1},'sm')}${btn('Nuovo turno','newat',{},'pri sm')}</div></div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap">${Object.keys(PROJ).map(k=>`<span class="tiny">${proj(k)}</span>`).join('')}</div>
+   ${mode==='week'?dvWeek():`<div class="cal">${head}${body}</div>`}</div>${side}`;
+}
+function certBadge(c){
+  const dd=dayOf(S.now);
+  if(c.exp==null)return pill(c.l,'ok');
+  if(c.exp<dd)return pill(c.l+' scaduto','bad');
+  if(c.exp-dd<=30)return pill(c.l+' scade '+dFull(c.exp),'warn');
+  return pill(c.l,'');
+}
+function dvOps(){
+  if(S.opd)return opDetail();
+  return `<div class="hd"><h2>Operatori</h2><span class="tiny">Clic su un operatore per aprire la scheda e modificare i dati</span></div>
+  <div class="tw"><table class="t"><thead><tr><th>Nome</th><th>Ruolo</th><th>K9</th><th>Cane</th><th>Certificazioni</th><th></th></tr></thead><tbody>
+  ${Object.keys(OPS).map(id=>{const o=OPS[id];return `<tr data-act="opopen" data-id="${id}" data-tab="scheda"><td><b>${esc(o.n)}</b>${o.act===false?' '+pill('Non attivo','bad'):''}</td><td>${esc(o.sys)}</td><td>${o.k9?pill('Sì','k9'):'No'}</td><td>${o.dog?esc(S.dogs[o.dog].n)+' (personale)':o.k9?'Cani del pool':'-'}</td><td><div style="display:flex;gap:4px;flex-wrap:wrap">${o.certs.map(certBadge).join('')}</div></td><td class="tiny">Apri ›</td></tr>`}).join('')}
+  </tbody></table></div>`;
+}
+function opDetail(){
+  const id=S.opd.id,o=OPS[id],tab=S.opd.tab||'scheda';
+  const tabs=[['scheda','Scheda'],['turni','Turni'],['ore','Ore e report'],['spese','Spese'],['ferie','Ferie']];
+  let body='';
+  if(tab==='scheda'){
+    const free=Object.keys(S.dogs).filter(k=>!S.dogs[k].own||S.dogs[k].own===id);
+    body=`<div class="opg"><div class="box frm"><h3>Dati</h3>
+     <label class="f">Nome<input data-chg="opf" data-k="n" value="${esc(o.n)}"></label>
+     <label class="f">Telefono<input data-chg="opf" data-k="ph" value="${esc(o.ph)}"></label>
+     <label class="f">Ruolo di sistema<select data-chg="opf" data-k="sys">${['Operatore','Operation manager','Admin'].map(r=>`<option ${o.sys===r?'selected':''}>${r}</option>`).join('')}</select></label>
+     <label class="c"><input type="checkbox" data-chg="opf" data-k="k9" ${o.k9?'checked':''}> Operatore K9</label>
+     <label class="f">Cane personale<select data-chg="opf" data-k="dog" ${o.k9?'':'disabled'}><option value="">Nessuno, usa i cani del pool</option>${free.map(k=>`<option value="${k}" ${o.dog===k?'selected':''}>${esc(S.dogs[k].n)}</option>`).join('')}</select></label>
+     <label class="c"><input type="checkbox" data-chg="opf" data-k="act" ${o.act!==false?'checked':''}> Attivo (se tolto, sparisce dalla pianificazione)</label>
+     <div class="tiny">Preferenze di turno: arrivano nella fase 3.</div></div>
+     <div class="box"><h3>Certificazioni e scadenze</h3>${certRows(id)}<div class="tiny" style="margin-top:8px">Le scadenze generano avvisi in pianificazione e notifiche all'operatore e agli admin.</div></div></div>`;
+  }else if(tab==='turni'){
+    const l=S.shifts.filter(sh=>sh.a.some(a=>a.op===id)).sort((a,b)=>a.s-b.s);
+    body=`<div class="tw"><table class="t"><thead><tr><th>Giorno</th><th>Progetto</th><th>Orario</th><th>Ruolo</th><th>Cane</th><th></th></tr></thead><tbody>${l.map(sh=>{const a=sh.a.find(x=>x.op===id);return `<tr><td>${dLab(dayOf(sh.s))}</td><td>${proj(sh.pid)}</td><td class="mono">${hm(sh.s)}-${hm(sh.e)}</td><td>${a.tl?'Team leader':'Operatore'}</td><td>${a.dog?esc(S.dogs[a.dog].n):'-'}</td><td>${btn('Apri','openincal',{id:sh.id},'sm')}</td></tr>`}).join('')}</tbody></table></div>`;
+  }else if(tab==='ore'){
+    const es=S.entries.filter(e=>e.op===id).sort((a,b)=>a.in-b.in);const m={};es.forEach(e=>{const p=sOf(e.sid).pid;m[p]=(m[p]||0)+workMin(e)});
+    const tot=Object.keys(m).reduce((n,k)=>n+m[k],0);
+    body=`<div class="grid2"><div class="kpi"><span class="tiny">Ore totali in elenco</span><b>${hh(tot)}</b></div>${Object.keys(m).map(k=>`<div class="kpi"><span class="tiny">${PROJ[k].n}</span><b>${hh(m[k])}</b></div>`).join('')}</div>
+    <div class="tw"><table class="t"><thead><tr><th>Giorno</th><th>Progetto</th><th>Previsto</th><th>Timbrato</th><th>Ore</th><th>Stato</th></tr></thead><tbody>${es.map(e=>{const sh=sOf(e.sid);return `<tr><td>${dLab(dayOf(e.in))}</td><td>${proj(sh.pid)}</td><td class="mono">${hm(sh.s)}-${hm(sh.e)}</td><td class="mono">${hm(e.in)}-${e.out!=null?hm(e.out):'in corso'}</td><td class="mono">${hh(workMin(e))}</td><td>${e.oz&&!e.fixed?pill('Fuori zona','warn'):''} ${e.fixed?pill('Corretta'):''}</td></tr>`}).join('')}</tbody></table></div>
+    <div style="display:flex;gap:8px">${btn('Esporta Excel','exph',{fmt:'Excel',op:id},'sm')}${btn('Esporta PDF','exph',{fmt:'PDF',op:id},'sm')}</div>`;
+  }else if(tab==='spese'){
+    const r=S.reports[id],ls=linesOf(id);
+    body=`<div class="grid2"><div class="kpi"><span class="tiny">Nota di novembre</span><b>${money(sum(ls))}</b></div><div class="kpi"><span class="tiny">Stato</span><b style="font-size:15px">${REPST[r.st][0]}</b></div></div>
+    <div class="tw"><table class="t"><thead><tr><th>Categoria</th><th>Progetto</th><th>Importo</th><th>Tipo</th><th>Stato</th></tr></thead><tbody>${ls.map(x=>`<tr><td>${esc(x.cat)}</td><td>${proj(x.pid)}</td><td class="mono">${money(x.amt)}</td><td>${x.vip?'Da fatturare al VIP':'Rimborso nostro'}</td><td>${pill(LST[x.st][0],LST[x.st][1])}</td></tr>`).join('')}</tbody></table></div>
+    ${r.st==='sent'?btn('Apri la nota e decidi','repopen',{op:id},'pri sm'):''}`;
+  }else{
+    const l=S.leaves.filter(x=>x.op===id);
+    body=`<div class="tw"><table class="t"><thead><tr><th>Periodo</th><th>Nota</th><th>Stato</th></tr></thead><tbody>${l.map(x=>`<tr><td class="mono">${dFull(x.d1)}${x.d2>x.d1?' - '+dFull(x.d2):''}</td><td>${esc(x.note||'')}</td><td>${pill(x.st==='pending'?'In attesa':x.st==='approved'?'Approvate':'Rifiutate',x.st==='pending'?'warn':x.st==='approved'?'ok':'bad')}</td></tr>`).join('')||'<tr><td colspan="3" class="tiny">Nessuna richiesta</td></tr>'}</tbody></table></div>`;
+  }
+  return `<div class="hd"><div style="display:flex;gap:10px;align-items:center"><button class="btn ghost sm" data-act="opback">‹ ${S.opd.from==='report'?'Report':'Operatori'}</button><h2>${esc(o.n)}</h2>${o.act===false?pill('Non attivo','bad'):pill('Attivo','ok')}${o.k9?pill('K9','k9'):''}</div></div>
+  <div class="seg" style="align-self:flex-start">${tabs.map(t=>`<button class="${tab===t[0]?'on':''}" data-act="optab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>${body}`;
+}
+function dvCani(){
+  const dogs=Object.keys(S.dogs);
+  return `<div class="hd"><h2>Cani e binomi</h2><span class="tiny">Cambia lo stato di un cane e guarda il calendario</span></div>
+  <div class="grid2">${dogs.map(k=>{const d=S.dogs[k];const used=S.shifts.filter(sh=>sh.e>S.now&&sh.a.some(a=>a.dog===k));return `<div class="box"><div class="cr"><b style="font-size:16px">${esc(d.n)}</b>${d.own?pill('Personale','acc'):pill('Pool')}</div>
+   <div class="tiny">${d.oil}${d.patrol?' · Patrol':''}${d.prot?' · Protezione':''}</div>
+   <div class="tiny">${d.own?'Conduttore principale: '+esc(OPS[d.own].n)+', senza data di fine':'Conduttori: Davide Ricci, altri a rotazione'}</div>
+   <label class="f" style="margin-top:6px">Stato<select data-chg="dogst" data-id="${k}">${Object.keys(DOG_ST).map(s=>`<option value="${s}" ${d.st===s?'selected':''}>${DOG_ST[s]}</option>`).join('')}</select></label>
+   <div class="tiny" style="margin-top:6px">${used.length?'Turni futuri: '+used.map(sh=>PROJ[sh.pid].n+' '+dLab(dayOf(sh.s))).join(', '):'Nessun turno futuro'}</div>
+   ${d.st!=='operational'&&used.length?`<div class="tiny" style="color:var(--warn);margin-top:4px">Attenzione: ${used.length} turni con un cane non disponibile.</div>`:''}</div>`}).join('')}</div>`;
+}
+function dvFerie(){
+  return `<div class="hd"><h2>Ferie</h2><span class="tiny">Le ferie approvate compaiono nel calendario e generano avvisi</span></div>
+  <div class="tw"><table class="t"><thead><tr><th>Operatore</th><th>Periodo</th><th>Nota</th><th>Stato</th><th></th></tr></thead><tbody>
+  ${S.leaves.map(l=>`<tr><td><b>${esc(OPS[l.op].n)}</b></td><td class="mono">${dFull(l.d1)}${l.d2>l.d1?' - '+dFull(l.d2):''}</td><td>${esc(l.note||'')}</td><td>${pill(l.st==='pending'?'In attesa':l.st==='approved'?'Approvate':'Rifiutate',l.st==='pending'?'warn':l.st==='approved'?'ok':'bad')}</td><td>${l.st==='pending'?btn('Approva','leaveok',{id:l.id},'ok sm')+' '+btn('Rifiuta','leaveno',{id:l.id},'bad sm'):''}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+function dvOre(){
+  const hf=S.hf;
+  const so=(k,lab,opts)=>`<label class="f">${lab}<select data-chg="hf" data-k="${k}">${opts.map(o=>`<option value="${o[0]}" ${String(hf[k])===String(o[0])?'selected':''}>${o[1]}</option>`).join('')}</select></label>`;
+  const list=S.entries.filter(e=>(!hf.op||e.op===hf.op)&&(!hf.pid||sOf(e.sid).pid===hf.pid)&&(hf.day===''||dayOf(e.in)===Number(hf.day))&&(!hf.st||(hf.st==='oz'&&e.oz&&!e.fixed)||(hf.st==='open'&&e.out==null)||(hf.st==='fixed'&&e.fixed)||(hf.st==='tl'&&e.by==='tl'))).sort((a,b)=>b.in-a.in);
+  const tot=list.reduce((n,e)=>n+workMin(e),0);
+  return `<div class="hd"><h2>Ore lavorate</h2><div style="display:flex;gap:8px;align-items:center">${S.closed?pill('Novembre chiuso','bad'):pill('Novembre aperto','ok')}${S.closed?btn('Riapri mese','reopen',{},'sm'):btn('Chiudi novembre','closemonth',{},'pri sm')}</div></div>
+  <div class="grid2"><div class="kpi"><span class="tiny">Ore totali in elenco</span><b>${hh(tot)}</b></div><div class="kpi"><span class="tiny">Fuori zona da verificare</span><b>${list.filter(e=>e.oz&&!e.ack&&!e.fixed).length}</b></div><div class="kpi"><span class="tiny">Correzioni nel registro</span><b>${S.log.filter(l=>l.x.indexOf('Correzione')===0).length}</b></div></div>
+  <div class="box" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+   ${so('op','Operatore',[['','Tutti']].concat(Object.keys(OPS).map(k=>[k,OPS[k].n])))}
+   ${so('pid','Progetto',[['','Tutti']].concat(Object.keys(PROJ).map(k=>[k,PROJ[k].n])))}
+   ${so('day','Giorno',[['','Tutti']].concat([0,1,2,3,4,5,6].map(i=>[i,dLab(i)])))}
+   ${so('st','Stato',[['','Tutti'],['oz','Fuori zona da verificare'],['open','In corso'],['fixed','Corrette'],['tl','Chiuse dal team leader']])}
+   ${btn('Azzera filtri','hfreset',{},'sm')}<span class="tiny">${list.length} di ${S.entries.length} timbrature</span></div>
+  <div class="tw"><table class="t"><thead><tr><th>Operatore</th><th>Progetto</th><th>Giorno</th><th>Previsto</th><th>Timbrato</th><th>Ore</th><th>Stato</th><th></th></tr></thead><tbody>
+  ${list.map(e=>{const sh=sOf(e.sid);return `<tr><td><b>${esc(OPS[e.op].n)}</b></td><td>${proj(sh.pid)}</td><td>${dLab(dayOf(e.in))}</td><td class="mono">${hm(sh.s)}-${hm(sh.e)}</td><td class="mono">${hm(e.in)}-${e.out!=null?hm(e.out):'in corso'}</td><td class="mono">${hh(workMin(e))}</td>
+  <td>${e.out==null?pill('In corso','acc'):''} ${e.oz&&!e.fixed?pill('Fuori zona','warn'):''} ${e.fixed?pill('Corretta'):''} ${e.by==='tl'?pill('Chiusa dal TL'):''}</td><td>${S.closed?'':btn('Correggi','fix',{id:e.id},'sm')}</td></tr>`}).join('')}
+  </tbody></table></div>${S.closed?'<div class="tiny">Il mese è chiuso: le ore non si modificano. Riaprirlo richiede un motivo e finisce nel registro.</div>':''}`;
+}
+function dvSpese(){
+  const ks=Object.keys(S.reports);
+  const ap=S.exps.filter(x=>x.st==='approved');
+  const rb=sum(ap.filter(x=>!x.vip)),vp=sum(ap.filter(x=>x.vip));
+  const pn=sum(S.exps.filter(x=>x.st==='sent'));
+  return `<div class="hd"><h2>Note spese di novembre</h2><div style="display:flex;gap:6px">${btn('Sollecita chi non ha inviato','nudgeall',{},'warn sm')}${btn('Esporta Excel','expx',{fmt:'Excel'},'sm')}${btn('Esporta PDF','expx',{fmt:'PDF'},'sm')}</div></div>
+  <div class="tiny">Ogni operatore invia una nota a fine mese. Tu la approvi o la rifiuti, anche riga per riga.</div>
+  <div class="grid2"><div class="kpi"><span class="tiny">Da rimborsare agli operatori</span><b>${money(rb)}</b></div><div class="kpi"><span class="tiny">Da fatturare al VIP</span><b>${money(vp)}</b></div><div class="kpi"><span class="tiny">Note in attesa di approvazione</span><b>${money(pn)}</b></div></div>
+  <div class="tw"><table class="t"><thead><tr><th>Operatore</th><th>Stato</th><th>Spese</th><th>Totale</th><th>Da fatturare al VIP</th><th></th></tr></thead><tbody>
+  ${ks.map(k=>{const r=S.reports[k],ls=linesOf(k);return `<tr data-act="repopen" data-op="${k}"><td><b>${esc(OPS[k].n)}</b></td><td>${pill(REPST[r.st][0],REPST[r.st][1])}</td><td>${ls.length}</td><td class="mono">${money(sum(ls))}</td><td class="mono">${money(sum(ls.filter(x=>x.vip)))}</td><td class="tiny">${r.st==='sent'?'Apri e decidi ›':r.st==='draft'&&ls.length?btn('Sollecita invio','nudge',{op:k},'sm'):'Apri ›'}</td></tr>`}).join('')}
+  </tbody></table></div>`;
+}
+function dvReport(){
+  const ps=['A','B','E','S','K'];const ops=Object.keys(OPS);
+  const m={};S.entries.forEach(e=>{const p=sOf(e.sid).pid;m[e.op]=m[e.op]||{};m[e.op][p]=(m[e.op][p]||0)+workMin(e)});
+  const colT=ps.map(p=>ops.reduce((n,o)=>n+((m[o]||{})[p]||0),0));
+  return `<div class="hd"><h2>Report ore per progetto</h2><div style="display:flex;gap:6px">${btn('Esporta Excel','exph',{fmt:'Excel'},'sm')}${btn('Esporta PDF','exph',{fmt:'PDF'},'sm')}</div></div>
+  <div class="tiny">Ore timbrate nel periodo, al netto delle pause. Clic su un operatore per aprire il suo report con ore, turni e spese.</div>
+  <div class="tw"><table class="t"><thead><tr><th>Operatore</th>${ps.map(p=>`<th>${PROJ[p].n}</th>`).join('')}<th>Totale</th><th></th></tr></thead><tbody>
+  ${ops.map(o=>{const r=m[o]||{};const t=ps.reduce((n,p)=>n+(r[p]||0),0);return `<tr data-act="opopen" data-id="${o}" data-tab="ore"><td><b>${esc(OPS[o].n)}</b></td>${ps.map(p=>`<td class="mono">${r[p]?hh(r[p]):'-'}</td>`).join('')}<td class="mono"><b>${hh(t)}</b></td><td class="tiny">Apri ›</td></tr>`}).join('')}
+  <tr><td><b>Totale progetto</b></td>${colT.map(v=>`<td class="mono"><b>${v?hh(v):'-'}</b></td>`).join('')}<td class="mono"><b>${hh(colT.reduce((a,b)=>a+b,0))}</b></td><td></td></tr></tbody></table></div>`;
+}
+function dvReg(){
+  return `<div class="hd"><h2>Registro attività</h2><span class="tiny">Chi ha forzato un avviso, corretto un orario o chiuso un turno</span></div>
+  ${S.log.length?S.log.map(l=>`<div class="card"><div class="tiny mono">${stamp(l.t)}</div>${esc(l.x)}</div>`).join(''):'<div class="card"><div class="tiny">Ancora vuoto. Forza un avviso, correggi un orario o chiudi un turno per vedere le righe comparire.</div></div>'}`;
+}
+
+/* ---------- workflow ---------- */
+const LANES=['Operatore','Team leader','Admin','Sistema'];
+const WF=[
+ {t:'Pianificare un turno',d:'Gli admin (anche se sono pure operatori) e gli operation manager assegnano operatori e cani. Il sistema avvisa e non blocca.',go:'adm_plan',st:[
+  {l:2,x:'Crea il turno: progetto, giorno, orari, K9 sì o no'},{l:2,x:'Sceglie operatori, team leader e cane'},
+  {l:3,x:'Controlla sovrapposizioni, riposo 11 h, ferie, K9, certificazioni, cane'},{l:2,x:'Se ci sono avvisi: corregge oppure forza',alt:1},
+  {l:3,x:'Salva il turno. Se forzato, lo scrive nel registro',f:[2,3]},{l:0,x:'Riceve la notifica e vede turno, colleghi e cane'}]},
+ {t:'Aprire e gestire un turno dal telefono',d:'Tutti vedono la scheda del turno. La gestione compare solo a chi ha i permessi.',go:'adm_shiftph',st:[
+  {l:0,x:'Tocca un turno nella lista: si apre la scheda completa'},{l:3,x:'Mostra team, luogo, requisiti, note e cronologia'},
+  {l:3,x:'Controlla i permessi: admin o team leader di quel turno',f:[1]},{l:0,x:'Senza permessi: può solo chiedere un cambio turno',f:[2],alt:1},
+  {l:2,x:'Admin: modifica orari, operatori, cane, team leader, rimuove',f:[2]},{l:1,x:'Team leader: chiude il turno, gestisce i fuori zona',f:[2],alt:1},
+  {l:3,x:'Controlla i conflitti, salva, scrive nella cronologia',f:[4,5]},{l:0,x:'Gli operatori coinvolti ricevono la notifica'}]},
+ {t:'Timbrare l\'entrata',d:'Solo entrata e uscita, mai tracciamento continuo.',go:'op_oz',st:[
+  {l:0,x:'Apre l\'app e preme Inizia turno'},{l:3,x:'Confronta la posizione con la zona del progetto'},{l:3,x:'In zona: registra l\'entrata',f:[1]},
+  {l:0,x:'Fuori zona: conferma di voler timbrare comunque',f:[1],alt:1},{l:3,x:'Registra con il flag fuori zona e avvisa il team leader'},{l:1,x:'Vede l\'avviso: conferma oppure corregge'}]},
+ {t:'Timbrare senza rete',d:'L\'app funziona offline e sincronizza dopo.',go:'op_off',st:[
+  {l:0,x:'Preme Inizia turno senza connessione'},{l:3,x:'Salva ora del telefono e posizione sul dispositivo'},{l:3,x:'Torna la rete: invia la coda'},
+  {l:3,x:'Confronta ora del telefono e ora di arrivo, segnala scarti anomali'},{l:1,x:'Vede la timbratura con l\'eventuale avviso'}]},
+ {t:'Chiudere il turno per tutti',d:'Il team leader chiude con un gesto, deselezionando chi resta.',go:'tl_close',st:[
+  {l:3,x:'Fine presunta + 4 ore: promemoria a team leader e operatori'},{l:1,x:'Preme Chiudi turno: tutti selezionati'},{l:1,x:'Toglie la spunta a chi resta in servizio',alt:1},
+  {l:3,x:'Registra l\'uscita per i selezionati, marcata come chiusa dal team leader',f:[1,2]},{l:0,x:'Chi era escluso chiude da solo la sua timbratura',alt:1},{l:2,x:'Le ore arrivano nel riepilogo, correggibili',f:[3]}]},
+ {t:'Aprire il servizio e concluderlo',d:'Il team leader apre e comincia il servizio. Alla fine trasferisce il ruolo oppure chiude per tutti. Ogni fine turno chiede conferma e produce un report.',go:'tl_end',st:[
+  {l:1,x:'Timbra per primo: apre il servizio'},{l:0,x:'Gli operatori timbrano dopo l’apertura'},{l:0,x:'Chiede la fine turno: il team leader deve confermarla. Poi report personale (ore, pause, spese)',f:[1]},
+  {l:1,x:'Fine turno del TL: trasferisce il ruolo oppure chiude per tutti',f:[1],alt:1},{l:3,x:'Calcola ore lavorate, ore di pausa e soldi spesi',f:[2,3]},
+  {l:1,x:'Report generale: arrivi, durate, note e appunti. Poi il suo report personale',f:[4]},{l:2,x:'Report e note del servizio disponibili nella scheda turno',f:[5]}]},
+ {t:'Spesa durante il servizio',d:'Con un turno attivo, anche in pausa, la spesa si collega da sola al turno. Lo scontrino è obbligatorio.',go:'op_exp',st:[
+  {l:0,x:'Apre Nuova spesa'},{l:3,x:'Turno attivo (anche in pausa): collega turno e progetto in automatico'},{l:0,x:'Importo, categoria, foto dello scontrino (obbligatoria), anticipata per il VIP sì o no'},
+  {l:0,x:'A fine mese invia la nota intera',f:[2]},{l:2,x:'Sollecita chi non ha ancora inviato',f:[3],alt:1},{l:0,x:'Riceve il sollecito e invia',f:[4],alt:1}]},
+ {t:'Cambio turno tra operatori',d:'Si applica da solo se i due concordano e il subentrante ha i requisiti.',go:'op_swap',st:[
+  {l:0,x:'Chiede il cambio indicando un collega'},{l:0,x:'Il collega accetta o rifiuta'},{l:3,x:'Verifica K9, certificazioni, cane personale'},
+  {l:3,x:'Requisiti mancanti: blocca e spiega perché',f:[2],alt:1},{l:3,x:'Requisiti ok: applica il cambio e lo scrive nella cronologia del turno',f:[2]},
+  {l:1,x:'Riceve la notifica del cambio',f:[4]},{l:2,x:'Riceve la notifica, il cambio va nel registro',f:[4]}]},
+ {t:'Richiesta ferie',d:'Nessun saldo da gestire: conta il calendario.',go:'op_leave',st:[
+  {l:0,x:'Chiede le ferie: date e nota'},{l:2,x:'Vede la richiesta e le sovrapposizioni con i turni'},{l:2,x:'Approva o rifiuta'},
+  {l:3,x:'Se approvate: compaiono nel calendario e generano avvisi',f:[2]},{l:0,x:'Riceve la risposta',f:[2]}]},
+ {t:'Nota spese mensile',d:'Le spese si raccolgono durante il mese e partono in una nota sola a fine mese.',go:'op_send',st:[
+  {l:0,x:'Durante il mese aggiunge le spese: categoria, importo, progetto, foto'},{l:0,x:'Segna Anticipata per il VIP se va fatturata'},
+  {l:0,x:'A fine mese invia la nota. Le righe si bloccano',f:[1]},{l:2,x:'Riceve la nota: approva le righe giuste oppure la rifiuta con motivo',f:[2]},
+  {l:0,x:'Se rifiutata: corregge e reinvia',f:[3],alt:1},{l:3,x:'Separa: da rimborsare e da fatturare al VIP',f:[3]},{l:2,x:'Esporta Excel o PDF',f:[5]}]},
+ {t:'Scheda operatore e certificazioni',d:'Dati, K9, cane personale e scadenze si gestiscono da una sola scheda, anche dal report.',go:'adm_op',st:[
+  {l:2,x:'Apre l\'operatore dall\'elenco o dal report'},{l:2,x:'Modifica dati, K9, cane personale, certificazioni e scadenze'},
+  {l:3,x:'Salva e scrive nel registro'},{l:3,x:'Aggiorna pianificazione e avvisi di scadenza'},{l:0,x:'Vede dati e scadenze aggiornati nel suo profilo'}]},
+ {t:'Chiusura del mese e report',d:'Ore corrette, mese bloccato, riepiloghi per fatturare.',go:'adm_hours',st:[
+  {l:2,x:'Controlla le ore: previsto contro timbrato, fuori zona'},{l:2,x:'Corregge dove serve, con un motivo'},{l:3,x:'Scrive ogni correzione nel registro'},
+  {l:2,x:'Chiude il mese'},{l:3,x:'Blocca le modifiche: riaprire richiede un motivo'},{l:2,x:'Esporta riepiloghi per progetto e operatore'}]},
+ {t:'Cane infortunato o fermo',d:'Il cane è una risorsa come l\'operatore: se non è disponibile lo si vede subito.',go:'adm_dog',st:[
+  {l:2,x:'Segna il cane come infortunato o a riposo'},{l:3,x:'Controlla i turni futuri con quel cane'},{l:3,x:'Avvisa: cane non disponibile nei turni coinvolti'},
+  {l:2,x:'Sceglie un altro cane del pool o sposta il turno'},{l:0,x:'Vede il nuovo cane nel suo turno'}]}
+];
+function viewFlows(){
+  return `<div class="wfh"><h2>Mappa dei workflow</h2><div class="muted" style="max-width:70ch">Ogni riga è chi fa il passo. Le caselle tratteggiate sono diramazioni o casi particolari. Premi Provalo per aprire il punto di partenza nel mockup.</div>
+  <div class="legend"><span>Linee piene: percorso normale</span><span>Tratteggio ambra: diramazione</span></div></div>
+  ${WF.map((w,wi)=>{
+    const n=w.st.length;
+    const cols=`96px repeat(${n},176px)`;
+    const lanes=LANES.map((l,i)=>`<div class="wf-lane" style="grid-row:${i+1}"></div><div class="wf-ln" style="grid-row:${i+1};grid-column:1">${l}</div>`).join('');
+    const steps=w.st.map((s,i)=>`<div class="wf-st ${s.alt?'alt':''}" id="w${wi}s${i}" style="grid-row:${s.l+1};grid-column:${i+2}"><b>${i+1}</b>${esc(s.x)}</div>`).join('');
+    return `<div class="wf" data-wf="${wi}"><div class="hd"><div><h3>${wi+1}. ${esc(w.t)}</h3><div class="tiny">${esc(w.d)}</div></div>${btn('Provalo','go',{k:w.go},'pri sm')}</div>
+    <div class="wf-sc"><div class="wf-g" id="wg${wi}" style="grid-template-columns:${cols}">${lanes}${steps}<svg id="wv${wi}"></svg></div></div></div>`}).join('')}`;
+}
+function drawLinks(){
+  WF.forEach((w,wi)=>{
+    const g=document.getElementById('wg'+wi),svg=document.getElementById('wv'+wi);if(!g||!svg)return;
+    const gr=g.getBoundingClientRect();svg.setAttribute('width',g.scrollWidth);svg.setAttribute('height',g.scrollHeight);
+    let out='';
+    w.st.forEach((s,i)=>{
+      if(i===0)return;const from=s.f||[i-1];
+      from.forEach(fi=>{
+        const a=document.getElementById('w'+wi+'s'+fi),b=document.getElementById('w'+wi+'s'+i);if(!a||!b)return;
+        const ar=a.getBoundingClientRect(),br=b.getBoundingClientRect();
+        const x1=ar.right-gr.left,y1=ar.top+ar.height/2-gr.top,x2=br.left-gr.left,y2=br.top+br.height/2-gr.top;
+        const mx=(x1+x2)/2;
+        out+=`<path d="M${x1} ${y1} H${mx} V${y2} H${x2-6}" ${s.alt?'stroke-dasharray="5 4" style="stroke:var(--warn)"':''}/><polygon points="${x2},${y2} ${x2-7},${y2-4} ${x2-7},${y2+4}" ${s.alt?'style="fill:var(--warn)"':''}/>`;
+      });
+    });
+    svg.innerHTML=out;
+  });
+}
+
+/* ---------- azioni ---------- */
+function applyGo(k){
+  const c=GO[k];if(!c)return;
+  S.view='try';clearNav();S.sub=null;S.ch=null;
+  if(c.role){S.role=c.role;S.asOp=false;S.tab=defTab(c.role)}if(c.asOp){S.asOp=true;S.tab=defTab('adm')}
+  if(c.dev)S.dev=c.dev;if(c.tab)S.tab=c.tab;if(c.pos)S.pos=c.pos;if(c.net)S.net=c.net;if(c.now!=null)S.now=c.now;
+  if(c.sub)S.sub=c.sub;if(c.dv)S.dv=c.dv;if(c.calMode)S.calMode=c.calMode;
+  if(c.shiftView)S.shiftView=c.shiftView;
+  if(c.infoSid)S.infoSid=c.infoSid;
+  if(c.opd)S.opd=Object.assign({},c.opd);
+  if(c.sheet)S.sheet=Object.assign({},c.sheet);
+  if(c.draft==='new')openDraft(null,null,dayOf(S.now));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function openDraft(id,op,day){
+  S.infoSid=null;
+  if(id){const s=sOf(id);S.draft={id:s.id,pid:s.pid,day:dayOf(s.s),st:hm(s.s),en:hm(s.e),open:s.open,k9:s.k9,kind:s.kind,notes:s.notes||'',a:s.a.map(x=>Object.assign({},x))}}
+  else{S.draft={id:null,pid:'A',day:day!=null?day:dayOf(S.now),st:'07:30',en:'19:30',open:false,k9:false,kind:'op',notes:'',a:op?[{op,dog:null,tl:true}]:[]}}
+}
+function setK9(o,v){
+  o.k9=v;
+  if(v&&!o.certs.some(c=>c.k==='k9'))o.certs.push({k:'k9',l:'Certificazione K9',exp:null});
+  if(!v){o.certs=o.certs.filter(c=>c.k!=='k9');if(o.dog){S.dogs[o.dog].own=null;o.dog=null}}
+}
+const ACT={
+  view:d=>{S.view=d.v;if(d.v==='try')window.scrollTo(0,0)},
+  role:d=>{S.role=d.v;S.asOp=false;S.tab=defTab(d.v);S.sub=null;S.ch=null;clearNav();if(d.v==='adm')S.dv=S.dv||'cal'},
+  dev:d=>{S.dev=d.v;clearNav()},
+  asop:d=>{S.asOp=d.v==='op';S.sub=null;S.ch=null;clearNav();S.tab=defTab('adm');if(!S.asOp)S.dv=S.dv||'cal'},
+  admid:d=>{S.admId=d.v;S.asOp=false;S.sub=null;S.ch=null;clearNav();S.tab=defTab('adm')},
+  confend:d=>{const e=S.entries.find(x=>x.id===d.id);const b=e.brk[e.brk.length-1];if(b&&b.e==null)b.e=e.req;e.out=e.req;e.by='self';
+    histAdd(e.sid,OPS[me()].n+' ha confermato la fine turno di '+OPS[e.op].n);notify('op:'+e.op,'Il team leader ha confermato la fine del tuo turno. Il report è pronto.');logAdd('Fine turno di '+OPS[e.op].n+' confermata da '+OPS[me()].n);toast('Fine turno confermata per '+OPS[e.op].n)},
+  denyend:d=>{const e=S.entries.find(x=>x.id===d.id);e.req=null;notify('op:'+e.op,'Il team leader ti chiede di restare in servizio.');toast(OPS[e.op].n+' resta in servizio')},
+  cancelreq:()=>{const e=activeEntry(me());if(e)e.req=null;toast('Richiesta annullata')},
+  myrep:d=>{S.sheet={t:'endrep',sid:d.id,op:me(),svc:false}},
+  pos:d=>{S.pos=d.v},
+  net:d=>{S.net=d.v;if(d.v==='on'){const q=S.entries.filter(e=>e.queued);if(q.length){q.forEach(e=>e.queued=false);toast('Rete tornata: timbratura sincronizzata con ora e posizione del telefono')}}},
+  now:d=>{S.now=Number(d.v)},
+  reset:()=>{const v=S.view;OPS=clone(OPS0);S=seed();S.view=v},
+  go:d=>applyGo(d.k),
+  tab:d=>{S.tab=d.v;S.sub=null;S.ch=null;clearNav()},
+  sub:d=>{S.sub=d.v;S.opd=null},subback:()=>{S.sub=null;S.opd=null},
+  openshift:d=>{S.shiftView=d.id;S.sheet=null},shiftback:()=>{S.shiftView=null},
+  toservizio:()=>{S.shiftView=null;S.tab='servizio'},tochat:()=>{S.shiftView=null;S.tab='chat';S.ch='vipa'},
+  closesheet:()=>{S.sheet=null},
+  openswap:d=>{S.sheet={t:'swap',sid:d.id}},
+  pickswap:d=>{const sh=S.sheet.sid;S.swap={sid:sh,from:me(),to:d.id};S.sheet=null;S.shiftView=null;toast('Richiesta inviata a '+OPS[d.id].n)},
+  swapok:()=>{const w=S.swap;const sh=sOf(w.sid);const a=sh.a.find(x=>x.op===w.from);a.op=w.to;
+    notify('tl','Cambio turno: '+OPS[w.from].n+' passa '+PROJ[sh.pid].n+' ('+stamp(sh.s)+') a '+OPS[w.to].n+'.');notify('adm','Cambio turno applicato su '+PROJ[sh.pid].n+', '+stamp(sh.s)+': '+OPS[w.from].n+' → '+OPS[w.to].n+'.');
+    histAdd(sh.id,'Cambio concordato: '+OPS[w.from].n+' → '+OPS[w.to].n);
+    logAdd('Cambio turno su '+PROJ[sh.pid].n+' '+stamp(sh.s)+': '+OPS[w.from].n+' → '+OPS[w.to].n);S.swap=null;toast('Cambio applicato. Notificati team leader e admin.')},
+  swapno:()=>{S.swap=null;toast('Il collega ha rifiutato')},
+  punch:()=>{const op=me();const sh=curShift(op);const pa=sh.a.find(x=>x.op===op);if(!sh.svc&&!(pa&&pa.tl)){toast('Il servizio lo apre il team leader');return}if(S.pos==='out'&&S.net==='on'){S.dlg='oz';return}doPunch(op,sh,S.pos==='out')},
+  ozyes:()=>{S.dlg=null;doPunch(me(),curShift(me()),true)},ozno:()=>{S.dlg=null},
+  pause:()=>{const e=entryOf(curShift(me()).id,me());const b=e.brk[e.brk.length-1];if(b&&b.e==null)b.e=S.now;else e.brk.push({s:S.now,e:null})},
+  endshift:()=>{const e=entryOf(curShift(me()).id,me());const b=e.brk[e.brk.length-1];if(b&&b.e==null)b.e=S.now;e.out=S.now;e.by='self';if(S.net==='off')e.queued=true;toast('Turno concluso: '+hh(workMin(e))+' lavorate')},
+  dismiss:()=>{toast('Ok, il promemoria tornerà tra poco')},
+  endask:d=>{const op=me();const sh=d.id?sOf(d.id):curShift(op);if(!sh)return;const a=sh.a.find(x=>x.op===op);const mine=entryOf(sh.id,op);
+    if(a&&a.tl&&!(mine&&mine.out==null)){ACT.openclose({id:sh.id});return}
+    if(a&&a.tl){S.sheet=tlCands(sh.id).length?{t:'tlend',sid:sh.id}:{t:'endconf',sid:sh.id,svc:true}}
+    else S.sheet={t:'endconf',sid:sh.id}},
+  doend:()=>{const sh=S.sheet,op=me(),s=sOf(sh.sid),e=entryOf(sh.sid,op);const ra=s.a.find(x=>x.op===op);
+    if(!(ra&&ra.tl)&&!sh.svc){if(e&&e.out==null)e.req=S.now;notify('tl',OPS[op].n+' chiede di terminare il turno su '+PROJ[s.pid].n+'.');histAdd(s.id,OPS[op].n+' ha chiesto di terminare il turno');S.sheet=null;toast('Richiesta inviata al team leader: aspetta la sua conferma');return}
+    if(e&&e.out==null){const b=e.brk[e.brk.length-1];if(b&&b.e==null)b.e=S.now;e.out=S.now;e.by='self';if(S.net==='off')e.queued=true}
+    histAdd(sh.sid,OPS[op].n+' ha concluso il turno');
+    if(sh.svc){s.svcClosed=true;S.form.svcnote=s.tlnote||'';logAdd('Servizio '+PROJ[s.pid].n+' chiuso da '+OPS[op].n)}
+    S.sheet={t:'endrep',sid:sh.sid,op,svc:!!sh.svc}},
+  dotransfer:()=>{const sid=S.sheet.sid,s=sOf(sid),c=tlCands(sid);const to=c.includes(S.form.tlto)?S.form.tlto:c[0];const op=me();
+    s.a.forEach(x=>{x.tl=x.op===to});const e=entryOf(sid,op);if(e&&e.out==null){const b=e.brk[e.brk.length-1];if(b&&b.e==null)b.e=S.now;e.out=S.now;e.by='self'}
+    histAdd(sid,'Ruolo di team leader trasferito da '+OPS[op].n+' a '+OPS[to].n);notify('adm','Team leader di '+PROJ[s.pid].n+': da '+OPS[op].n+' a '+OPS[to].n+'.');
+    logAdd('Team leader trasferito su '+PROJ[s.pid].n+': '+OPS[op].n+' → '+OPS[to].n);S.sheet={t:'endrep',sid,op,svc:false};toast('Ora il team leader è '+OPS[to].n)},
+  saverep:()=>{const sh=S.sheet;if(sh.svc){const s=sOf(sh.sid);s.tlnote=(S.form.svcnote||'').trim();histAdd(s.id,'Report del servizio salvato da '+OPS[me()].n)}S.sheet=null;toast(sh.svc?'Report del servizio salvato':'Report salvato')},
+  savearr:d=>{const e=S.entries.find(x=>x.id===d.id);const v=document.getElementById('fix-in').value;if(!v){toast('Indica l’ora di arrivo');return}
+    const a=v.split(':').map(Number);const t=dayOf(e.in)*1440+a[0]*60+a[1];if(t>S.now){toast('L’arrivo non può essere nel futuro');return}
+    e.in=t;e.fixed=true;e.ack=true;logAdd('Arrivo di '+OPS[e.op].n+' corretto alle '+hm(t)+' da '+OPS[me()].n);S.modal=null;toast('Arrivo corretto')},
+  nudge:d=>{notify('op:'+d.op,OPS[me()].n+' ti chiede di inviare la nota spese di novembre.');logAdd('Sollecito nota spese a '+OPS[d.op].n);toast('Sollecito inviato a '+OPS[d.op].n)},
+  nudgeall:()=>{const ks=Object.keys(S.reports).filter(k=>S.reports[k].st==='draft'&&linesOf(k).length);ks.forEach(k=>notify('op:'+k,OPS[me()].n+' ti chiede di inviare la nota spese di novembre.'));
+    if(ks.length)logAdd('Sollecito nota spese a '+ks.length+' operatori');toast(ks.length?'Sollecito inviato a '+ks.length+' operatori':'Nessuno da sollecitare')},
+  hfreset:()=>{S.hf={op:'',pid:'',st:'',day:''}},
+  openexp:()=>{S.form.xph=false;S.form.xamt='';S.form.xvip=false;S.sheet={t:'newexp'}},photo:()=>{S.form.xph=true},
+  savexp:()=>{const ae=activeEntry(me());const a=parseFloat(String(S.form.xamt||'').replace(',','.'));if(!(a>0)){toast('Inserisci un importo');return}if(!S.form.xph){toast('Lo scontrino è obbligatorio');return}
+    S.exps.push({id:ID('x'),op:me(),pid:(ae?sOf(ae.sid).pid:S.form.xpid)||'A',sid:ae?ae.sid:null,cat:S.form.xcat||'Carburante',amt:a,d:dayOf(S.now),vip:!!S.form.xvip,st:'draft'});S.sheet=null;toast('Spesa aggiunta alla nota di novembre')},
+  delexp:d=>{S.exps=S.exps.filter(x=>x.id!==d.id);toast('Spesa eliminata')},
+  sendrepsheet:()=>{S.sheet={t:'sendrep'}},
+  dosendrep:()=>{const op=me();if(!linesOf(op).length){toast('La nota è vuota');S.sheet=null;return}
+    S.reports[op]={st:'sent',at:S.now};linesOf(op).forEach(l=>{l.st='sent'});S.sheet=null;notify('adm','Nota spese di novembre inviata da '+OPS[op].n+' ('+money(sum(linesOf(op)))+').');toast('Nota inviata al coordinatore')},
+  reopenrep:()=>{const op=me();S.reports[op]={st:'draft'};linesOf(op).forEach(l=>{l.st='draft'});toast('Puoi correggere le righe e reinviare')},
+  repopen:d=>{if(S.dev==='phone'){S.repView=d.op;S.tab='approva'}else S.modal={t:'rep',op:d.op}},
+  repback:()=>{S.repView=null},
+  repok:d=>{const op=d.op,sel=S.repSel[op]||{};const ls=linesOf(op);if(!ls.some(l=>sel[l.id]!==false)){toast('Seleziona almeno una spesa oppure rifiuta la nota');return}
+    ls.forEach(l=>{l.st=sel[l.id]!==false?'approved':'rejected'});S.reports[op]={st:'approved',at:S.reports[op].at};
+    logAdd('Nota spese di '+OPS[op].n+' approvata da '+OPS[me()].n);S.modal=null;S.repView=null;toast('Nota approvata: '+ls.filter(l=>l.st==='approved').length+' spese')},
+  repno:d=>{const op=d.op;const why=(S.form.repwhy||'').trim();if(!why){toast('Scrivi il motivo del rifiuto');return}
+    linesOf(op).forEach(l=>{l.st='rejected'});S.reports[op]={st:'rejected',at:S.reports[op].at,why};S.form.repwhy='';
+    logAdd('Nota spese di '+OPS[op].n+' rifiutata: '+why);S.modal=null;S.repView=null;toast('Nota rifiutata, l\'operatore può correggerla')},
+  openchat:d=>{S.ch=d.id},chatback:()=>{S.ch=null},
+  send:()=>{const m=(S.form.msg||'').trim();if(!m)return;S.chat[S.ch].msgs.push({who:me(),t:S.now,x:m});S.form.msg=''},
+  sendleave:()=>{const f1=Number(S.form.lf!=null?S.form.lf:21),f2=Number(S.form.lt!=null?S.form.lt:25);if(f2<f1){toast('La data finale è prima di quella iniziale');return}
+    S.leaves.push({id:ID('l'),op:me(),d1:f1,d2:f2,st:'pending',note:S.form.lnote||''});S.sub=null;S.tab='turni';toast('Richiesta inviata al coordinatore')},
+  sos:()=>{notify('tl','SOS da '+OPS[me()].n+' con posizione.');notify('adm','SOS da '+OPS[me()].n+' con posizione.');toast('SOS inviato a team leader e admin (nel mockup è una prova)')},
+  lang:()=>{toast('Nel prodotto l\'app sarà in italiano e inglese')},
+  ack:d=>{const e=S.entries.find(x=>x.id===d.id);e.ack=true;e.oz=false;logAdd('Fuori zona confermato per '+OPS[e.op].n+': era sul punto');toast('Confermato: la timbratura vale come sul punto')},
+  fixoz:d=>{S.modal={t:'fixarr',id:d.id}},
+  openclose:d=>{const sel={};S.entries.filter(e=>e.sid===d.id&&e.out==null).forEach(e=>sel[e.id]=true);S.sheet={t:'close',sid:d.id,sel}},
+  doclose:()=>{const sh=S.sheet;let n=0;S.entries.forEach(e=>{if(e.sid===sh.sid&&e.out==null&&sh.sel[e.id]){const b=e.brk[e.brk.length-1];if(b&&b.e==null)b.e=S.now;e.out=S.now;e.by='tl';n++}});
+    histAdd(sh.sid,'Turno chiuso per '+n+' operatori da '+OPS[me()].n);
+    logAdd('Turno chiuso per '+n+' operatori da '+OPS[me()].n+' ('+PROJ[sOf(sh.sid).pid].n+')');S.form.svcnote=sOf(sh.sid).tlnote||'';if(!S.entries.some(e=>e.sid===sh.sid&&e.out==null))sOf(sh.sid).svcClosed=true;S.sheet={t:'endrep',sid:sh.sid,op:me(),svc:true};toast('Turno chiuso per '+n+'. Gli altri restano in servizio.')},
+  pday:d=>{S.form.pd=d.v},
+  newphone:d=>{openDraft(null,null,Number(d.d))},
+  newat:d=>{openDraft(null,d.op||null,d.day!=null?Number(d.day):dayOf(S.now))},
+  calnew:(d,e,el)=>{const r=el.getBoundingClientRect();const h=Math.max(0,Math.min(23,Math.floor((e.clientY-r.top)/HH)));openDraft(null,null,Number(d.day));S.draft.st=pad(h)+':00';S.draft.en=pad(Math.min(h+8,23))+':00'},
+  infosh:d=>{S.infoSid=d.id;S.draft=null},closeinfo:()=>{S.infoSid=null},
+  editsh:d=>openDraft(d.id),
+  openincal:d=>{S.dv='cal';S.opd=null;S.calMode='week';S.infoSid=d.id;S.weekOff=Math.floor(dayOf(sOf(d.id).s)/7)},
+  calmode:d=>{S.calMode=d.v},
+  dcancel:()=>{S.draft=null},
+  delshift:d=>{const sh=sOf(d.id);S.shifts=S.shifts.filter(x=>x.id!==d.id);logAdd('Turno rimosso: '+PROJ[sh.pid].n+' '+stamp(sh.s)+' ('+OPS[me()].n+')');S.draft=null;S.infoSid=null;S.shiftView=null;toast('Turno rimosso. Gli operatori sono stati avvisati.')},
+  dsave:()=>{const d=S.draft;if(!d.a.length){toast('Aggiungi almeno un operatore');return}
+    if(!d.a.some(x=>x.tl))d.a[0].tl=true;
+    const tm=dTimes(d);let w=0;d.a.forEach(x=>{w+=warnN(conflicts(x.op,d.pid,tm.s,tm.e,{dog:x.dog,excl:d.id}))});
+    const sh={id:d.id||ID('s'),pid:d.pid,s:tm.s,e:tm.e,open:d.open,k9:d.k9,notes:d.notes||'',kind:PROJ[d.pid].t==='training'?'tr':'op',a:d.a.map(x=>Object.assign({},x))};
+    const prev=d.id?sOf(d.id):null;
+    if(prev){const before=prev.a.map(x=>x.op),after=d.a.map(x=>x.op);
+      after.filter(o=>before.indexOf(o)<0).forEach(o=>histAdd(sh.id,'Aggiunto '+OPS[o].n));before.filter(o=>after.indexOf(o)<0).forEach(o=>histAdd(sh.id,'Rimosso '+OPS[o].n));
+      if(prev.s!==tm.s||prev.e!==tm.e)histAdd(sh.id,'Orari modificati: '+hm(prev.s)+'-'+hm(prev.e)+' → '+hm(tm.s)+'-'+hm(tm.e));
+      const i=S.shifts.findIndex(x=>x.id===d.id);S.shifts[i]=sh}
+    else{S.shifts.push(sh);histAdd(sh.id,'Turno creato da '+OPS[me()].n)}
+    if(w)logAdd('Turno '+PROJ[d.pid].n+' '+stamp(tm.s)+' salvato forzando '+w+' avvisi ('+OPS[me()].n+')');
+    S.draft=null;S.infoSid=sh.id;toast(w?'Salvato con '+w+' avvisi, registrato nel log':'Turno salvato. Gli operatori sono stati avvisati.')},
+  ddel:()=>{ACT.delshift({id:S.draft.id})},
+  wk:d=>{S.weekOff+=Number(d.v)},
+  dv:d=>{S.dv=d.v;clearNav()},
+  opopen:d=>{const from=S.dev==='desk'&&S.dv==='report'?'report':null;S.opd={id:d.id,tab:d.tab||'scheda',from};if(S.dev==='desk'){S.dv='ops'}else{S.sub='ops'}},
+  opback:()=>{if(S.opd&&S.opd.from==='report')S.dv='report';S.opd=null},optab:d=>{S.opd.tab=d.v},
+  leaveok:d=>{const l=S.leaves.find(x=>x.id===d.id);l.st='approved';logAdd('Ferie approvate a '+OPS[l.op].n);toast('Ferie approvate: ora compaiono nel calendario')},
+  leaveno:d=>{const l=S.leaves.find(x=>x.id===d.id);l.st='rejected';toast('Ferie rifiutate')},
+  fix:d=>{S.modal={t:'fix',id:d.id}},closemodal:()=>{S.modal=null},
+  savefix:d=>{const why=document.getElementById('fix-why').value.trim();if(!why){toast('Scrivi il motivo della correzione');return}
+    const e=S.entries.find(x=>x.id===d.id);const p=v=>{const a=v.split(':').map(Number);return a[0]*60+a[1]};
+    const iv=document.getElementById('fix-in').value,ov=document.getElementById('fix-out').value;
+    if(iv)e.in=dayOf(e.in)*1440+p(iv);if(ov){let o=dayOf(e.in)*1440+p(ov);if(o<=e.in)o+=1440;e.out=o}
+    if(document.getElementById('fix-oz').checked)e.oz=false;e.fixed=true;e.ack=true;
+    logAdd('Correzione di '+OPS[e.op].n+' ('+PROJ[sOf(e.sid).pid].n+'): '+why+'. Fatta da '+OPS[me()].n);S.modal=null;toast('Correzione salvata e registrata')},
+  closemonth:()=>{S.closed=true;logAdd('Novembre chiuso da '+OPS[me()].n);toast('Mese chiuso: modifiche bloccate')},
+  reopen:()=>{S.closed=false;logAdd('Novembre riaperto da '+OPS[me()].n+' (serve un motivo nel prodotto)');toast('Mese riaperto')},
+  expx:d=>{const ok=S.exps.filter(x=>x.st==='approved');S.modal={t:'export',fmt:d.fmt,head:['Operatore','Categoria','Progetto','Importo','Tipo'],rows:ok.map(x=>[esc(OPS[x.op].n),esc(x.cat),PROJ[x.pid].n,money(x.amt),x.vip?'Da fatturare al VIP':'Da rimborsare'])}},
+  exph:d=>{const m={};S.entries.forEach(e=>{if(d.op&&e.op!==d.op)return;const p=PROJ[sOf(e.sid).pid].n;const k=OPS[e.op].n+'|'+p;m[k]=(m[k]||0)+workMin(e)});S.modal={t:'export',fmt:d.fmt,head:['Operatore','Progetto','Ore'],rows:Object.keys(m).map(k=>{const a=k.split('|');return[esc(a[0]),a[1],hh(m[k])]})}}
+};
+function doPunch(op,sh,oz){
+  const en={id:ID('e'),sid:sh.id,op,in:S.now,out:null,brk:[],oz,ack:false,fixed:false,by:'self',queued:S.net==='off'};
+  S.entries.push(en);{const a=sh.a.find(x=>x.op===op);if(a&&a.tl&&!sh.svc){sh.svc=true;histAdd(sh.id,'Servizio aperto da '+OPS[op].n)}}
+  if(oz){notify('tl',OPS[op].n+' ha timbrato fuori zona (480 m) su '+PROJ[sh.pid].n+'.');toast('Entrata registrata e segnalata al team leader')}
+  else toast(S.net==='off'?'Nessuna rete: timbratura in coda sul telefono':'Entrata registrata');
+}
+const CHG={
+  form:el=>{S.form[el.dataset.key]=el.type==='checkbox'?el.checked:el.value},
+  hf:el=>{S.hf[el.dataset.k]=el.value},
+  closesel:el=>{S.sheet.sel[el.dataset.id]=el.checked},
+  repsel:el=>{(S.repSel[el.dataset.op]=S.repSel[el.dataset.op]||{})[el.dataset.id]=el.checked},
+  d_pid:el=>{S.draft.pid=el.value},d_day:el=>{S.draft.day=Number(el.value)},d_st:el=>{S.draft.st=el.value||S.draft.st},d_en:el=>{S.draft.en=el.value||S.draft.en},
+  d_open:el=>{S.draft.open=el.checked},d_k9:el=>{S.draft.k9=el.checked},d_notes:el=>{S.draft.notes=el.value},
+  dop:el=>{const id=el.dataset.op,d=S.draft;
+    if(el.checked){const dog=OPS[id].dog||null;d.a.push({op:id,dog,tl:d.a.length===0})}
+    else{const was=d.a.find(x=>x.op===id);d.a=d.a.filter(x=>x.op!==id);if(was&&was.tl&&d.a[0])d.a[0].tl=true}},
+  dtl:el=>{S.draft.a.forEach(x=>{x.tl=x.op===el.dataset.op})},
+  ddog:el=>{S.draft.a.find(x=>x.op===el.dataset.op).dog=el.value||null},
+  dogst:el=>{S.dogs[el.dataset.id].st=el.value},
+  opf:el=>{const id=S.opd.id,o=OPS[id],k=el.dataset.k;
+    if(k==='n'){o.n=el.value.trim()||o.n}
+    else if(k==='ph')o.ph=el.value;
+    else if(k==='sys')o.sys=el.value;
+    else if(k==='act')o.act=el.checked;
+    else if(k==='k9')setK9(o,el.checked);
+    else if(k==='dog'){if(o.dog&&S.dogs[o.dog])S.dogs[o.dog].own=null;o.dog=el.value||null;if(o.dog)S.dogs[o.dog].own=id}
+    logAdd('Scheda di '+o.n+' modificata ('+({n:'nome',ph:'telefono',sys:'ruolo',act:'stato',k9:'K9',dog:'cane personale'}[k])+') da '+OPS[me()].n);toast('Salvato nella scheda di '+o.n)},
+  opcert:el=>{const id=S.opd.id,o=OPS[id],k=el.dataset.k,f=el.dataset.f;
+    if(f==='held'){
+      if(el.checked){if(!o.certs.some(c=>c.k===k))o.certs.push({k,l:CERT_L[k],exp:k==='k9'?null:dayOf(S.now)+365});if(k==='k9')o.k9=true}
+      else{o.certs=o.certs.filter(c=>c.k!==k);if(k==='k9')setK9(o,false)}
+    }else{const c=o.certs.find(x=>x.k===k);if(c&&el.value)c.exp=fromIso(el.value)}
+    logAdd('Certificazioni di '+o.n+' modificate ('+CERT_L[k]+') da '+OPS[me()].n);toast('Certificazione aggiornata: gli avvisi si ricalcolano')}
+};
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-act]');if(!a)return;
+  const f=ACT[a.dataset.act];if(!f)return;
+  f(a.dataset,e,a);render();
+});
+document.addEventListener('change',e=>{
+  const el=e.target.closest('[data-chg]');if(!el)return;
+  const f=CHG[el.dataset.chg];if(!f)return;f(el);render();
+});
+document.addEventListener('input',e=>{const el=e.target.closest('[data-inp]');if(el)S.form[el.dataset.inp]=el.value});
+window.addEventListener('resize',()=>{if(S.view==='flows')drawLinks()});
+function route(){const h=location.hash.replace('#','');if(h==='workflow'){S.view='flows'}else if(h==='prova'){S.view='try'}render()}
+window.addEventListener('hashchange',route);
+route();
+})();
+</script>
+
+</body></html>
