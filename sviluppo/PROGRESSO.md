@@ -9,7 +9,7 @@
 - `gh` 2.106 installato, manca `gh auth login`.
 
 ## Prossimo passo
-Parte B: finire punto 2 (workflow CI, config Playwright/Maestro/Deno, app vuote), poi punto 3 test come codice partendo da T-01…T-05. Branch `parte-b`.
+Parte B: punto 2 quasi chiuso (manca config Playwright/Maestro/Deno e app vuote). Punto 3: T-05 scritto (rosso per funzioni mancanti); prossimi T-01, T-02…T-04 (pgTAP), T-03, poi T-06+. Branch `parte-b`.
 
 ## Ambiente (provato il 2026-11-27, PC Windows 11 di Andrea, F:\Ephorax)
 | Cosa | Esito |
