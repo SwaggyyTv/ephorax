@@ -140,6 +140,33 @@ begin
     coalesce(p_op, gen_random_uuid()), v_id, p_category, p_cents, tt.utc(p_at), tt.utc(coalesce(p_now, p_at)),
     (select id from public.projects where code_name = p_project), coalesce(p_path, v_path), p_offline);
 end $$;
+-- p_draft di check_conflicts / save_shift (07). p_people: 'Nome' oppure 'Nome/Cane'; il primo è TL salvo p_tl.
+-- p_shift: turno esistente (shift_id e updated_at letto); orari locali Europe/Rome.
+create function tt.dog(p text) returns uuid language sql stable security definer set search_path = public as
+  $$ select id from dogs where name = p $$;
+create function tt.draft(p_project text, p_from text, p_to text, p_people text[], p_k9 boolean default false,
+  p_shift uuid default null, p_tl text default null, p_open boolean default false) returns jsonb
+  language plpgsql stable security definer set search_path = public as $$
+declare a jsonb := '[]'; x text; nm text; dg text; i int := 0;
+begin
+  foreach x in array p_people loop
+    i := i + 1; nm := split_part(x, '/', 1); dg := nullif(split_part(x, '/', 2), '');
+    a := a || jsonb_build_object('profile_id', tt.uid(nm), 'dog_id', tt.dog(dg),
+      'is_team_leader', case when p_tl is null then i = 1 else nm = p_tl end);
+  end loop;
+  return jsonb_build_object('shift_id', p_shift, 'project_id', (select id from projects where code_name = p_project),
+    'starts_at', tt.utc(p_from), 'ends_at', tt.utc(p_to), 'requires_k9', p_k9, 'is_open_ended', p_open, 'notes', null,
+    'assignments', a, 'updated_at', (select updated_at from shifts where id = p_shift));
+end $$;
+-- bozza di un turno esistente com'è adesso (per modificarlo)
+create function tt.draft_of(p_shift uuid) returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('shift_id', s.id, 'project_id', s.project_id, 'starts_at', s.starts_at, 'ends_at', s.ends_at,
+    'requires_k9', s.requires_k9, 'is_open_ended', s.is_open_ended, 'notes', s.notes, 'updated_at', s.updated_at,
+    'assignments', (select jsonb_agg(jsonb_build_object('profile_id', a.profile_id, 'dog_id', a.dog_id, 'is_team_leader', a.is_team_leader))
+                    from shift_assignments a where a.shift_id = s.id))
+  from shifts s where s.id = p_shift $$;
+create function tt.save_sql(p_draft jsonb, p_force boolean default false) returns text language sql immutable as
+  $$ select format('select save_shift(p_draft => %L::jsonb, p_force => %L)', p_draft, p_force) $$;
 create function tt.sos_sql(p_at text, p_nopos boolean default false, p_op uuid default null, p_now text default null,
   p_offline boolean default false) returns text language sql stable as $$
   select format('send_sos(p_client_op_id => %L::uuid, p_lat => %s, p_lng => %s, p_accuracy_m => %s, '
