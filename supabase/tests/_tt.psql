@@ -51,6 +51,8 @@ begin
 end $$;
 create function tt.at(p_local text) returns void language sql as
   $$ select set_config('app.now', ((p_local::timestamp) at time zone 'Europe/Rome')::text, true) $$;
+create function tt.utc(p_local text) returns timestamptz language sql immutable as
+  $$ select p_local::timestamp at time zone 'Europe/Rome' $$;
 create function tt.try(p_sql text) returns text language plpgsql as $$
 declare n bigint;
 begin
@@ -114,8 +116,37 @@ create function tt.op_sql(p_rpc text, p_shift text, p_at text, p_offline boolean
     p_rpc, coalesce(p_op, gen_random_uuid()), tt.s(p_shift),
     (p_at::timestamp at time zone 'Europe/Rome'), (coalesce(p_now, p_at)::timestamp at time zone 'Europe/Rome'),
     format(', p_offline => %L', p_offline)) $$;
-create function tt.utc(p_local text) returns timestamptz language sql immutable as
-  $$ select p_local::timestamp at time zone 'Europe/Rome' $$;
+-- scontrino caricato in storage (bucket receipts) per add_expense: restituisce il percorso {uid}/{yyyy-mm}/{id}.jpg
+create function tt.put_receipt(p_name text, p_month text, p_id uuid) returns text language plpgsql security definer set search_path = public, storage as $$
+declare v text := tt.uid(p_name) || '/' || p_month || '/' || p_id || '.jpg';
+begin
+  insert into storage.objects (bucket_id, name, owner, metadata)
+  values ('receipts', v, tt.uid(p_name), '{"mimetype":"image/jpeg","size":200000}');
+  return v;
+end $$;
+create function tt.expense_sql(p_name text, p_at text, p_cents int default 1200, p_project text default 'VIP-A',
+  p_offline boolean default false, p_op uuid default null, p_id uuid default null, p_upload boolean default true,
+  p_category text default 'parking', p_now text default null, p_path text default null) returns text language plpgsql as $$
+declare
+  v_id uuid := coalesce(p_id, gen_random_uuid());
+  v_month text := to_char(p_at::timestamp, 'YYYY-MM');
+  v_path text;
+begin
+  if p_upload then v_path := tt.put_receipt(p_name, v_month, v_id);
+  else v_path := tt.uid(p_name) || '/' || v_month || '/' || v_id || '.jpg'; end if;
+  return format('add_expense(p_client_op_id => %L::uuid, p_expense_id => %L::uuid, p_category => %L::expense_category, '
+    || 'p_amount_cents => %s, p_device_at => %L::timestamptz, p_device_now => %L::timestamptz, p_vip_advance => false, '
+    || 'p_project_id => %L::uuid, p_receipt_path => %L, p_note => null, p_offline => %L)',
+    coalesce(p_op, gen_random_uuid()), v_id, p_category, p_cents, tt.utc(p_at), tt.utc(coalesce(p_now, p_at)),
+    (select id from public.projects where code_name = p_project), coalesce(p_path, v_path), p_offline);
+end $$;
+create function tt.sos_sql(p_at text, p_nopos boolean default false, p_op uuid default null, p_now text default null,
+  p_offline boolean default false) returns text language sql stable as $$
+  select format('send_sos(p_client_op_id => %L::uuid, p_lat => %s, p_lng => %s, p_accuracy_m => %s, '
+    || 'p_device_at => %L::timestamptz, p_device_now => %L::timestamptz, p_offline => %L)',
+    coalesce(p_op, gen_random_uuid()),
+    case when p_nopos then 'null' else '45.4642' end, case when p_nopos then 'null' else '9.19' end,
+    case when p_nopos then 'null' else '15' end, tt.utc(p_at), tt.utc(coalesce(p_now, p_at)), p_offline) $$;
 grant execute on all functions in schema tt to anon, authenticated;
 
 do $$ begin execute format('alter database %I set app.test_mode = %L', current_database(), 'on'); end $$;
