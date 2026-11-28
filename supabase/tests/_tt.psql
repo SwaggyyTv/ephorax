@@ -15,6 +15,7 @@
 --   tt.audits(action)            righe di audit_log con quell'azione
 --   tt.entry(turno, nome)        id della timbratura
 --   tt.set(k, v) / tt.get(k)     appunti tra un passo e l'altro
+--   tt.leave(nome)               prima richiesta di ferie della persona
 --   tt.close_open_s3()           chiude le timbrature aperte del seed su s3 (RISPOSTE B4: TC-23, TC-24, TC-116)
 create extension if not exists pgtap with schema extensions;
 create schema tt;
@@ -86,6 +87,8 @@ create function tt.entry(p_shift uuid, p_name text) returns uuid language sql st
 create function tt.set(p_k text, p_v text) returns void language sql as
   $$ insert into tt.kv values (p_k, p_v) on conflict (k) do update set v = excluded.v $$;
 create function tt.get(p_k text) returns text language sql stable as $$ select v from tt.kv where k = p_k $$;
+create or replace function tt.leave(p_name text) returns uuid language sql stable security definer set search_path = public as
+  $$ select id from leave_requests where profile_id = tt.uid(p_name) order by start_date limit 1 $$;
 create function tt.close_open_s3() returns void language plpgsql security definer set search_path = public as $$
 begin
   update breaks set ended_at = '2026-11-26 18:00+00' where ended_at is null and shift_id = tt.s('s3');

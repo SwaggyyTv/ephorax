@@ -17,7 +17,7 @@ create function tt.uid(p text) returns uuid language sql stable security definer
 create function tt.shift(p_project text, p_day date) returns uuid language sql stable security definer set search_path = public as
   $$ select s.id from shifts s join projects p on p.id = s.project_id
      where p.code_name = p_project and (s.starts_at at time zone 'Europe/Rome')::date = p_day $$;
-create function tt.leave(p_name text) returns uuid language sql stable security definer set search_path = public as
+create or replace function tt.leave(p_name text) returns uuid language sql stable security definer set search_path = public as
   $$ select id from leave_requests where profile_id = tt.uid(p_name) order by start_date limit 1 $$;
 create function tt.login_id(p_id uuid, p_aal text default 'aal1') returns void language plpgsql as $$
 begin

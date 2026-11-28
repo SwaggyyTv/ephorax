@@ -129,7 +129,7 @@ export async function login(page: Page, name: string, opts: { mfa?: boolean; pat
   await page.getByLabel(t('Password')).fill(PASSWORD());
   await page.getByRole('button', { name: t('Accedi') }).click();
   if (secret) {
-    // M-01b / A-01: il campo ha come etichetta il testo della schermata; si conferma con Invio (DECISIONI)
+    // M-01b / A-01: il campo ha come etichetta il testo della schermata; si conferma con Invio (D-31)
     await page.getByLabel(t("Inserisci il codice a 6 cifre dell'app di autenticazione.")).fill(totp(secret));
     await page.keyboard.press('Enter');
   }

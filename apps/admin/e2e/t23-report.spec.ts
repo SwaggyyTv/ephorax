@@ -16,8 +16,8 @@ test('TC-364 [T-23] mese corrente di default; ore nette per operatore × progett
   await expect(page.getByRole('columnheader', { name: t('Totale') })).toBeVisible();
   for (const p of ['VIP-A', 'VIP-B']) await expect(page.getByRole('columnheader', { name: p })).toBeVisible();
   await expect(page.getByRole('row', { name: new RegExp(t('Totale progetto')) })).toBeVisible();
-  // Marco su s1: 07:28–19:41 con 30 min di pausa = 11:43 (TC-01)
-  await expect(page.getByRole('row', { name: /Marco Polo/ })).toContainText(/11[:,.]43|11 h 43/);
+  // Giulia su VIP-B solo s6: 05:28–19:03 con 30 min di pausa = 13:05
+  await expect(page.getByRole('row', { name: /Giulia Bianchi/ })).toContainText(/13[:,.]05|13 h 05/);
 });
 
 test('TC-86 [T-23] clic su operatore → scheda Ore e report → "‹ Report" torna al Report', async ({ page }) => {
