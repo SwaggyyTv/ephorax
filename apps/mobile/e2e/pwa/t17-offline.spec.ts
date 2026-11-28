@@ -15,7 +15,7 @@ const entries = () => sql(`select 1 from time_entries where profile_id = '${uid(
 test('TC-62 [T-17] offline → Inizia turno → "In coda: 1" → rete → coda vuota, timbratura sul server', async ({ page, context }) => {
   await context.setOffline(true);
   await page.getByRole('button', { name: new RegExp(t('Inizia turno')) }).click();
-  await expect(page.getByTestId(TID.queueBadge)).toContainText(/In coda: 1/); // sulla PWA il testo è quello di 12 (Apri l'app quando torna la rete)
+  await expect(page.getByTestId(TID.queueBadge)).toContainText(/In coda: 1\b/); // sulla PWA il testo è quello di 12 (Apri l'app quando torna la rete)
   expect(entries()).toBe(0);
   await context.setOffline(false);
   await expect(page.getByTestId(TID.queueBadge)).toHaveCount(0, { timeout: 30_000 });
@@ -28,7 +28,7 @@ test('TC-62b [T-17] coda con 2 azioni → Esci → foglio "Hai 2 azioni non anco
   await page.getByRole('button', { name: new RegExp(t('Inizia turno')) }).click();
   await setNow('2026-11-26 07:45', page);
   await page.getByRole('button', { name: t('Pausa') }).click();
-  await expect(page.getByTestId(TID.queueBadge)).toContainText(/In coda: 2/);
+  await expect(page.getByTestId(TID.queueBadge)).toContainText(/In coda: 2\b/);
   await goTab(page, 'Altro');
   await page.getByRole('button', { name: t('Esci') }).click();
   const sheet = page.getByRole('dialog');
