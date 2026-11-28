@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "Ephorax",
+    "slug": "ephorax",
+    "scheme": "ephorax",
+    "version": "0.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "android": { "package": "it.k9pro.ephorax" },
+    "web": { "output": "single", "bundler": "metro" },
+    "plugins": ["expo-router"]
+  }
+}
