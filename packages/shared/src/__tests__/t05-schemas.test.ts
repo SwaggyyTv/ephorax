@@ -11,7 +11,8 @@ const rpcs: { name: string; params: Set<string> }[] = [];
 for (const s of sections) {
   const head = s.split('\n')[0]!;
   const names = [...head.matchAll(/`([a-z_]+)`/g)].map((m) => m[1]!);
-  const params = new Set([...s.matchAll(/`(p_[a-z_]+)`/g)].map((m) => m[1]!));
+  // 07 scrive i parametri da soli (`p_shift_id`) o con il tipo (`p_time_entry_ids uuid[]`, `request_leave(p_start date, …)`)
+  const params = new Set([...s.matchAll(/`([^`\n]+)`/g)].flatMap((m) => [...m[1]!.matchAll(/\b(p_[a-z_]+)/g)].map((x) => x[1]!)));
   for (const name of names) rpcs.push({ name, params });
 }
 
