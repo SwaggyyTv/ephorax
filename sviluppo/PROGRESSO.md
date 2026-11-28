@@ -23,8 +23,8 @@ Parte B punto 3: test di T-06 e seguenti (T-06, T-07 sono e2e/build: Playwright 
 | Supabase CLI | `npx supabase` → 3.4.0 ok |
 | Deno | `npx deno` → 2.9.6 ok |
 | Docker | **non disponibile**: Docker Desktop installato ma il motore risponde 500. Ricontrollato il 27/11 alle 18:50: `VirtualizationFirmwareEnabled = False` e nessun hypervisor. Si sblocca solo attivando VT-x / AMD-V nel BIOS |
-| gh | 2.106 installato; serve `gh auth login` di Andrea |
-| git | ok; **nessun remote** finché non c'è `gh` autenticato |
+| gh | ok, autenticato (scope workflow); repo privato SwaggyyTv/ephorax |
+| git | remote `origin` = github.com/SwaggyyTv/ephorax (privato) |
 | Maestro / emulatore | solo in CI (niente virtualizzazione) |
 | Rete | npm, GitHub, Supabase, Cloudflare, Expo, deno.land, esm.sh, jsr.io, OSM: raggiungibili |
 | Canvas di design | apribile |
@@ -35,6 +35,5 @@ Strategia: DB, Edge Functions, Maestro, EAS in GitHub Actions; in locale lint, t
 Gate: nessun ticket fatto (verde vuoto). `test:all`: rosso, file di test di T-06 e seguenti ancora da scrivere (`node scripts/catalogo.mjs check`: 266 file mancanti).
 
 ## Aspetta Andrea
-- `gh auth login` (poi creo il repository privato `ephorax` e faccio push). Senza, la CI non gira e nessun test del database può passare.
 - Facoltativo: virtualizzazione nel BIOS, per avere Docker e `supabase start` in locale.
 - Accessi staging (vedi `PER-ANDREA.md` quando c'è).
