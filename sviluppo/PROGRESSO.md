@@ -11,7 +11,7 @@
   - e2e pannello (`apps/admin/e2e/`, Chromium 1280) e PWA (`apps/mobile/e2e/pwa/`, WebKit iPhone 13): aiuti in `e2e-support/`, testID in `packages/shared/src/testids.ts`, chiavi della memoria in `storage-keys.ts`.
   - 19 flussi Maestro (`apps/mobile/e2e/maestro/`, sottoflussi in `_lib/`) con il server di controllo `scripts/e2e-control.mjs`.
   - `sviluppo/PER-ANDREA.md`: accessi (solo nomi dei secret) e prove sui dispositivi.
-- Decisioni nuove da confermare: D-28…D-30; D-31 (codice MFA) e D-32 (appId `it.k9pro.ephorax`) confermate da Andrea il 28/11. Contratti dei test in `DECISIONI.md`.
+- Decisioni D-28…D-32 confermate da Andrea il 28/11 (D-31 codice MFA, D-32 appId `it.k9pro.ephorax`). Contratti dei test in `DECISIONI.md`.
 - CI: checkout e setup-node v5. Lanciato `workflow_dispatch` su `parte-b` per vedere i test girare e fallire per il motivo giusto.
 - Attenzione: TC-207 in locale scrive l'errore di `supabase gen types` in `packages/shared/src/db.types.ts` (non c'è Docker): cancellarlo.
 
