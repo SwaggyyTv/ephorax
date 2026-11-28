@@ -8,6 +8,8 @@ import { spawn, spawnSync } from 'node:child_process';
 import { tests, tickets } from '../sviluppo/catalogo-test.mjs';
 import { maestroEnv } from './e2e-control.mjs';
 
+const WAIT_CTL = `(async () => { for (let i = 0; i < 60; i++) { try { const r = await fetch('http://127.0.0.1:8788/place?project=VIP-A'); if (r.ok) return; } catch {} await new Promise((r) => setTimeout(r, 1000)); } console.error('server di controllo e2e non risponde'); process.exit(1); })()`;
+
 export const LAYER_OF = (tipo, file) => {
   if (file.startsWith('supabase/tests/')) return 'db';
   if (file.startsWith('supabase/tests-integ/')) return 'integ';
@@ -106,7 +108,10 @@ export function run(mode) {
       // Le variabili arrivano ai flussi come MAESTRO_* (Maestro le legge da sole), così non finiscono nel log.
       const ctl = spawn(process.execPath, ['scripts/e2e-control.mjs'], { stdio: 'inherit' });
       for (const [k, v] of Object.entries(maestroEnv())) process.env[`MAESTRO_${k}`] = v;
-      sh('maestro', ['test', ...present]);
+      // si parte solo quando il server di controllo risponde (altrimenti il primo /reset dei flussi fallisce)
+      spawnSync(process.execPath, ['-e', WAIT_CTL], { stdio: 'inherit' });
+      // log e schermate dei passi in .maestro-out (la CI li stampa se un flusso fallisce)
+      sh('maestro', ['test', '--debug-output', '.maestro-out', ...present]);
       ctl.kill();
     }
   }

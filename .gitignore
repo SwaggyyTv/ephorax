@@ -17,3 +17,4 @@ next-env.d.ts
 .wrangler/
 apps/mobile/android/
 apps/mobile/ios/
+.maestro-out/
