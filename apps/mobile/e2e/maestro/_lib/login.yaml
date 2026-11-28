@@ -1,6 +1,10 @@
 # M-01 (e M-01b se ADMIN è il nome dell'admin). Variabili: EMAIL, ADMIN (facoltativa).
 appId: ${MAESTRO_APP_ID}
 ---
+# primo avvio lento sull'emulatore della CI (senza GPU): si aspetta M-01 fino a 60 s
+- extendedWaitUntil:
+    visible: "Email"
+    timeout: 60000
 - tapOn: "Email"
 - inputText: ${EMAIL}
 - tapOn: "Password"
