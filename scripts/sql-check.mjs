@@ -15,7 +15,7 @@ const dirs = process.argv.slice(2).length ? process.argv.slice(2) : ['supabase/t
 let bad = 0;
 let n = 0;
 for (const d of dirs) {
-  let files = [];
+  let files;
   try {
     files = readdirSync(d)
       .filter((f) => f.endsWith('.sql'))
