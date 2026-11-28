@@ -81,7 +81,7 @@ select is((select count(distinct f)::int from unnest(array['job_overtime','job_c
   'job_retention','job_cleanup_ops','job_storage_usage','job_backup_check']) f where exists(select 1 from cron.job where command ilike '%' || f || '%')), 9,
   'TC-376 [T-25] un job pg_cron per ogni funzione job_*');
 select is((select schedule from cron.job where command ilike '%job_overtime%'), '*/10 * * * *', 'TC-376 [T-25] job_overtime ogni 10 min');
-select is((select schedule from cron.job where command ilike '%job_retention%'), '0 3 1 * *', 'TC-376 [T-25] job_retention il 1° del mese alle 03:00 UTC');
+select ok((select schedule from cron.job where command ilike '%job_retention%') ~ '^0 3 (1|\*) \* \*$', 'TC-376 [T-25] job_retention alle 03:00 UTC (07: ogni giorno, agisce il 1°)');
 
 select * from finish();
 rollback;

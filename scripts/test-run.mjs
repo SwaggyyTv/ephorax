@@ -77,7 +77,7 @@ export function run(mode) {
     if (!present.length) continue;
     if (layer === 'unit' || layer === 'build' || layer === 'integ') sh('pnpm', ['exec', 'vitest', 'run', ...present]);
     else if (layer === 'db') sh('pnpm', ['exec', 'supabase', 'test', 'db', ...present]);
-    else if (layer === 'edge') sh('deno', ['test', '-A', '--no-check=remote', ...present]);
+    else if (layer === 'edge') sh('deno', ['test', '-A', '--no-check=remote', '--config', 'supabase/functions/deno.json', ...present]);
     else if (layer === 'e2e-admin')
       sh('pnpm', [
         '--filter',

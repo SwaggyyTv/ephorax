@@ -46,6 +46,7 @@ jobs:
         with: { deno-version: v2.x }
       - if: steps.need.outputs.edge == 'true'
         run: |
+          node scripts/edge-env-test.mjs
           pnpm exec supabase functions serve --env-file supabase/functions/.env.test > /tmp/functions.log 2>&1 &
           node scripts/test-gate.mjs --layer integ
           node scripts/test-gate.mjs --layer edge
@@ -102,4 +103,6 @@ jobs:
       - run: pnpm exec supabase start -x studio,imgproxy,vector,logflare && pnpm db:seed-passwords || true
       - run: pnpm exec playwright install --with-deps chromium webkit || true
       - run: |
+          node scripts/edge-env-test.mjs
+          (pnpm exec supabase functions serve --env-file supabase/functions/.env.test > /tmp/functions.log 2>&1 &)
           for l in unit build db integ edge e2e-admin pwa; do node scripts/test-all.mjs --layer $l || echo "::warning::test:all $l rosso"; done
