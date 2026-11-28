@@ -1,11 +1,11 @@
 // Server di controllo dei flussi Maestro (solo CI e prove locali, mai in staging o produzione).
-// L'emulatore lo raggiunge su http://10.0.2.2:8788. Fa per i flussi quello che e2e-support fa per Playwright:
+// I flussi lo chiamano con runScript, che Maestro esegue sulla macchina dei test (non nell'emulatore): http://127.0.0.1:8788.
 //   POST /reset            supabase db reset + password del seed
 //   POST /now?at=YYYY-MM-DD HH:MM   orologio del database (app.now, test_mode) e del telefono (adb, ora di Roma)
 //   GET  /place?project=VIP-A&m=0    coordinate del progetto spostate di m metri a nord (per setLocation)
 //   POST /fixture?name=...           dati di partenza nominati (elenco in FIXTURES)
 //   GET  /totp?name=Massimiliano     codice TOTP di prova dell'admin (crea e verifica il fattore la prima volta)
-// Ascolta solo su 127.0.0.1 e sull'interfaccia dell'emulatore; non accetta SQL libero.
+// Ascolta solo su 127.0.0.1; non accetta SQL libero.
 import { execFileSync, execSync } from 'node:child_process';
 import { createHmac } from 'node:crypto';
 import { createServer } from 'node:http';
@@ -123,13 +123,13 @@ export function startControl(port = 8788) {
       res.writeHead(500, { 'content-type': 'application/json' }).end(JSON.stringify({ error: String(e) }));
     }
   });
-  srv.listen(port, '0.0.0.0');
+  srv.listen(port, '127.0.0.1');
   return srv;
 }
 
 /** Variabili per `maestro test -e`: email del seed, password, indirizzo del server di controllo. */
 export function maestroEnv() {
-  const env = { SEED_PASSWORD: process.env.SEED_PASSWORD ?? '', CTL: 'http://10.0.2.2:8788', APP_ID: process.env.APP_ID ?? 'it.k9pro.ephorax' };
+  const env = { SEED_PASSWORD: process.env.SEED_PASSWORD ?? '', CTL: 'http://127.0.0.1:8788', APP_ID: process.env.APP_ID ?? 'it.k9pro.ephorax' };
   for (const [k, n] of Object.entries({ MARCO: 'Marco Polo', GIULIA: 'Giulia Bianchi', LUCA: 'Luca Testa', DAVIDE: 'Davide Ricci', MASSIMILIANO: 'Massimiliano', SARA: 'Sara Marini' }))
     env[`EMAIL_${k}`] = psql(`select email from profiles where full_name = '${n}'`);
   return env;
