@@ -6,12 +6,14 @@
 import { execFileSync, execSync } from 'node:child_process';
 import { createHmac } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { Browser, BrowserContext, Page } from '@playwright/test';
 
 export { TID } from '../packages/shared/src/testids';
 
-export const ROOT = resolve(__dirname, '..');
+// i progetti Playwright sono ESM ("type": "module"): niente __dirname
+export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 // ---------- testi ----------
 let IT: string[] | null = null;
