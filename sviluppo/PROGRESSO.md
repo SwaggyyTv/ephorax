@@ -1,10 +1,11 @@
 # Progresso
 
 **Parte:** D · Il codice (B chiusa il 28/11, C chiusa il 28/11)
-**Ticket:** T-01…T-04 fatti; prossimo T-05
+**Ticket:** T-01…T-05 fatti; prossimo T-06
 **Aggiornato:** 2026-11-28
 
 ## Ultimo passo fatto
+- T-05 fatto (28/11): regole pure (time, zone, conflicts), formattatori Europe/Rome, token + tokens.css, it.json (errori 07, notifiche 11, avvisi R-11, stati cane), schemi zod di tutte le RPC. 72 unit verdi. Scelte D-33…D-35 da confermare.
 - T-03 e T-04 fatti insieme (28/11; i test di T-03 usano il seed): `0002_rls.sql` (funzioni di supporto, guard_profile_update con LAST_ADMIN, RLS, privilegi, bucket), `0003_rpc.sql` (assert_active_user, assert_admin, shift_history; save_shift/request_leave/decide_leave solo controlli → NOT_IMPLEMENTED fino a T-13/T-20), `seed.sql`, `db:seed-passwords`. 284 pgTAP, TC-207, TC-240, TC-424 verdi.
 - T-02 fatto (28/11): `0001_schema.sql` (SQL di docs/04 copiato + `app_now`, `app_today`, trigger di integrità; guard/audit con T-10, archive_on_approve con T-31b). 92 pgTAP e TC-207 verdi in CI. `db:types` formatta con Prettier (la CLI 3 non lo fa).
 - Controllare il risultato dei job (`gh run view --json jobs`), non l'uscita di `gh run watch`.
@@ -15,7 +16,7 @@
 - Attenzione: TC-207 in locale scrive l'errore di `supabase gen types` in `packages/shared/src/db.types.ts` (non c'è Docker): cancellarlo.
 
 ## Prossimo passo
-T-05 su un ramo `t-05`: `packages/shared/src/rules` (workMinutes, breakMinutes, inZone, haversine, conflicts, formattatori), `packages/tokens`, `it.json` con tutte le stringhe di 08, 09, 11 e gli errori di 07. Test unit: in locale.
+T-06 su un ramo `t-06`: scheletro app mobile (Expo Router, client Supabase, TanStack Query, tema dai token, componenti base, M-01 Login, PWA).
 
 ## Ambiente (provato il 2026-11-27, PC Windows 11 di Andrea, F:\Ephorax)
 | Cosa | Esito |
@@ -32,7 +33,7 @@ Strategia: DB, Edge Functions, e2e, Maestro, EAS in GitHub Actions; in locale li
 Attenzione agli strumenti: in Bash i `\\` dentro gli heredoc diventano `\` e `String.replace` interpreta `$$`: per testi con barre o dollari usare Write o Edit.
 
 ## Test
-Gate: T-01…T-04 verdi. `test:all`: rosso come deve. Catalogo e piano: ok.
+Gate: T-01…T-05 verdi. `test:all`: rosso come deve. Catalogo e piano: ok.
 
 ## Aspetta Andrea
 - Facoltativo: virtualizzazione nel BIOS, per avere Docker e `supabase start` in locale.
