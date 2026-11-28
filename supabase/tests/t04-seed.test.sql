@@ -63,7 +63,7 @@ select is_empty($$ select 1 from expenses e join expense_reports r on r.id = e.r
 
 -- ---------- TC-239 [T-04] turni e timbrature come nel mockup ----------
 select results_eq(
-  $$ select tt.rome(starts_at), tt.rome(ends_at) from shifts where id = tt.shift('Evento Milano', '2026-11-27') $$,
+  $$ select tt.rome(starts_at) as inizio, tt.rome(ends_at) as fine from shifts where id = tt.shift('Evento Milano', '2026-11-27') $$,
   $$ values ('2026-11-27 18:00'::text, '2026-11-28 02:00'::text) $$,
   'TC-239 [T-04] s5 ven 27 18:00 → sab 28 02:00');
 select results_eq(
@@ -71,7 +71,7 @@ select results_eq(
   $$ values (true, 'open'::text) $$,
   'TC-239 [T-04] s3 aperto (is_open_ended) e servizio open');
 select set_eq(
-  $$ select pr.code_name, tt.rome(s.starts_at), tt.rome(s.ends_at), s.requires_k9, s.kind::text
+  $$ select pr.code_name, tt.rome(s.starts_at) as inizio, tt.rome(s.ends_at) as fine, s.requires_k9, s.kind::text
      from shifts s join projects pr on pr.id = s.project_id where s.deleted_at is null $$,
   $$ values ('VIP-B'::text, '2026-11-23 05:30'::text, '2026-11-23 19:00'::text, false, 'operational'::text),
             ('Training K9', '2026-11-23 09:00', '2026-11-23 13:00', true, 'training'),
@@ -100,7 +100,7 @@ select set_eq(
             ('Sorveglianza sede', '2026-11-28', 'Sara Marini', false, null) $$,
   'TC-239 [T-04] assegnazioni, TL e cani come nel mockup');
 select set_eq(
-  $$ select pr.code_name, p.full_name, tt.rome(e.clock_in_at), tt.rome(e.clock_out_at), e.out_of_zone
+  $$ select pr.code_name, p.full_name, tt.rome(e.clock_in_at) as entrata, tt.rome(e.clock_out_at) as uscita, e.out_of_zone
      from time_entries e join shifts s on s.id = e.shift_id join projects pr on pr.id = s.project_id join profiles p on p.id = e.profile_id $$,
   $$ values ('VIP-B'::text, 'Giulia Bianchi'::text, '2026-11-23 05:28'::text, '2026-11-23 19:03'::text, false),
             ('VIP-B', 'Luca Testa', '2026-11-23 05:32', '2026-11-23 19:00', true),
@@ -122,7 +122,7 @@ select results_eq(
 select is((select oz_resolution from time_entries where profile_id = tt.uid('Luca Testa') and shift_id = tt.shift('VIP-A', '2026-11-26')),
   null, 'TC-239 [T-04] fuori zona di Luca su s3 ancora da risolvere');
 select set_eq(
-  $$ select pr.code_name, (s.starts_at at time zone 'Europe/Rome')::date, p.full_name, tt.rome(b.started_at), tt.rome(b.ended_at)
+  $$ select pr.code_name, (s.starts_at at time zone 'Europe/Rome')::date, p.full_name, tt.rome(b.started_at) as inizio, tt.rome(b.ended_at) as fine
      from breaks b join shifts s on s.id = b.shift_id join projects pr on pr.id = s.project_id join profiles p on p.id = b.profile_id $$,
   $$ values ('VIP-B'::text, '2026-11-23'::date, 'Giulia Bianchi'::text, '2026-11-23 13:00'::text, '2026-11-23 13:30'::text),
             ('VIP-B', '2026-11-23', 'Luca Testa', '2026-11-23 13:00', '2026-11-23 13:30'),
