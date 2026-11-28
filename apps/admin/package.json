@@ -11,6 +11,7 @@
     "@ephorax/shared": "workspace:*"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.1"
+    "@playwright/test": "^1.65.1",
+    "exceljs": "^4.4.0"
   }
 }
