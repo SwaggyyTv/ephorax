@@ -21,9 +21,19 @@ const flat = (o: unknown): string[] =>
 export function t(text: string, vars: Record<string, string | number> = {}): string {
   IT ??= flat(JSON.parse(readFileSync(resolve(ROOT, 'packages/shared/i18n/it.json'), 'utf8')));
   const template = text.replace(/\{\{?(\w+)\}?\}/g, '{{$1}}');
-  const found = IT.some((s) => s === text || s === template || s.replace(/\{\{?\w+\}?\}/g, '\u0000') === template.replace(/\{\{\w+\}\}/g, '\u0000'));
+  const filled = Object.entries(vars).reduce((s, [k, v]) => s.replaceAll(`{{${k}}}`, String(v)).replaceAll(`{${k}}`, String(v)), text);
+  // vale anche il testo già compilato ("Max diventerà un cane del pool…") contro il modello di it.json ("{{cane}} diventerà…")
+  const asRegex = (s: string) =>
+    new RegExp(`^${s.split(/\{\{?\w+\}?\}/).map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+?')}$`, 's');
+  const found = IT.some(
+    (s) =>
+      s === text ||
+      s === template ||
+      s.replace(/\{\{?\w+\}?\}/g, '\u0000') === template.replace(/\{\{\w+\}\}/g, '\u0000') ||
+      asRegex(s).test(filled),
+  );
   if (!found) throw new Error(`testo non in it.json: "${text}"`);
-  return Object.entries(vars).reduce((s, [k, v]) => s.replaceAll(`{{${k}}}`, String(v)).replaceAll(`{${k}}`, String(v)), text);
+  return filled;
 }
 
 // ---------- stack locale ----------

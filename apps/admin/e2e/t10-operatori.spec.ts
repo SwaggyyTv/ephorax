@@ -40,7 +40,7 @@ test('TC-287 [T-10] modifica il telefono: "Salvato"; certificazione con scadenza
   await expect(marco.getByTestId(TID.certChip('patente'))).toHaveAttribute('data-status', 'none');
   await expect(luca.getByTestId(TID.certChip('patente'))).toHaveAttribute('data-status', 'valid');
   await expect(luca.getByTestId(TID.certChip('porto_armi'))).toHaveAttribute('data-status', 'expiring');
-  await expect(luca.getByTestId(TID.certChip('porto_armi'))).toContainText(t('scade {data}', { data: '30/11' }));
+  await expect(luca.getByTestId(TID.certChip('porto_armi'))).toContainText(t('scade 30/11'));
   // certificazione scaduta → rosso
   await page.goto(`/operatori/scheda?id=${uid('Luca Testa')}`);
   await page.getByLabel(t('Patente')).check();

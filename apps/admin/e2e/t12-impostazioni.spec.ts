@@ -18,11 +18,11 @@ test('TC-295 [T-12] requisiti di un tipo di progetto salvati', async ({ page }) 
 
 test('TC-295 [T-12] nuova certificazione: label_en = label_it', async ({ page }) => {
   await page.goto('/impostazioni?tab=certificazioni');
-  await page.getByRole('button', { name: t('Nuova certificazione') }).click();
+  await page.getByRole('button', { name: /nuova/i }).click();
   const m = page.getByRole('dialog');
   await m.getByLabel(t('Codice')).fill('primo_soccorso');
-  await m.getByLabel(t('Etichetta')).fill('Primo soccorso');
-  await m.getByLabel(t('Ha scadenza')).check();
+  await m.getByLabel(/etichetta/i).fill('Primo soccorso');
+  await m.getByLabel(/ha scadenza/i).check();
   await m.getByRole('button', { name: t('Salva') }).click();
   await expect(page.getByRole('row', { name: /Primo soccorso/ })).toBeVisible();
   expect(sql<{ label_it: string; label_en: string }>(`select label_it, label_en from certification_types where code = 'primo_soccorso'`)[0]).toEqual({

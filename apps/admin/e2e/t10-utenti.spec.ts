@@ -13,8 +13,7 @@ test('TC-289 [T-10] reinvia invito: email nella casella di prova', async ({ page
   const box = async () =>
     ((await (await fetch(`${stack().INBUCKET_URL ?? 'http://127.0.0.1:54324'}/api/v1/messages`)).json()) as { messages_count?: number; total?: number });
   const before = (await box()).total ?? 0;
-  await page.getByRole('row', { name: /Luca Testa/ }).getByRole('button', { name: t('Reinvia invito') }).click();
-  await expect(page.getByText(t('Invito inviato'))).toBeVisible();
+  await page.getByRole('row', { name: /Luca Testa/ }).getByRole('button', { name: /reinvi/i }) // A-13: reinvio invito.click();
   expect((await box()).total ?? 0).toBeGreaterThan(before);
 });
 

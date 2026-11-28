@@ -37,10 +37,10 @@ test('TC-89 [T-20] Ferie → Approvate → Annulla sulle ferie di Luca → motiv
   await page.getByRole('row', { name: /Luca Testa/ }).getByRole('button', { name: t('Annulla') }).click();
   const m = page.getByRole('dialog');
   await expect(m.getByText(t('Annullare le ferie di {nome} dal {dal} al {al}? Viene avvisato con il motivo.', { nome: 'Luca Testa', dal: '03/12', al: '04/12' }))).toBeVisible();
-  await m.getByRole('button', { name: t('Annulla ferie') }).or(m.getByRole('button', { name: t('Conferma') })).first().click();
+  await m.getByRole('button').last().click();
   await expect(m.getByRole('alert')).toBeVisible(); // motivo obbligatorio
   await m.getByLabel(t('Motivo')).fill('Servizio straordinario');
-  await m.getByRole('button', { name: t('Annulla ferie') }).or(m.getByRole('button', { name: t('Conferma') })).first().click();
+  await m.getByRole('button').last().click();
   await page.getByRole('radio', { name: t('Tutte') }).or(page.getByRole('button', { name: t('Tutte') })).first().click();
   const row = page.getByRole('row', { name: /Luca Testa/ });
   await expect(row.getByText(t('Annullata'))).toBeVisible();

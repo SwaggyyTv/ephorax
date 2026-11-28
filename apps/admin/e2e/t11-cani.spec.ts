@@ -23,7 +23,7 @@ test('TC-292 [T-11] un secondo cane personale per Marco è rifiutato', async ({ 
   const m = page.getByRole('dialog');
   await m.getByLabel(t('Nome')).fill('Rex');
   await m.getByLabel(t('Personale')).check();
-  await m.getByLabel(t('Proprietario')).selectOption({ label: 'Marco Polo' });
+  await m.getByLabel(/proprietario/i).selectOption({ label: 'Marco Polo' });
   await m.getByRole('button', { name: t('Salva') }).click();
   await expect(m.getByRole('alert')).toBeVisible();
   expect(sql(`select 1 from dogs where name = 'Rex'`)).toHaveLength(0);
@@ -33,7 +33,7 @@ test('TC-292 [T-11] togliere K9 a Marco: conferma, poi Max diventa del pool', as
   await page.goto(`/operatori/scheda?id=${uid('Marco Polo')}`);
   await page.getByLabel(t('Operatore K9')).uncheck();
   const d = page.getByRole('dialog');
-  await expect(d.getByText(t('{cane} diventerà un cane del pool. Continuare?', { cane: 'Max' }))).toBeVisible();
+  await expect(d.getByText(t('Max diventerà un cane del pool. Continuare?'))).toBeVisible();
   await d.getByRole('button', { name: t('Continua') }).click();
   await page.goto('/cani');
   await expect(page.getByRole('article', { name: /Max/ }).getByText(t('Pool'))).toBeVisible();

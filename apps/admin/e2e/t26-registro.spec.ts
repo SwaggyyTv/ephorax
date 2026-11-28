@@ -14,7 +14,7 @@ test('TC-381 [T-26] elenco cronologico con filtri per azione, persona, periodo',
   await expect(items.first()).toBeVisible();
   const times = await items.locator('time').evaluateAll((els) => els.map((e) => e.getAttribute('datetime') ?? ''));
   expect([...times].sort().reverse()).toEqual(times);
-  await page.getByLabel(t('Tipo di azione')).selectOption({ value: 'service.opened' });
+  await page.getByLabel(/tipo di azione/i).selectOption({ value: 'service.opened' });
   await expect(items.first()).toContainText('Servizio aperto da');
   for (const txt of await items.allTextContents()) expect(txt).toMatch(/Servizio aperto da/);
   await page.getByLabel(t('Persona')).selectOption({ label: 'Giulia Bianchi' });

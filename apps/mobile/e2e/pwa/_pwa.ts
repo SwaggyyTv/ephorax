@@ -59,3 +59,37 @@ export async function secondPhone(browser: import('@playwright/test').Browser) {
   await installed(ctx);
   return { ctx, page: await ctx.newPage() };
 }
+
+/** Una foto JPEG vera (scontrino finto 1200×1600) disegnata con il canvas della pagina. */
+export async function receiptJpeg(page: Page): Promise<{ name: string; mimeType: string; buffer: Buffer }> {
+  const b64 = await page.evaluate(() => {
+    const c = document.createElement('canvas');
+    c.width = 1200;
+    c.height = 1600;
+    const g = c.getContext('2d')!;
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, 1200, 1600);
+    g.fillStyle = '#000';
+    g.font = '64px sans-serif';
+    g.fillText('SCONTRINO 12,00', 100, 200);
+    return c.toDataURL('image/jpeg', 0.9).split(',')[1]!;
+  });
+  return { name: 'scontrino.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(b64, 'base64') };
+}
+
+/** Notifica per la persona, come la scrive il database (kind e payload di 11). */
+export async function notify(name: string, kind: string, payload: Record<string, unknown>, at = '2026-11-26 06:00+00'): Promise<void> {
+  const { exec, uid } = await import('../../../../e2e-support');
+  exec(`insert into notifications (profile_id, kind, payload, created_at) values ('${uid(name)}', '${kind}', '${JSON.stringify(payload).replace(/'/g, "''")}', '${at}')`);
+}
+
+/** Tiene premuto il pulsante SOS per `ms` millisecondi (M-22). */
+export async function holdSos(page: Page, ms: number): Promise<void> {
+  const { TID } = await import('../../../../e2e-support');
+  const b = page.getByTestId(TID.sosButton);
+  const box = (await b.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(ms);
+  await page.mouse.up();
+}
