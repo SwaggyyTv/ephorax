@@ -1,0 +1,16 @@
+{
+  "name": "@ephorax/mobile",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run --root ../.. --project mobile"
+  },
+  "dependencies": {
+    "@ephorax/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "^6.2.8"
+  }
+}
