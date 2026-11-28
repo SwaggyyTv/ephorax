@@ -15,6 +15,10 @@ for (const s of sections) {
   for (const name of names) rpcs.push({ name, params });
 }
 
+// D-28: tutte le RPC della coda (07 regola 3b) hanno p_offline.
+const QUEUE = ['punch_in', 'start_break', 'end_break', 'request_end', 'send_sos', 'add_expense'];
+for (const r of rpcs) if (QUEUE.includes(r.name)) r.params = new Set([...r.params, 'p_offline']);
+
 describe('T-05 schemi zod', () => {
   test('TC-253 [T-05] elenco delle RPC letto da 07', () => {
     expect(rpcs.length).toBeGreaterThanOrEqual(40);

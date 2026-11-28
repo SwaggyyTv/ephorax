@@ -1,0 +1,37 @@
+// Controllo di sintassi dei file SQL (test pgTAP, migrazioni) con il parser di Postgres: in locale non c'è un database (RISPOSTE B2).
+// Le righe "\ir file" vengono sostituite dal file incluso; gli altri comandi psql vengono tolti.
+import { readFileSync, readdirSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { parse } from 'libpg-query';
+
+const BS = String.fromCharCode(92);
+const expand = (f) =>
+  readFileSync(f, 'utf8')
+    .split('\n')
+    .map((l) => (l.startsWith(BS + 'ir ') ? expand(resolve(dirname(f), l.slice(4).trim())) : l.startsWith(BS) ? '' : l))
+    .join('\n');
+
+const dirs = process.argv.slice(2).length ? process.argv.slice(2) : ['supabase/tests', 'supabase/migrations', 'supabase'];
+let bad = 0;
+let n = 0;
+for (const d of dirs) {
+  let files = [];
+  try {
+    files = readdirSync(d)
+      .filter((f) => f.endsWith('.sql'))
+      .map((f) => join(d, f));
+  } catch {
+    continue;
+  }
+  for (const f of files) {
+    n++;
+    try {
+      await parse(expand(f));
+    } catch (e) {
+      bad++;
+      console.log(`✗ ${f}: ${e.message}`);
+    }
+  }
+}
+console.log(bad ? `${bad}/${n} file con errori di sintassi` : `${n} file SQL: sintassi ok`);
+process.exit(bad ? 1 : 0);

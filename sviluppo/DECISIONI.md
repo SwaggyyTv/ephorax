@@ -18,6 +18,7 @@ Scelte di sviluppo che non toccano regole, testi o permessi. Quelle che li tocca
 | Pacchetto | Dove | Perché |
 |---|---|---|
 | `@types/node`, `globals`, `@eslint/js`, `eslint-config-prettier` | radice | tipi e config ESLint |
+| `libpg-query` | radice | parser di Postgres per `pnpm sql:check` (sintassi dei file SQL senza database) |
 
 ## Test
 - Selezione per ticket: prefisso `tNN-` nel nome del file e `[T-NN]` nel nome del test. Niente `.skip`.
@@ -34,3 +35,5 @@ Scelte di sviluppo che non toccano regole, testi o permessi. Quelle che li tocca
 - TC-233: tipo `image/jpeg` e limite di 2 MB sono impostazioni del bucket (`storage.buckets.allowed_mime_types`, `file_size_limit`), che la Storage API applica: il test le legge lì. Percorso, nome uuid ed estensione si provano con le policy su `storage.objects`.
 - TC-234 e TC-235: nei test si imposta `storage.allow_delete_query = true`, perché le versioni recenti di Storage bloccano i delete SQL diretti con un trigger e qui si prova la policy, non il trigger.
 - Progetto Vitest `integ` (`supabase/tests-integ`) per TC-240: login con `fetch` sull'API di Auth locale, URL e chiavi da `supabase status` (solo stack locale, nessun segreto).
+- TC-102 (docs/13) chiede `INVALID_STATE` per `punch_in` su un altro turno quando c'è già una timbratura aperta, mentre l'ordine dei controlli di 07 `punch_in` metterebbe prima `NO_CURRENT_SHIFT` (R-20 punto 1: il turno corrente è quello aperto). Vale il test: in `punch_in` il controllo "nessuna altra timbratura aperta" va prima di quello del turno corrente. Il test non cambia.
+- Test pgTAP: aiuti comuni in `supabase/tests/_tt.psql` (incluso con `\ir`, estensione `.psql` perché pg_prove non lo prenda come test). I primi file (T-02…T-04) hanno gli aiuti dentro il file: restano così.

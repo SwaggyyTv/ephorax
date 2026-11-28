@@ -27,6 +27,7 @@ jobs:
       - run: pnpm audit --audit-level high
       - run: node scripts/catalogo.mjs check || true # informativo finché la Parte B non è chiusa
       - run: node scripts/copertura.mjs
+      - run: pnpm sql:check
       - name: Serve il database?
         id: need
         run: |
