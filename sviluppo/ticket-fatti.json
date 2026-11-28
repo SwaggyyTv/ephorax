@@ -1,4 +1,4 @@
 {
-  "fatti": ["T-01", "T-02"],
-  "in_corso": null
+  "fatti": ["T-01", "T-02", "T-03"],
+  "in_corso": "T-04"
 }
