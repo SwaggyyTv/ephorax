@@ -1,0 +1,54 @@
+// Stub della Parte B: firme usate dai test di T-10, T-13, T-24, T-26, T-30 (contratto in sviluppo/DECISIONI.md).
+// Ogni funzione lancia "non implementato" finché il suo ticket non la scrive.
+import { notImplemented } from '../rules/notimpl';
+
+export type CertStatus = 'none' | 'valid' | 'expiring' | 'expired';
+/** A-05, M-20: stato del chip. `expiresOn` e `today` sono date locali 'YYYY-MM-DD'. */
+export function certStatus(_expiresOn: string | null, _today: string): CertStatus {
+  return notImplemented('certStatus');
+}
+
+/** R-12: cane preselezionato quando si aggiunge una persona al turno. */
+export function defaultDogFor(
+  _person: { id: string; personalDogId: string | null },
+  _shift: { requiresK9: boolean },
+): string | null {
+  return notImplemented('defaultDogFor');
+}
+
+export type PushPlatform = 'android' | 'web';
+/** 11: titolo, testo e link di una notifica. `appUrl` è l'indirizzo della PWA (solo web). */
+export function notificationContent(
+  _kind: string,
+  _payload: Record<string, unknown>,
+  _platform: PushPlatform,
+  _appUrl?: string,
+): { title: string; body: string; url: string | null } {
+  return notImplemented('notificationContent');
+}
+
+/** R-90: testo di una riga del registro. `params` sono i segnaposto della tabella. */
+export function auditText(_row: {
+  action: string;
+  params: Record<string, string | number>;
+  selfDecision?: boolean;
+}): { text: string; selfDecision: boolean } {
+  return notImplemented('auditText');
+}
+
+/** R-76: totali di una nota spese, in centesimi. */
+export function totals(
+  _rows: { amountCents: number; status: 'draft' | 'sent' | 'approved' | 'rejected'; vipAdvance: boolean }[],
+): { reimburseCents: number; invoiceCents: number } {
+  return notImplemented('totals');
+}
+
+/** 02 Foto scontrino: dimensioni e qualità del JPEG da caricare. */
+export function compressReceipt(_size: { width: number; height: number }): {
+  width: number;
+  height: number;
+  quality: number;
+  format: 'jpeg';
+} {
+  return notImplemented('compressReceipt');
+}
