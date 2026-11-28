@@ -2,18 +2,20 @@
 
 **Parte:** B · Tutti i test (Parte A chiusa il 2026-11-27)
 **Ticket:** nessuno (Parte B)
-**Aggiornato:** 2026-11-27
+**Aggiornato:** 2026-11-28
 
 ## Ultimo passo fatto
-- Parte B punto 1 fatto (350 test, copertura R/M/A/errori/RPC piena: `node scripts/copertura.mjs`). Punto 2 in parte: radice monorepo, ESLint, Vitest, `supabase init`, `test:gate`/`test:all` (`scripts/test-run.mjs`).
-- Punto 3: scritti i test di T-01, T-02, T-03, T-04, T-05. Fase 0 completa tranne T-06, T-07, T-08.
-  - pgTAP in `supabase/tests/` (t02-*, t03-*, t04-seed). Solo controllo di sintassi in locale (parser di Postgres 17): non c'è un Postgres qui. Passano o falliscono davvero solo in CI.
-  - TC-207 (`db:types`) e TC-240 (login del seed) vanno nello strato `integ` (dopo `supabase start`); `scripts/needs.mjs` usa la stessa regola degli strati di `test-run.mjs`.
-  - TC-424 (config Auth) gira in locale: rosso per la ragione giusta (`minimum_password_length` 6, TOTP spento: li sistema T-03).
-- `gh` 2.106 installato, manca `gh auth login`.
+- Punto 1 fatto (350 test). Punto 2 quasi: monorepo, ESLint, Vitest (progetti shared, tokens, mobile, admin, checks, backup-scripts, integ), Deno (`supabase/functions/deno.json`), app mobile e admin vuote con stub. Mancano config Playwright e Maestro.
+- Punto 3: scritti tutti i test non e2e.
+  - pgTAP di T-02…T-35 in `supabase/tests/` (aiuti comuni in `_tt.psql`), 44 file: in locale solo sintassi (`pnpm sql:check`).
+  - Unit (shared, mobile, admin) e controlli di build: girano in locale, rossi per "non implementato" o file mancante.
+  - Edge (Deno, `supabase/functions/_tests/`): type check ok; T-08 rossi per "non implementato"; gli altri solo in CI.
+  - Integ: login del seed, db:types, parità dei conflitti.
+- Decisioni nuove da confermare: D-28 (p_offline), D-29 (header `x-webhook-secret`), D-30 (`EXPO_PUSH_URL`). Contratti dei test in `DECISIONI.md`.
+- Attenzione: TC-207 in locale scrive l'errore di `supabase gen types` in `packages/shared/src/db.types.ts` (non c'è Docker): cancellarlo.
 
 ## Prossimo passo
-Parte B punto 3: test di T-06 e seguenti (T-06, T-07 sono e2e/build: Playwright e Maestro). Poi chiudere il punto 2 (config Playwright, Maestro, Deno e app vuote). Branch `parte-b`.
+Punto 3: test e2e Playwright (pannello, PWA WebKit iPhone) con un file `testIDs` comune, flussi Maestro, `PER-ANDREA.md` (prove sui dispositivi). Poi `catalogo.mjs check` pulito e merge in `main` "Parte B: test". Branch `parte-b`.
 
 ## Ambiente (provato il 2026-11-27, PC Windows 11 di Andrea, F:\Ephorax)
 | Cosa | Esito |
@@ -32,7 +34,7 @@ Parte B punto 3: test di T-06 e seguenti (T-06, T-07 sono e2e/build: Playwright 
 Strategia: DB, Edge Functions, Maestro, EAS in GitHub Actions; in locale lint, typecheck, Vitest, build statiche, Playwright. Postgres in locale non c'è: i test SQL si controllano solo come sintassi.
 
 ## Test
-Gate: nessun ticket fatto (verde vuoto). `test:all`: rosso, file di test di T-06 e seguenti ancora da scrivere (`node scripts/catalogo.mjs check`: 266 file mancanti).
+Gate: nessun ticket fatto (verde vuoto). `test:all`: rosso come deve. `node scripts/catalogo.mjs check`: 104 problemi, quasi tutti file e2e (Playwright, Maestro) e PER-ANDREA.md.
 
 ## Aspetta Andrea
 - Facoltativo: virtualizzazione nel BIOS, per avere Docker e `supabase start` in locale.
