@@ -1,0 +1,177 @@
+// Sessione, profilo, MFA e sezione (08 Avvio, M-01, M-01b, Navigazione; 15 Accesso).
+import { STORAGE_KEYS } from '@ephorax/shared';
+import type { Session } from '@supabase/supabase-js';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Platform } from 'react-native';
+import type { Section } from './nav';
+import { supabase } from './supabase';
+
+export interface Profile {
+  id: string;
+  full_name: string;
+  system_role: 'admin' | 'operator';
+  works_shifts: boolean;
+  is_k9: boolean;
+}
+
+type Phase = 'loading' | 'signedOut' | 'signedIn';
+
+interface AuthValue {
+  phase: Phase;
+  session: Session | null;
+  profile: Profile | null;
+  /** Avviso sulla schermata di login (uscita dopo i giorni di inattività, 15). */
+  notice: { days: number } | null;
+  /** aal2: l'admin ha inserito il codice (03, M-01b). */
+  mfaVerified: boolean;
+  /** L'admin ha un fattore TOTP verificato. */
+  hasFactor: boolean;
+  /** M-01b da mostrare. */
+  mfaPrompt: boolean;
+  section: Section;
+  signIn(email: string, password: string): Promise<{ error: 'badCredentials' | 'network' | null }>;
+  verifyMfa(code: string): Promise<boolean>;
+  dismissMfa(): void;
+  chooseSection(s: Section): void;
+  signOut(): Promise<void>;
+}
+
+const Ctx = createContext<AuthValue | null>(null);
+const DAY = 86_400_000;
+const isWeb = Platform.OS === 'web';
+
+const readLastOpen = (): string | null => {
+  try {
+    return isWeb ? localStorage.getItem(STORAGE_KEYS.lastOpenAt) : null;
+  } catch {
+    return null;
+  }
+};
+const writeLastOpen = () => {
+  try {
+    if (isWeb) localStorage.setItem(STORAGE_KEYS.lastOpenAt, new Date().toISOString());
+  } catch {
+    /* storage non disponibile: il controllo dei 30 giorni salta */
+  }
+};
+
+async function inactivityDays(): Promise<number> {
+  const { data } = await supabase.from('settings').select('value').eq('key', 'pwa_inactivity_days').maybeSingle();
+  const n = Number(data?.value);
+  return Number.isFinite(n) && n > 0 ? n : 30;
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [phase, setPhase] = useState<Phase>('loading');
+  const [session, setSession] = useState<Session | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [notice, setNotice] = useState<{ days: number } | null>(null);
+  const [mfaVerified, setMfaVerified] = useState(false);
+  const [hasFactor, setHasFactor] = useState(false);
+  const [mfaPrompt, setMfaPrompt] = useState(false);
+  const [section, setSection] = useState<Section>('operator');
+
+  /** Carica profilo e stato MFA della sessione e sceglie sezione e M-01b. */
+  const enter = useCallback(async (s: Session) => {
+    const { data: p } = await supabase
+      .from('profiles')
+      .select('id, full_name, system_role, works_shifts, is_k9')
+      .eq('id', s.user.id)
+      .maybeSingle();
+    const prof = (p as Profile | null) ?? null;
+    const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    const { data: factors } = await supabase.auth.mfa.listFactors();
+    const verified = aal?.currentLevel === 'aal2';
+    const factor = (factors?.totp ?? []).some((f) => f.status === 'verified');
+    setSession(s);
+    setProfile(prof);
+    setMfaVerified(verified);
+    setHasFactor(factor);
+    const admin = prof?.system_role === 'admin';
+    setSection(admin && verified ? 'admin' : 'operator');
+    setMfaPrompt(admin && !verified);
+    setPhase('signedIn');
+    writeLastOpen();
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      const { data } = await supabase.auth.getSession();
+      const s = data.session;
+      if (!s) return alive && setPhase('signedOut');
+      // 15 Accesso: PWA non aperta da pwa_inactivity_days → esce da sola
+      const last = readLastOpen();
+      if (isWeb && last) {
+        const days = await inactivityDays();
+        if (Date.now() - Date.parse(last) > days * DAY) {
+          await supabase.auth.signOut({ scope: 'local' });
+          if (!alive) return;
+          setNotice({ days });
+          setPhase('signedOut');
+          return;
+        }
+      }
+      if (alive) await enter(s);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [enter]);
+
+  const signIn = useCallback<AuthValue['signIn']>(
+    async (email, password) => {
+      const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      if (error || !data.session) return { error: error && error.status === 0 ? 'network' : 'badCredentials' };
+      setNotice(null);
+      await enter(data.session);
+      return { error: null };
+    },
+    [enter],
+  );
+
+  const verifyMfa = useCallback<AuthValue['verifyMfa']>(async (code) => {
+    const { data: factors } = await supabase.auth.mfa.listFactors();
+    const f = (factors?.totp ?? []).find((x) => x.status === 'verified');
+    if (!f) return false;
+    const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: f.id, code });
+    if (error) return false;
+    setMfaVerified(true);
+    setMfaPrompt(false);
+    setSection('admin');
+    return true;
+  }, []);
+
+  const chooseSection = useCallback<AuthValue['chooseSection']>(
+    (s) => {
+      if (s === 'admin' && !mfaVerified) return setMfaPrompt(true);
+      setSection(s);
+    },
+    [mfaVerified],
+  );
+
+  const signOut = useCallback(async () => {
+    await supabase.auth.signOut({ scope: 'local' });
+    setSession(null);
+    setProfile(null);
+    setMfaVerified(false);
+    setMfaPrompt(false);
+    setSection('operator');
+    setPhase('signedOut');
+  }, []);
+
+  const value = useMemo<AuthValue>(
+    () => ({
+      phase, session, profile, notice, mfaVerified, hasFactor, mfaPrompt, section,
+      signIn, verifyMfa, dismissMfa: () => setMfaPrompt(false), chooseSection, signOut,
+    }),
+    [phase, session, profile, notice, mfaVerified, hasFactor, mfaPrompt, section, signIn, verifyMfa, chooseSection, signOut],
+  );
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export function useAuth(): AuthValue {
+  const v = useContext(Ctx);
+  if (!v) throw new Error('useAuth fuori da AuthProvider');
+  return v;
+}

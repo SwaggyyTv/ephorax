@@ -1,0 +1,189 @@
+// Componenti base di docs/10 (T-06): colori e misure solo dai token.
+import { radius, screenMargin, sheetHandle, typography, type TypeToken } from '@ephorax/tokens';
+import { useEffect, type ReactNode } from 'react';
+import { Modal, Platform, Pressable, ScrollView, Text, TextInput, View, type TextInputProps, type TextStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTheme } from '../theme';
+
+export function typeStyle(name: keyof typeof typography): TextStyle {
+  const t = typography[name] as TypeToken;
+  return {
+    fontSize: Platform.OS === 'android' && t.androidSize ? t.androidSize : t.size,
+    fontWeight: t.weight,
+    ...(t.lineHeight ? { lineHeight: t.lineHeight } : {}),
+    ...(t.tracking ? { letterSpacing: t.tracking } : {}),
+    ...(t.uppercase ? { textTransform: 'uppercase' } : {}),
+  };
+}
+
+type TextVariant = keyof typeof typography;
+export function T({ v = 'body', muted, color, children, style }: { v?: TextVariant; muted?: boolean; color?: string; children: ReactNode; style?: TextStyle }) {
+  const { c } = useTheme();
+  return <Text style={[typeStyle(v), { color: color ?? (muted ? c.muted : c.ink) }, style]}>{children}</Text>;
+}
+
+/** Titolo della schermata: heading di livello 1 (large-title). */
+export function Title({ children }: { children: ReactNode }) {
+  const { c } = useTheme();
+  return (
+    <Text role="heading" aria-level={1} style={[typeStyle('large-title'), { color: c.ink }]}>
+      {children}
+    </Text>
+  );
+}
+
+/** Schermata con sfondo bg, margini e aree sicure. */
+export function Screen({ title, children, scroll = true }: { title?: string; children?: ReactNode; scroll?: boolean }) {
+  const { c } = useTheme();
+  const insets = useSafeAreaInsets();
+  const body = (
+    <View style={{ paddingHorizontal: screenMargin, paddingTop: insets.top + 12, paddingBottom: 24, gap: 12 }}>
+      {title ? <Title>{title}</Title> : null}
+      {children}
+    </View>
+  );
+  return <View style={{ flex: 1, backgroundColor: c.bg }}>{scroll ? <ScrollView>{body}</ScrollView> : body}</View>;
+}
+
+type ButtonKind = 'primary' | 'secondary' | 'danger' | 'link';
+export function Button({ label, onPress, kind = 'primary', disabled }: { label: string; onPress?: () => void; kind?: ButtonKind; disabled?: boolean }) {
+  const { c } = useTheme();
+  const bg = kind === 'primary' ? c.ink : kind === 'secondary' ? c['surface-2'] : kind === 'danger' ? c.bad : 'transparent';
+  const fg = kind === 'primary' ? c['on-ink'] : kind === 'danger' ? c['on-ink'] : kind === 'link' ? c.link : c.ink;
+  const h = kind === 'link' ? 36 : 50;
+  return (
+    <Pressable
+      role="button"
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        height: h,
+        borderRadius: h / 2,
+        backgroundColor: bg,
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingHorizontal: 20,
+        opacity: disabled ? 0.4 : pressed ? 0.7 : 1,
+      })}
+    >
+      <Text style={[typeStyle('headline'), { color: fg }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export function Card({ children, tone }: { children: ReactNode; tone?: 'bad' | 'warn' | 'ok' }) {
+  const { c } = useTheme();
+  const bg = tone ? c[`${tone}-soft`] : c.surface;
+  return <View style={{ backgroundColor: bg, borderRadius: radius.card, padding: 16, gap: 8 }}>{children}</View>;
+}
+
+export function Chip({ label, tone }: { label: string; tone?: 'bad' | 'warn' | 'ok' }) {
+  const { c } = useTheme();
+  return (
+    <View style={{ alignSelf: 'flex-start', height: 28, borderRadius: radius.chip, paddingHorizontal: 12, justifyContent: 'center', backgroundColor: tone ? c[`${tone}-soft`] : c['surface-2'] }}>
+      <Text style={[typeStyle('footnote'), { color: tone ? c[tone] : c.ink, fontWeight: '500' }]}>{label}</Text>
+    </View>
+  );
+}
+
+export interface ListRow { key: string; label: string; onPress?: () => void; right?: ReactNode; tone?: 'bad' }
+/** Lista raggruppata con titoletto (section). */
+export function GroupedList({ title, rows, footer }: { title?: string; rows: ListRow[]; footer?: string }) {
+  const { c } = useTheme();
+  return (
+    <View style={{ gap: 6 }}>
+      {title ? <Text style={[typeStyle('section'), { color: c.muted, paddingHorizontal: 16 }]}>{title}</Text> : null}
+      <View style={{ backgroundColor: c.surface, borderRadius: radius.card, overflow: 'hidden' }}>
+        {rows.map((r, i) => (
+          <Pressable
+            key={r.key}
+            role={r.onPress ? 'button' : undefined}
+            onPress={r.onPress}
+            style={{ minHeight: 48, paddingHorizontal: 16, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', borderTopWidth: i ? 1 : 0, borderTopColor: c.line }}
+          >
+            <Text style={[typeStyle('body'), { flex: 1, color: r.tone ? c.bad : c.ink }]}>{r.label}</Text>
+            {r.right}
+          </Pressable>
+        ))}
+      </View>
+      {footer ? <Text style={[typeStyle('footnote'), { color: c.muted, paddingHorizontal: 16 }]}>{footer}</Text> : null}
+    </View>
+  );
+}
+
+/** Controllo segmentato: ogni segmento è un radio. */
+export function Segmented<V extends string>({ options, value, onChange }: { options: { value: V; label: string }[]; value: V; onChange(v: V): void }) {
+  const { c } = useTheme();
+  return (
+    <View role="radiogroup" style={{ flexDirection: 'row', backgroundColor: c['surface-2'], borderRadius: radius.segmented, padding: 2 }}>
+      {options.map((o) => {
+        const on = o.value === value;
+        return (
+          <Pressable
+            key={o.value}
+            role="radio"
+            aria-checked={on}
+            onPress={() => onChange(o.value)}
+            style={{ flex: 1, height: 32, borderRadius: radius.segmented - 2, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.surface : 'transparent' }}
+          >
+            <Text style={[typeStyle('footnote'), { fontWeight: '600', color: c.ink }]}>{o.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+export function Field(props: TextInputProps & { label: string }) {
+  const { c } = useTheme();
+  const { label, style, ...rest } = props;
+  return (
+    <TextInput
+      aria-label={label}
+      placeholder={label}
+      placeholderTextColor={c.muted}
+      style={[typeStyle('body'), { height: 50, borderRadius: radius.field, backgroundColor: c['surface-2'], color: c.ink, paddingHorizontal: 14 }, style]}
+      {...rest}
+    />
+  );
+}
+
+/** Foglio dal basso (docs/10 Sheet): barra Annulla · titolo · azione. */
+export function Sheet({ visible, title, onClose, cancelLabel, action, children }: { visible: boolean; title: string; onClose(): void; cancelLabel: string; action?: ReactNode; children: ReactNode }) {
+  const { c } = useTheme();
+  const insets = useSafeAreaInsets();
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: c.scrim }}>
+        <View role="dialog" aria-label={title} style={{ backgroundColor: c.surface, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: 16, paddingBottom: insets.bottom + 16, gap: 12 }}>
+          <View style={{ alignSelf: 'center', width: sheetHandle.width, height: sheetHandle.height, borderRadius: sheetHandle.height, backgroundColor: sheetHandle.color }} />
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <View style={{ flex: 1, alignItems: 'flex-start' }}>
+              <Button kind="link" label={cancelLabel} onPress={onClose} />
+            </View>
+            <Text style={[typeStyle('headline'), { color: c.ink }]}>{title}</Text>
+            <View style={{ flex: 1, alignItems: 'flex-end' }}>{action}</View>
+          </View>
+          {children}
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+/** Messaggio breve in basso che sparisce da solo. */
+export function Toast({ text, onHide, ms = 3000 }: { text: string | null; onHide(): void; ms?: number }) {
+  const { c } = useTheme();
+  const insets = useSafeAreaInsets();
+  useEffect(() => {
+    if (!text) return;
+    const id = setTimeout(onHide, ms);
+    return () => clearTimeout(id);
+  }, [text, onHide, ms]);
+  if (!text) return null;
+  return (
+    <View role="status" style={{ position: 'absolute', left: screenMargin, right: screenMargin, bottom: insets.bottom + 90, backgroundColor: c.ink, borderRadius: radius.card, padding: 14 }}>
+      <Text style={[typeStyle('callout'), { color: c['on-ink'] }]}>{text}</Text>
+    </View>
+  );
+}
