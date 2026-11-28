@@ -1,0 +1,17 @@
+{
+  "name": "@ephorax/admin",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run --root ../.. --project admin"
+  },
+  "dependencies": {
+    "@ephorax/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "exceljs": "^4.4.0"
+  }
+}

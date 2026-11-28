@@ -1,0 +1,5 @@
+docs/
+Ephorax Mockup.html
+sviluppo/
+pnpm-lock.yaml
+**/db.types.ts

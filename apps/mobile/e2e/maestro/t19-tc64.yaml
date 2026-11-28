@@ -1,0 +1,12 @@
+appId: ${MAESTRO_APP_ID}
+name: 'TC-64 [T-19] Giulia: Servizio → Era sul punto → card sparisce, badge diminuisce'
+tags: [T-19]
+---
+- runFlow: { file: _lib/start.yaml, env: { NOW: "2026-11-26 07:40" } }
+- runFlow: { file: _lib/login.yaml, env: { EMAIL: "${MAESTRO_EMAIL_GIULIA}" } }
+- assertVisible: { id: "tab-servizio", text: ".*1.*" }
+- tapOn: { id: "tab-servizio" }
+- assertVisible: { id: "oz-card-Luca Testa" }
+- tapOn: { text: "Era sul punto", childOf: { id: "oz-card-Luca Testa" } }
+- assertNotVisible: { id: "oz-card-Luca Testa" }
+- assertVisible: { id: "to-handle-badge", text: "0" }

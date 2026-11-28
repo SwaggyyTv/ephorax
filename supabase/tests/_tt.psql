@@ -1,0 +1,188 @@
+-- Aiuti comuni dei test pgTAP (Parte B). Incluso dai file di test con: \ir _tt.psql
+-- Estensione .psql: pg_prove non lo esegue come test. Vive nello schema tt, buttato dal rollback del test.
+--
+--   tt.uid(nome)                 id del profilo dal nome completo del seed
+--   tt.shift(progetto, giorno)   id del turno (giorno locale di inizio, Europe/Rome)
+--   tt.s('s3')                   id dei turni del mockup: s1 s2 s3 s4 s5 s6 s7 s9
+--   tt.login(nome, aal)          ruolo authenticated con JWT del profilo; tornare superuser con "reset role"
+--   tt.as_anon()                 ruolo anon
+--   tt.at('2026-11-27 07:00')    "adesso" in Europe/Rome per app_now() (07 regola 7)
+--   tt.try(sql)                  'ok:<righe>' oppure 'err:<sqlstate>'
+--   tt.err(sql)                  'ok' oppure il messaggio dell'errore (il CODICE di 07)
+--   tt.detail(sql)               detail (json) dell'errore, null se ok
+--   tt.call(sql)                 esegue "select <sql>" e restituisce il jsonb del risultato
+--   tt.notifs(kind, nome)        notifiche di quel kind a quella persona (nome null = tutti)
+--   tt.audits(action)            righe di audit_log con quell'azione
+--   tt.entry(turno, nome)        id della timbratura
+--   tt.set(k, v) / tt.get(k)     appunti tra un passo e l'altro
+--   tt.leave(nome)               prima richiesta di ferie della persona
+--   tt.close_open_s3()           chiude le timbrature aperte del seed su s3 (RISPOSTE B4: TC-23, TC-24, TC-116)
+create extension if not exists pgtap with schema extensions;
+create schema tt;
+grant usage on schema tt to anon, authenticated;
+create table tt.kv (k text primary key, v text);
+grant all on tt.kv to anon, authenticated;
+
+create function tt.uid(p text) returns uuid language sql stable security definer set search_path = public as
+  $$ select id from profiles where full_name = p $$;
+create function tt.shift(p_project text, p_day date) returns uuid language sql stable security definer set search_path = public as
+  $$ select s.id from shifts s join projects p on p.id = s.project_id
+     where p.code_name = p_project and (s.starts_at at time zone 'Europe/Rome')::date = p_day
+     order by s.starts_at limit 1 $$;
+create function tt.s(p text) returns uuid language sql stable as $$
+  select case p
+    when 's6' then tt.shift('VIP-B', '2026-11-23') when 's9' then tt.shift('Training K9', '2026-11-23')
+    when 's1' then tt.shift('VIP-A', '2026-11-24') when 's2' then tt.shift('VIP-A', '2026-11-25')
+    when 's3' then tt.shift('VIP-A', '2026-11-26') when 's4' then tt.shift('VIP-A', '2026-11-27')
+    when 's5' then tt.shift('Evento Milano', '2026-11-27') when 's7' then tt.shift('Sorveglianza sede', '2026-11-28')
+  end $$;
+create function tt.login_id(p_id uuid, p_aal text default 'aal1') returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', json_build_object('sub', p_id, 'role', 'authenticated', 'aal', p_aal)::text, true);
+  perform set_config('request.jwt.claim.sub', p_id::text, true);
+  perform set_config('role', 'authenticated', true);
+end $$;
+create function tt.login(p_name text, p_aal text default 'aal1') returns void language sql as
+  $$ select tt.login_id(tt.uid(p_name), p_aal) $$;
+create function tt.as_anon() returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+  perform set_config('request.jwt.claim.sub', '', true);
+  perform set_config('role', 'anon', true);
+end $$;
+create function tt.at(p_local text) returns void language sql as
+  $$ select set_config('app.now', ((p_local::timestamp) at time zone 'Europe/Rome')::text, true) $$;
+create function tt.utc(p_local text) returns timestamptz language sql immutable as
+  $$ select p_local::timestamp at time zone 'Europe/Rome' $$;
+create function tt.try(p_sql text) returns text language plpgsql as $$
+declare n bigint;
+begin
+  execute p_sql; get diagnostics n = row_count; return 'ok:' || n;
+exception when others then return 'err:' || sqlstate;
+end $$;
+create function tt.err(p_sql text) returns text language plpgsql as $$
+begin
+  execute p_sql; return 'ok';
+exception when others then return sqlerrm;
+end $$;
+create function tt.detail(p_sql text) returns jsonb language plpgsql as $$
+declare d text;
+begin
+  execute p_sql; return null;
+exception when others then
+  get stacked diagnostics d = pg_exception_detail;
+  return case when d is null or d = '' then null else d::jsonb end;
+end $$;
+create function tt.call(p_sql text) returns jsonb language plpgsql as $$
+declare r jsonb;
+begin
+  execute 'select to_jsonb((' || p_sql || '))' into r; return r;
+end $$;
+create function tt.notifs(p_kind text, p_name text default null) returns int language sql stable security definer set search_path = public as
+  $$ select count(*)::int from notifications where kind = p_kind and (p_name is null or profile_id = tt.uid(p_name)) $$;
+create function tt.audits(p_action text) returns int language sql stable security definer set search_path = public as
+  $$ select count(*)::int from audit_log where action = p_action $$;
+create function tt.entry(p_shift uuid, p_name text) returns uuid language sql stable security definer set search_path = public as
+  $$ select id from time_entries where shift_id = p_shift and profile_id = tt.uid(p_name) $$;
+create function tt.set(p_k text, p_v text) returns void language sql as
+  $$ insert into tt.kv values (p_k, p_v) on conflict (k) do update set v = excluded.v $$;
+create function tt.get(p_k text) returns text language sql stable as $$ select v from tt.kv where k = p_k $$;
+create or replace function tt.leave(p_name text) returns uuid language sql stable security definer set search_path = public as
+  $$ select id from leave_requests where profile_id = tt.uid(p_name) order by start_date limit 1 $$;
+create function tt.close_open_s3() returns void language plpgsql security definer set search_path = public as $$
+begin
+  update breaks set ended_at = '2026-11-26 18:00+00' where ended_at is null and shift_id = tt.s('s3');
+  update time_entries set clock_out_at = '2026-11-26 18:30+00', closed_by = 'team_leader'
+    where clock_out_at is null and shift_id = tt.s('s3');
+  update shifts set service_status = 'closed', service_closed_at = '2026-11-26 18:30+00' where id = tt.s('s3');
+end $$;
+-- posizione: luogo del turno (override o progetto, R-22) spostato di p_m metri verso nord
+create function tt.lat(p_shift uuid, p_m double precision default 0) returns double precision language sql stable security definer set search_path = public as
+  $$ select coalesce(s.override_lat, p.lat) + p_m / 111320.0 from shifts s join projects p on p.id = s.project_id where s.id = p_shift $$;
+create function tt.lng(p_shift uuid) returns double precision language sql stable security definer set search_path = public as
+  $$ select coalesce(s.override_lng, p.lng) from shifts s join projects p on p.id = s.project_id where s.id = p_shift $$;
+-- punch_in con i parametri di 07; p_m = distanza dal luogo, p_at = ora locale del telefono (= device_now salvo p_now)
+create function tt.punch_sql(p_shift text, p_m double precision, p_at text, p_confirm boolean default false,
+  p_offline boolean default false, p_op uuid default null, p_now text default null, p_mocked boolean default false,
+  p_nopos boolean default false) returns text language sql stable as $$
+  select format('punch_in(p_client_op_id => %L::uuid, p_shift_id => %L::uuid, p_device_at => %L::timestamptz, p_device_now => %L::timestamptz, '
+    || 'p_lat => %s, p_lng => %s, p_accuracy_m => %s, p_confirm_out_of_zone => %L, p_mocked => %L, p_offline => %L)',
+    coalesce(p_op, gen_random_uuid()), tt.s(p_shift),
+    (p_at::timestamp at time zone 'Europe/Rome'), (coalesce(p_now, p_at)::timestamp at time zone 'Europe/Rome'),
+    case when p_nopos then 'null' else tt.lat(tt.s(p_shift), p_m)::text end,
+    case when p_nopos then 'null' else tt.lng(tt.s(p_shift))::text end,
+    case when p_nopos then 'null' else '10' end, p_confirm, p_mocked, p_offline) $$;
+-- azioni con la sola firma comune di 07 (start_break, end_break, request_end)
+create function tt.op_sql(p_rpc text, p_shift text, p_at text, p_offline boolean default false, p_op uuid default null,
+  p_now text default null) returns text language sql stable as $$
+  select format('%s(p_client_op_id => %L::uuid, p_shift_id => %L::uuid, p_device_at => %L::timestamptz, p_device_now => %L::timestamptz%s)',
+    p_rpc, coalesce(p_op, gen_random_uuid()), tt.s(p_shift),
+    (p_at::timestamp at time zone 'Europe/Rome'), (coalesce(p_now, p_at)::timestamp at time zone 'Europe/Rome'),
+    format(', p_offline => %L', p_offline)) $$;
+-- scontrino caricato in storage (bucket receipts) per add_expense: restituisce il percorso {uid}/{yyyy-mm}/{id}.jpg
+create function tt.put_receipt(p_name text, p_month text, p_id uuid) returns text language plpgsql security definer set search_path = public, storage as $$
+declare v text := tt.uid(p_name) || '/' || p_month || '/' || p_id || '.jpg';
+begin
+  insert into storage.objects (bucket_id, name, owner, metadata)
+  values ('receipts', v, tt.uid(p_name), '{"mimetype":"image/jpeg","size":200000}');
+  return v;
+end $$;
+create function tt.expense_sql(p_name text, p_at text, p_cents int default 1200, p_project text default 'VIP-A',
+  p_offline boolean default false, p_op uuid default null, p_id uuid default null, p_upload boolean default true,
+  p_category text default 'parking', p_now text default null, p_path text default null) returns text language plpgsql as $$
+declare
+  v_id uuid := coalesce(p_id, gen_random_uuid());
+  v_month text := to_char(p_at::timestamp, 'YYYY-MM');
+  v_path text;
+begin
+  if p_upload then v_path := tt.put_receipt(p_name, v_month, v_id);
+  else v_path := tt.uid(p_name) || '/' || v_month || '/' || v_id || '.jpg'; end if;
+  return format('add_expense(p_client_op_id => %L::uuid, p_expense_id => %L::uuid, p_category => %L::expense_category, '
+    || 'p_amount_cents => %s, p_device_at => %L::timestamptz, p_device_now => %L::timestamptz, p_vip_advance => false, '
+    || 'p_project_id => %L::uuid, p_receipt_path => %L, p_note => null, p_offline => %L)',
+    coalesce(p_op, gen_random_uuid()), v_id, p_category, p_cents, tt.utc(p_at), tt.utc(coalesce(p_now, p_at)),
+    (select id from public.projects where code_name = p_project), coalesce(p_path, v_path), p_offline);
+end $$;
+-- p_draft di check_conflicts / save_shift (07). p_people: 'Nome' oppure 'Nome/Cane'; il primo è TL salvo p_tl.
+-- p_shift: turno esistente (shift_id e updated_at letto); orari locali Europe/Rome.
+create function tt.dog(p text) returns uuid language sql stable security definer set search_path = public as
+  $$ select id from dogs where name = p $$;
+create function tt.draft(p_project text, p_from text, p_to text, p_people text[], p_k9 boolean default false,
+  p_shift uuid default null, p_tl text default null, p_open boolean default false) returns jsonb
+  language plpgsql stable security definer set search_path = public as $$
+declare a jsonb := '[]'; x text; nm text; dg text; i int := 0;
+begin
+  foreach x in array p_people loop
+    i := i + 1; nm := split_part(x, '/', 1); dg := nullif(split_part(x, '/', 2), '');
+    a := a || jsonb_build_object('profile_id', tt.uid(nm), 'dog_id', tt.dog(dg),
+      'is_team_leader', case when p_tl is null then i = 1 else nm = p_tl end);
+  end loop;
+  return jsonb_build_object('shift_id', p_shift, 'project_id', (select id from projects where code_name = p_project),
+    'starts_at', tt.utc(p_from), 'ends_at', tt.utc(p_to), 'requires_k9', p_k9, 'is_open_ended', p_open, 'notes', null,
+    'assignments', a, 'updated_at', (select updated_at from shifts where id = p_shift));
+end $$;
+-- bozza di un turno esistente com'è adesso (per modificarlo)
+create function tt.draft_of(p_shift uuid) returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('shift_id', s.id, 'project_id', s.project_id, 'starts_at', s.starts_at, 'ends_at', s.ends_at,
+    'requires_k9', s.requires_k9, 'is_open_ended', s.is_open_ended, 'notes', s.notes, 'updated_at', s.updated_at,
+    'assignments', (select jsonb_agg(jsonb_build_object('profile_id', a.profile_id, 'dog_id', a.dog_id, 'is_team_leader', a.is_team_leader))
+                    from shift_assignments a where a.shift_id = s.id))
+  from shifts s where s.id = p_shift $$;
+create function tt.save_sql(p_draft jsonb, p_force boolean default false) returns text language sql immutable as
+  $$ select format('select save_shift(p_draft => %L::jsonb, p_force => %L)', p_draft, p_force) $$;
+create function tt.report(p_name text, p_month date) returns uuid language sql stable security definer set search_path = public as
+  $$ select id from expense_reports where profile_id = tt.uid(p_name) and period_month = p_month $$;
+create function tt.exp(p_name text, p_category text) returns uuid language sql stable security definer set search_path = public as
+  $$ select id from expenses where profile_id = tt.uid(p_name) and category = p_category::expense_category order by created_at limit 1 $$;
+create function tt.sos_sql(p_at text, p_nopos boolean default false, p_op uuid default null, p_now text default null,
+  p_offline boolean default false) returns text language sql stable as $$
+  select format('send_sos(p_client_op_id => %L::uuid, p_lat => %s, p_lng => %s, p_accuracy_m => %s, '
+    || 'p_device_at => %L::timestamptz, p_device_now => %L::timestamptz, p_offline => %L)',
+    coalesce(p_op, gen_random_uuid()),
+    case when p_nopos then 'null' else '45.4642' end, case when p_nopos then 'null' else '9.19' end,
+    case when p_nopos then 'null' else '15' end, tt.utc(p_at), tt.utc(coalesce(p_now, p_at)), p_offline) $$;
+grant execute on all functions in schema tt to anon, authenticated;
+
+do $$ begin execute format('alter database %I set app.test_mode = %L', current_database(), 'on'); end $$;
+select set_config('app.test_mode', 'on', true);
+select tt.at('2026-11-26 07:40');

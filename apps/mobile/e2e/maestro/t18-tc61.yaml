@@ -1,0 +1,16 @@
+appId: ${MAESTRO_APP_ID}
+name: 'TC-61 [T-18] Timbra → Pausa → Riprendi → Fine turno → Fine turno richiesta'
+tags: [T-18]
+---
+- runFlow: { file: _lib/start.yaml, env: { NOW: "2026-11-26 07:40" } }
+- runFlow: { file: _lib/place.yaml, env: { PROJECT: VIP-A, M: "10" } }
+- runFlow: { file: _lib/login.yaml, env: { EMAIL: "${MAESTRO_EMAIL_MARCO}" } }
+- tapOn: "Pausa"
+- runFlow: { file: _lib/now.yaml, env: { NOW: "2026-11-26 07:50" } }
+- tapOn: "Riprendi"
+- tapOn: "Fine turno"
+- assertVisible: 'Terminare il turno\?'
+- tapOn: "Conferma fine turno"
+- assertVisible: { id: "end-requested-box", text: 'Fine turno richiesta alle 07:50\. In attesa che il team leader Giulia Bianchi la confermi\. Intanto il turno resta aperto\.' }
+- assertVisible: { text: "Pausa", enabled: false }
+- assertVisible: "Annulla richiesta"

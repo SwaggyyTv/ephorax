@@ -1,0 +1,16 @@
+appId: ${MAESTRO_APP_ID}
+name: 'TC-71 [T-33] notifica sos → M-22b → Gestito → Gestito da'
+tags: [T-33]
+---
+- runFlow: { file: _lib/start.yaml, env: { NOW: "2026-11-26 07:40" } }
+- runFlow: { file: _lib/fixture.yaml, env: { NAME: luca-sos } }
+- runFlow: { file: _lib/login.yaml, env: { EMAIL: "${MAESTRO_EMAIL_GIULIA}" } }
+# il link della notifica sos su Android (11): ephorax://sos/{id}
+- openLink: "ephorax://sos/00000000-0000-4000-8000-000000000071"
+- assertVisible: "SOS di Luca Testa"
+- assertVisible: 'Inviato alle \d\d:\d\d'
+- tapOn: "Gestito"
+- assertVisible: 'Segnare l''SOS come gestito\? Gli altri vengono avvisati che te ne occupi tu\.'
+- tapOn: { text: "Gestito", index: 1 }
+- assertVisible: 'Gestito da Giulia Bianchi alle \d\d:\d\d'
+- assertNotVisible: { text: "Gestito", enabled: true }
