@@ -46,6 +46,7 @@ describe('T-02 tipi del database', () => {
     expect(existsSync(OUT)).toBe(true);
     const src = readFileSync(OUT, 'utf8');
     const missing = TABLES.filter((t) => !new RegExp(`\\b${t}: \\{\\s*Row:`).test(src));
-    expect(missing).toEqual([]);
+    expect(missing, `inizio di db.types.ts:
+${src.slice(0, 1500)}`).toEqual([]);
   });
 });
