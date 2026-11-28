@@ -6,6 +6,7 @@ Domande che il codice non può risolvere da solo. Finché una decisione è apert
 |---|---|---|---|
 | D-23 | Per il commercialista: come archivio fiscale delle spese basta il PDF mensile (elenco + foto degli scontrini così come le salva l'app, JPEG 1600 px), senza i file delle foto? E le foto sono abbastanza leggibili? (Il 27/11 la riduzione a 1000 px è stata tolta: costava troppa CPU sul server, vedi `18` #54. Nel PDF ora c'è la stessa foto salvata.) | Finché non risponde, le foto originali si cancellano solo dopo la conferma dell'admin (R-78); prima del primo cancellamento va mostrato a lui un PDF di prova | 05 R-78, 15 |
 | D-28 | `start_break`, `end_break`, `request_end` e `send_sos` non elencano `p_offline` in 07, ma la regola 8b vale per tutte le RPC della coda (3b). | **Scelta durante lo sviluppo (Parte B, 28/11/2026), da confermare da Andrea**: tutte le RPC di 3b hanno `p_offline boolean default false`, con lo stesso significato di `punch_in`. Perché: senza il parametro la regola 8b non si può applicare e un rifiuto dalla coda annullerebbe registro e notifiche. | 07, 12 |
+| D-29 | 07 dice che `push` e `archive-expense-report` controllano "un header segreto (`PUSH_WEBHOOK_SECRET`)" ma non il nome dell'header. | **Scelta durante lo sviluppo (Parte B, 28/11/2026), da confermare da Andrea**: header `x-webhook-secret` con il valore di `PUSH_WEBHOOK_SECRET`, uguale per le due funzioni e per i trigger pg_net. Perché: serve un nome fisso per test e codice; nessun effetto per gli utenti. | 07, 02 |
 
 ## Decisioni prese
 

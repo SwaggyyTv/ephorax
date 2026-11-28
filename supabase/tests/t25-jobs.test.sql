@@ -1,0 +1,87 @@
+-- T-25 job pianificati (07 Job pianificati, job_runs; 11 Job; R-30, R-33, R-82; D-09; 15 Backup).
+-- TC-50 TC-104 TC-120 TC-121 TC-375 TC-376 TC-377 TC-423
+begin;
+\ir _tt.psql
+select no_plan();
+
+-- ---------- TC-50 [T-25] job_overtime alle 23:31 di giovedì: una sola volta ----------
+select tt.at('2026-11-26 23:31');
+select job_overtime();
+select is(tt.notifs('overtime_reminder', 'Giulia Bianchi'), 1, 'TC-50 [T-25] overtime_reminder a Giulia (TL)');
+select is(tt.notifs('overtime_reminder', 'Marco Polo'), 1, 'TC-50 [T-25] a Marco (in servizio)');
+select is(tt.notifs('overtime_reminder', 'Luca Testa'), 1, 'TC-50 [T-25] a Luca (in servizio)');
+select tt.at('2026-11-26 23:41');
+select job_overtime();
+select is(tt.notifs('overtime_reminder'), 3, 'TC-50 [T-25] una sola volta');
+
+-- ---------- TC-104 [T-25] richiesta di fine non confermata ----------
+update time_entries set end_requested_at = tt.utc('2026-11-26 12:00') where id = tt.entry(tt.s('s3'), 'Marco Polo');
+delete from notifications;
+select tt.at('2026-11-26 12:31');
+select job_end_request_reminder();
+select is(tt.notifs('end_requested', 'Giulia Bianchi'), 1, 'TC-104 [T-25] dopo 31 min: end_requested a Giulia');
+select is(tt.notifs('end_requested', 'Massimiliano'), 1, 'TC-104 [T-25] e agli admin');
+select tt.at('2026-11-26 12:41');
+select job_end_request_reminder();
+select is(tt.notifs('end_requested', 'Giulia Bianchi'), 1, 'TC-104 [T-25] nessuna dopo altri 10 min');
+
+-- ---------- TC-375 / TC-377 [T-25] job_cert_expiry a 30, 7, 0 giorni ----------
+delete from notifications;
+update operator_certifications set expires_on = '2026-12-26' where profile_id = tt.uid('Marco Polo') and cert_code = 'patente';      -- 30 giorni
+update operator_certifications set expires_on = '2026-12-25' where profile_id = tt.uid('Sara Marini') and cert_code = 'guida';       -- 29
+update operator_certifications set expires_on = '2026-12-03' where profile_id = tt.uid('Davide Ricci') and cert_code = 'patente';    -- 7
+update operator_certifications set expires_on = '2026-11-26' where profile_id = tt.uid('Massimiliano') and cert_code = 'patente';    -- 0
+select tt.at('2026-11-26 08:00');
+select job_cert_expiry();
+select is(tt.notifs('cert_expiring', 'Marco Polo'), 1, 'TC-375 [T-25] a 30 giorni');
+select is(tt.notifs('cert_expiring', 'Sara Marini'), 0, 'TC-375 [T-25] niente a 29 giorni');
+select is(tt.notifs('cert_expiring', 'Davide Ricci'), 1, 'TC-375 [T-25] a 7 giorni');
+select ok(tt.notifs('cert_expiring', 'Massimiliano') >= 1, 'TC-375 [T-25] a 0 giorni');
+select ok(tt.notifs('cert_expiring', 'Sara Marini') = 0 and tt.notifs('cert_expiring') >= 3, 'TC-375 [T-25] anche agli admin');
+select tt.set('n', tt.notifs('cert_expiring')::text);
+select job_cert_expiry();
+select is(tt.notifs('cert_expiring'), tt.get('n')::int, 'TC-375 [T-25] seconda esecuzione: niente');
+select tt.at('2026-11-27 09:00');
+select job_cert_expiry();
+select is(tt.notifs('cert_expiring'), tt.get('n')::int, 'TC-375 [T-25] alle 09 niente');
+-- cambio d'ora: due ore UTC che a Roma sono le 08 il 25/10 (non succede, ma job_runs fa da guardia)
+delete from job_runs where job = 'job_cert_expiry';
+select set_config('app.now', '2026-10-25 06:00+00', true);
+select job_cert_expiry();
+select set_config('app.now', '2026-10-25 07:00+00', true);
+select job_cert_expiry();
+select is((select count(*)::int from job_runs where job = 'job_cert_expiry' and run_key like '2026-10-25%'), 1, 'TC-377 [T-25] il 25/10 una sola esecuzione');
+
+-- ---------- TC-120 [T-25] job_backup_check ----------
+delete from notifications;
+insert into job_runs (job, run_key, ran_at) values ('backup', '2026-11-24', tt.utc('2026-11-24 18:00'));
+select tt.at('2026-11-26 10:00');
+select job_backup_check();
+select job_backup_check();
+select is(tt.notifs('backup_missing', 'Massimiliano'), 1, 'TC-120 [T-25] backup_missing agli admin, una volta sola quel giorno');
+select is(tt.notifs('backup_missing', 'Luca Testa'), 0, 'TC-120 [T-25] non agli operatori');
+
+-- ---------- TC-121 / TC-423 [T-25] job_cleanup_ops ----------
+delete from notifications;
+insert into notifications (profile_id, kind, created_at) values
+  (tt.uid('Luca Testa'), 'shift_assigned', tt.utc('2026-08-27 10:00')),   -- 91 giorni
+  (tt.uid('Luca Testa'), 'shift_changed', tt.utc('2026-08-29 10:00'));    -- 89 giorni
+insert into client_ops (client_op_id, profile_id, rpc, result, created_at) values
+  (gen_random_uuid(), tt.uid('Luca Testa'), 'punch_in', '{}', tt.utc('2026-10-26 10:00')),  -- 31 giorni
+  (gen_random_uuid(), tt.uid('Luca Testa'), 'punch_in', '{}', tt.utc('2026-10-28 10:00'));  -- 29 giorni
+select tt.at('2026-11-26 10:00');
+select job_cleanup_ops();
+select is((select array_agg(kind) from notifications), array['shift_changed'], 'TC-121 [T-25] cancellata solo quella di 91 giorni');
+select is((select count(*)::int from client_ops where created_at < tt.utc('2026-10-27 00:00')), 0, 'TC-423 [T-25] client_ops di 31 giorni cancellata');
+select is((select count(*)::int from client_ops where created_at > tt.utc('2026-10-27 00:00')), 1, 'TC-423 [T-25] quella di 29 giorni resta');
+
+-- ---------- TC-376 [T-25] pianificazione pg_cron ----------
+select is((select count(*)::int from cron.job where command ilike '%job_overtime%'), 1, 'TC-376 [T-25] job_overtime pianificato');
+select is((select count(distinct f)::int from unnest(array['job_overtime','job_cert_expiry','job_expense_reminder','job_end_request_reminder','job_swap_expiry',
+  'job_retention','job_cleanup_ops','job_storage_usage','job_backup_check']) f where exists(select 1 from cron.job where command ilike '%' || f || '%')), 9,
+  'TC-376 [T-25] un job pg_cron per ogni funzione job_*');
+select is((select schedule from cron.job where command ilike '%job_overtime%'), '*/10 * * * *', 'TC-376 [T-25] job_overtime ogni 10 min');
+select is((select schedule from cron.job where command ilike '%job_retention%'), '0 3 1 * *', 'TC-376 [T-25] job_retention il 1° del mese alle 03:00 UTC');
+
+select * from finish();
+rollback;
