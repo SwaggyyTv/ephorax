@@ -76,7 +76,11 @@ export function run(mode) {
     }
     const present = files.filter((f) => existsSync(f));
     if (!present.length) continue;
-    if (layer === 'unit' || layer === 'build' || layer === 'integ') sh('pnpm', ['exec', 'vitest', 'run', ...present]);
+    if (layer === 'build') {
+      // alcuni controlli leggono apps/mobile/dist (TC-260) e t01-build lo rifà: export prima, poi un file alla volta
+      if (present.some((f) => /t06-pwa/.test(f))) sh('pnpm', ['--filter', '@ephorax/mobile', 'web:build']);
+      sh('pnpm', ['exec', 'vitest', 'run', '--no-file-parallelism', ...present]);
+    } else if (layer === 'unit' || layer === 'integ') sh('pnpm', ['exec', 'vitest', 'run', ...present]);
     else if (layer === 'db') sh('pnpm', ['exec', 'supabase', 'test', 'db', ...present]);
     else if (layer === 'edge') sh('deno', ['test', '-A', '--no-check=remote', '--config', 'supabase/functions/deno.json', ...present]);
     else if (layer === 'e2e-admin')
