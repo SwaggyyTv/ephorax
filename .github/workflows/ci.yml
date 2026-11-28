@@ -27,6 +27,7 @@ jobs:
       - run: pnpm audit --audit-level high
       - run: node scripts/catalogo.mjs check || true # informativo finché la Parte B non è chiusa
       - run: node scripts/copertura.mjs
+      - run: node scripts/piano.mjs check
       - run: pnpm sql:check
       - name: Serve il database?
         id: need
@@ -62,6 +63,8 @@ jobs:
 
   maestro:
     needs: gate
+    # PIANO.md, CI: l'emulatore consuma molti minuti; solo su main e a mano
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
