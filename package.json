@@ -20,7 +20,7 @@
     "db:start": "supabase start",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
-    "db:types": "supabase gen types typescript --local > packages/shared/src/db.types.ts",
+    "db:types": "supabase gen types --lang typescript --schema public,graphql_public --log-level error > packages/shared/src/db.types.ts && prettier --ignore-path .gitignore --write packages/shared/src/db.types.ts",
     "db:seed-passwords": "node supabase/scripts/seed-passwords.mjs",
     "format": "prettier --write .",
     "sql:check": "node scripts/sql-check.mjs",
