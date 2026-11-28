@@ -167,6 +167,10 @@ create function tt.draft_of(p_shift uuid) returns jsonb language sql stable secu
   from shifts s where s.id = p_shift $$;
 create function tt.save_sql(p_draft jsonb, p_force boolean default false) returns text language sql immutable as
   $$ select format('select save_shift(p_draft => %L::jsonb, p_force => %L)', p_draft, p_force) $$;
+create function tt.report(p_name text, p_month date) returns uuid language sql stable security definer set search_path = public as
+  $$ select id from expense_reports where profile_id = tt.uid(p_name) and period_month = p_month $$;
+create function tt.exp(p_name text, p_category text) returns uuid language sql stable security definer set search_path = public as
+  $$ select id from expenses where profile_id = tt.uid(p_name) and category = p_category::expense_category order by created_at limit 1 $$;
 create function tt.sos_sql(p_at text, p_nopos boolean default false, p_op uuid default null, p_now text default null,
   p_offline boolean default false) returns text language sql stable as $$
   select format('send_sos(p_client_op_id => %L::uuid, p_lat => %s, p_lng => %s, p_accuracy_m => %s, '
