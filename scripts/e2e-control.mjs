@@ -88,6 +88,7 @@ const routes = {
   },
   'POST /reset': () => {
     execSync('pnpm exec supabase db reset && pnpm db:test-mode && pnpm db:seed-passwords', { cwd: ROOT, stdio: 'pipe' });
+    secrets.clear(); // il reset cancella i fattori MFA
     return { ok: true };
   },
   'POST /now': (q) => {
