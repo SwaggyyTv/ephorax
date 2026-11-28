@@ -98,11 +98,14 @@ jobs:
           arch: x86_64
           disk-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics
-          script: pnpm --filter @ephorax/mobile android:e2e:install && node scripts/test-gate.mjs --layer maestro
+          script: pnpm --filter @ephorax/mobile android:e2e:install && { node scripts/test-gate.mjs --layer maestro || bash scripts/maestro-diag.sh; }
       - if: failure() && steps.need.outputs.maestro == 'true'
         run: |
           find .maestro-out -name 'maestro.log' -exec tail -n 120 {} + || true
           find .maestro-out -name 'commands-*.json' -exec sh -c 'echo "== $1"; node -e "const c=require(process.argv[1]);for(const x of c){const s=x.metadata?.status;if(s!==\"COMPLETED\")console.log(s, JSON.stringify(x.command).slice(0,200), x.metadata?.error?.message??\"\")}" "$1"' _ {} \; || true
+      - if: failure() && steps.need.outputs.maestro == 'true'
+        uses: actions/upload-artifact@v5
+        with: { name: maestro-out, path: .maestro-out, retention-days: 3, include-hidden-files: true }
 
   all:
     if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
