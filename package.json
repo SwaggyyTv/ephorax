@@ -7,6 +7,8 @@
   },
   "type": "module",
   "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
     "lint": "eslint .",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
@@ -37,11 +39,13 @@
     "turbo": "^2.11.13",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "@ephorax/config": "workspace:*"
   },
   "workspaces": [
     "apps/*",
     "packages/*",
     "supabase"
-  ]
+  ],
+  "prettier": "@ephorax/config/prettier"
 }
