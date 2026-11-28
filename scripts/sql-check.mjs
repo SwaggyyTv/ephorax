@@ -1,14 +1,16 @@
 // Controllo di sintassi dei file SQL (test pgTAP, migrazioni) con il parser di Postgres: in locale non c'è un database (RISPOSTE B2).
+// Un file incluso che non esiste ancora (lo crea il suo ticket, es. supabase/scripts/export_person.sql) vale vuoto.
+// Un comando psql in fondo alla riga (\gset) viene tolto.
 // Le righe "\ir file" vengono sostituite dal file incluso; gli altri comandi psql vengono tolti.
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { parse } from 'libpg-query';
 
 const BS = String.fromCharCode(92);
 const expand = (f) =>
-  readFileSync(f, 'utf8')
+  (existsSync(f) ? readFileSync(f, 'utf8') : '')
     .split('\n')
-    .map((l) => (l.startsWith(BS + 'ir ') ? expand(resolve(dirname(f), l.slice(4).trim())) : l.startsWith(BS) ? '' : l))
+    .map((l) => (l.startsWith(BS + 'ir ') ? expand(resolve(dirname(f), l.slice(4).trim())) : l.startsWith(BS) ? '' : l.replace(/\\(gset|g)\s*$/, ';')))
     .join('\n');
 
 const dirs = process.argv.slice(2).length ? process.argv.slice(2) : ['supabase/tests', 'supabase/migrations', 'supabase'];
