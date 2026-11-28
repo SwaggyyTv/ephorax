@@ -40,7 +40,7 @@ function setPhoneClock(local) {
   const p = (n) => String(n).padStart(2, '0');
   const stamp = `${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}${p(d.getUTCHours())}${p(d.getUTCMinutes())}${d.getUTCFullYear()}.00`;
   try {
-    execSync('adb root', { stdio: 'ignore' });
+    // adb root si fa una volta prima di Maestro (android-e2e.sh install): qui riavvierebbe adbd e staccherebbe Maestro
     execSync('adb shell settings put global auto_time 0', { stdio: 'ignore' });
     execSync(`adb shell date -u ${stamp}`, { stdio: 'ignore' });
   } catch {

@@ -19,4 +19,6 @@ if [ "$step" = build ] || [ "$step" = all ]; then
 fi
 if [ "$step" = install ] || [ "$step" = all ]; then
   adb install -r "$APK"
+  # root per cambiare l'ora del telefono da /now (date -u); va fatto prima di Maestro perché riavvia adbd
+  adb root && adb wait-for-device
 fi
