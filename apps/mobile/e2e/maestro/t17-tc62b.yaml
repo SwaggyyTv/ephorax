@@ -1,0 +1,22 @@
+appId: ${MAESTRO_APP_ID}
+name: 'TC-62b [T-17] coda con 2 azioni → Esci → foglio → Resta'
+tags: [T-17]
+---
+- runFlow: { file: _lib/start.yaml, env: { NOW: "2026-11-26 07:40" } }
+- runFlow: { file: _lib/place.yaml, env: { PROJECT: VIP-A, M: "10" } }
+- runFlow: { file: _lib/login.yaml, env: { EMAIL: "${MAESTRO_EMAIL_DAVIDE}" } }
+- tapOn: { id: "tab-timbra" }
+- setAirplaneMode: enabled
+- tapOn: "Inizia turno.*"
+- runFlow: { file: _lib/now.yaml, env: { NOW: "2026-11-26 07:45" } }
+- tapOn: "Pausa"
+- assertVisible: { id: "queue-badge", text: "In coda: 2 azioni.*" }
+- tapOn: { id: "tab-altro" }
+- tapOn: "Esci"
+- assertVisible: 'Hai 2 azioni non ancora inviate\. Se esci adesso andranno perse\.'
+- assertVisible: "Esci comunque"
+- tapOn: "Resta"
+- assertNotVisible: "Hai 2 azioni non ancora inviate.*"
+- tapOn: { id: "tab-timbra" }
+- assertVisible: { id: "queue-badge", text: "In coda: 2 azioni.*" }
+- setAirplaneMode: disabled

@@ -4,8 +4,9 @@
 // Strati: unit, build, db, integ, edge, e2e-admin, pwa, maestro. Senza --layer: tutti quelli eseguibili qui.
 // Selezione per file (prefisso tNN- del ticket), mai con .skip.
 import { readFileSync, existsSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { tests, tickets } from '../sviluppo/catalogo-test.mjs';
+import { maestroEnv } from './e2e-control.mjs';
 
 export const LAYER_OF = (tipo, file) => {
   if (file.startsWith('supabase/tests/')) return 'db';
@@ -96,7 +97,14 @@ export function run(mode) {
         'test',
         ...present.map((f) => f.replace('apps/mobile/', '')),
       ]);
-    else if (layer === 'maestro') sh('maestro', ['test', ...present]);
+    else if (layer === 'maestro') {
+      // server di controllo (reset, orologio, posizione, codici TOTP) in un processo a parte: spawnSync blocca questo.
+      // Le variabili arrivano ai flussi come MAESTRO_* (Maestro le legge da sole), così non finiscono nel log.
+      const ctl = spawn(process.execPath, ['scripts/e2e-control.mjs'], { stdio: 'inherit' });
+      for (const [k, v] of Object.entries(maestroEnv())) process.env[`MAESTRO_${k}`] = v;
+      sh('maestro', ['test', ...present]);
+      ctl.kill();
+    }
   }
   console.log(failed ? `[${mode}] ${failed} strati rossi` : `[${mode}] verde`);
   process.exit(failed ? 1 : 0);

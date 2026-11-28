@@ -1,0 +1,16 @@
+appId: ${MAESTRO_APP_ID}
+name: 'TC-70 [T-06] admin: Altro → Sezione Operatore → schede da operatore'
+tags: [T-06]
+---
+- runFlow: { file: _lib/start.yaml, env: { NOW: "2026-11-26 07:40" } }
+- runFlow: { file: _lib/login.yaml, env: { EMAIL: "${MAESTRO_EMAIL_MASSIMILIANO}", ADMIN: "Massimiliano" } }
+- assertVisible: { id: "tab-pianifica" }
+- assertVisible: { id: "tab-approva" }
+- assertVisible: { id: "tab-ore" }
+- tapOn: { id: "tab-altro" }
+- assertVisible: 'Sei admin e anche operatore: scegli come usare l''app\.'
+- tapOn: "Operatore"
+- assertVisible: { id: "tab-turni" }
+- assertVisible: { id: "tab-timbra" }
+- assertVisible: { id: "tab-spese" }
+- assertNotVisible: { id: "tab-pianifica" }

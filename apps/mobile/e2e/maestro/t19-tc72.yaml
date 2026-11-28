@@ -1,0 +1,14 @@
+appId: ${MAESTRO_APP_ID}
+name: 'TC-72 [T-19] Passa il ruolo: chi ha chiesto di finire non compare'
+tags: [T-19]
+---
+- runFlow: { file: _lib/start.yaml, env: { NOW: "2026-11-26 07:40" } }
+- runFlow: { file: _lib/fixture.yaml, env: { NAME: marco-end-requested } }
+- runFlow: { file: _lib/login.yaml, env: { EMAIL: "${MAESTRO_EMAIL_GIULIA}" } }
+- tapOn: { id: "tab-servizio" }
+- scrollUntilVisible: { element: "Termina servizio" }
+- tapOn: "Termina servizio"
+- assertVisible: "Passa il ruolo di team leader"
+- tapOn: { id: "tl-select" }
+- assertVisible: "Luca Testa"
+- assertNotVisible: "Marco Polo"

@@ -1,0 +1,15 @@
+appId: ${MAESTRO_APP_ID}
+name: 'TC-69 [T-33] SOS rilasciato a 1 s: niente; 2 s: foglio'
+tags: [T-33]
+---
+- runFlow: { file: _lib/start.yaml, env: { NOW: "2026-11-26 07:40" } }
+- runFlow: { file: _lib/place.yaml, env: { PROJECT: VIP-A, M: "20" } }
+- runFlow: { file: _lib/login.yaml, env: { EMAIL: "${MAESTRO_EMAIL_LUCA}" } }
+- tapOn: { id: "tab-timbra" }
+# 1 s e via dal pulsante: annullato
+- swipe: { from: { id: "sos-button" }, direction: LEFT, duration: 1000 }
+- assertNotVisible: 'SOS inviato a team leader e admin\. Resta dove sei se puoi\.'
+# pressione lunga (oltre 2 s)
+- longPressOn: { id: "sos-button" }
+- assertVisible: 'SOS inviato a team leader e admin\. Resta dove sei se puoi\.'
+- assertVisible: "Chiama 112"

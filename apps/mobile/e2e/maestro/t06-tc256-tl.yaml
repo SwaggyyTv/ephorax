@@ -1,0 +1,10 @@
+appId: ${MAESTRO_APP_ID}
+name: 'TC-256 [T-06] Giulia TL di s3 aperto: Turni · Servizio · Timbra · Chat · Altro, si apre Timbra'
+tags: [T-06]
+---
+- runFlow: { file: _lib/start.yaml, env: { NOW: "2026-11-26 07:40" } }
+- runFlow: { file: _lib/login.yaml, env: { EMAIL: "${MAESTRO_EMAIL_GIULIA}" } }
+- assertVisible: { id: "tab-timbra", selected: true }
+- assertVisible: { id: "tab-servizio" }
+- assertNotVisible: { id: "tab-spese" }
+- assertVisible: { id: "timer" }

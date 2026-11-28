@@ -1,0 +1,4 @@
+# Sposta l'orologio (database e telefono) senza azzerare i dati. Variabile: NOW.
+appId: ${MAESTRO_APP_ID}
+---
+- runScript: { file: ctl.js, env: { CTL: "${MAESTRO_CTL}", P: "/now?at=${NOW}" } }

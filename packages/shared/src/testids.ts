@@ -27,6 +27,9 @@ export const TID = {
   teamRow: (name: string) => `team-row-${name}`,
   endRequestCard: (name: string) => `end-request-card-${name}`,
   outOfZoneCard: (name: string) => `oz-card-${name}`,
+  tlSelect: 'tl-select', // M-10 select del nuovo team leader
+  swapCandidate: (name: string) => `swap-candidate-${name}`, // M-04 riga del candidato
+  swapChoose: (name: string) => `swap-choose-${name}`, // M-04 pulsante Scegli del candidato
   // Turni (M-02, M-03)
   shiftCard: (shiftId: string) => `shift-card-${shiftId}`,
   swapBox: 'swap-box',

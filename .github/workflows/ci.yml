@@ -85,7 +85,7 @@ jobs:
         with:
           api-level: 34
           arch: x86_64
-          script: pnpm --filter mobile android:e2e && node scripts/test-gate.mjs --layer maestro
+          script: pnpm --filter @ephorax/mobile android:e2e && node scripts/test-gate.mjs --layer maestro
 
   all:
     if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'

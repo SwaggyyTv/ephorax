@@ -1,0 +1,18 @@
+appId: ${MAESTRO_APP_ID}
+name: 'TC-67 [T-30] invio dall''ultimo giorno; prima "Potrai inviarla dal 30 novembre"'
+tags: [T-30]
+---
+- runFlow: { file: _lib/start.yaml, env: { NOW: "2026-11-26 07:40" } }
+- runFlow: { file: _lib/login.yaml, env: { EMAIL: "${MAESTRO_EMAIL_LUCA}" } }
+- tapOn: { id: "tab-spese" }
+- scrollUntilVisible: { element: "Potrai inviarla dal 30 novembre" }
+- assertVisible: { text: "Invia nota spese di novembre", enabled: false }
+- runFlow: { file: _lib/now.yaml, env: { NOW: "2026-11-30 18:00" } }
+- stopApp
+- launchApp: { stopApp: false }
+- tapOn: { id: "tab-spese" }
+- scrollUntilVisible: { element: "Invia nota spese di novembre" }
+- tapOn: "Invia nota spese di novembre"
+- assertVisible: 'Dopo l''invio non potrai più modificare le righe, a meno che la nota venga rifiutata\.'
+- tapOn: "Invia al coordinatore"
+- assertVisible: 'Inviata .*\. Ora le righe non si modificano: aspetta la risposta\.'

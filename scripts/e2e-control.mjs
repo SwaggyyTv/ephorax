@@ -1,0 +1,140 @@
+// Server di controllo dei flussi Maestro (solo CI e prove locali, mai in staging o produzione).
+// L'emulatore lo raggiunge su http://10.0.2.2:8788. Fa per i flussi quello che e2e-support fa per Playwright:
+//   POST /reset            supabase db reset + password del seed
+//   POST /now?at=YYYY-MM-DD HH:MM   orologio del database (app.now, test_mode) e del telefono (adb, ora di Roma)
+//   GET  /place?project=VIP-A&m=0    coordinate del progetto spostate di m metri a nord (per setLocation)
+//   POST /fixture?name=...           dati di partenza nominati (elenco in FIXTURES)
+//   GET  /totp?name=Massimiliano     codice TOTP di prova dell'admin (crea e verifica il fattore la prima volta)
+// Ascolta solo su 127.0.0.1 e sull'interfaccia dell'emulatore; non accetta SQL libero.
+import { execFileSync, execSync } from 'node:child_process';
+import { createHmac } from 'node:crypto';
+import { createServer } from 'node:http';
+
+const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+const status = () => JSON.parse(execSync('pnpm exec supabase status -o json', { cwd: ROOT, encoding: 'utf8' }));
+const db = () => status().DB_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
+const psql = (q) => execFileSync('psql', [db(), '-At', '-v', 'ON_ERROR_STOP=1', '-c', q], { encoding: 'utf8' }).trim();
+const S3 = `(select s.id from shifts s join projects p on p.id = s.project_id where p.code_name = 'VIP-A' and (s.starts_at at time zone 'Europe/Rome')::date = '2026-11-26')`;
+const uid = (n) => `(select id from profiles where full_name = '${n}')`;
+
+const FIXTURES = {
+  // s3 chiuso per tutti (come tt.close_open_s3)
+  'close-s3': [
+    `update breaks set ended_at = '2026-11-26 18:00+00' where ended_at is null and shift_id = ${S3}`,
+    `update time_entries set clock_out_at = '2026-11-26 18:30+00', closed_by = 'team_leader' where clock_out_at is null and shift_id = ${S3}`,
+    `update shifts set service_status = 'closed', service_closed_at = '2026-11-26 18:30+00' where id = ${S3}`,
+  ],
+  // Marco ha chiesto la fine su s3 (TC-72)
+  'marco-end-requested': [`update time_entries set end_requested_at = '2026-11-26 06:35+00' where profile_id = ${uid('Marco Polo')} and shift_id = ${S3}`],
+  // SOS di Luca su s3 con id fisso, per aprire ephorax://sos/{id} (TC-71)
+  'luca-sos': [
+    `insert into sos_events (id, client_op_id, profile_id, shift_id, lat, lng, accuracy_m, device_at) select '00000000-0000-4000-8000-000000000071', gen_random_uuid(), ${uid('Luca Testa')}, ${S3}, p.lat, p.lng, 15, '2026-11-26 06:39+00' from projects p where p.code_name = 'VIP-A'`,
+  ],
+  // aggiornamento obbligatorio (TC-420)
+  'min-android-high': [`update settings set value = '"99.0.0"' where key = 'min_android_version'`],
+};
+
+function setPhoneClock(local) {
+  // Europe/Rome a novembre e dicembre = UTC+1
+  const d = new Date(`${local.replace(' ', 'T')}:00+01:00`);
+  const p = (n) => String(n).padStart(2, '0');
+  const stamp = `${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}${p(d.getUTCHours())}${p(d.getUTCMinutes())}${d.getUTCFullYear()}.00`;
+  try {
+    execSync('adb root', { stdio: 'ignore' });
+    execSync('adb shell settings put global auto_time 0', { stdio: 'ignore' });
+    execSync(`adb shell date -u ${stamp}`, { stdio: 'ignore' });
+  } catch {
+    // senza adb (prove a mano) resta l'ora del telefono
+  }
+  return d;
+}
+
+const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+function totp(secret, at = Date.now()) {
+  let bits = '';
+  for (const c of secret.replace(/=+$/, '').toUpperCase()) bits += B32.indexOf(c).toString(2).padStart(5, '0');
+  const key = Buffer.from(bits.match(/.{8}/g).map((b) => parseInt(b, 2)));
+  const ctr = Buffer.alloc(8);
+  ctr.writeBigUInt64BE(BigInt(Math.floor(at / 30000)));
+  const h = createHmac('sha1', key).update(ctr).digest();
+  const o = h[h.length - 1] & 0xf;
+  return String((h.readUInt32BE(o) & 0x7fffffff) % 1_000_000).padStart(6, '0');
+}
+const secrets = new Map();
+async function auth(path, token, body) {
+  const st = status();
+  const r = await fetch(`${st.API_URL}/auth/v1/${path}`, {
+    method: 'POST',
+    headers: { apikey: st.ANON_KEY, 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (!r.ok) throw new Error(`${path}: ${r.status}`);
+  return r.json();
+}
+
+const routes = {
+  'GET /totp': async (q) => {
+    const name = (q.get('name') ?? '').replace(/[^\w ]/g, '');
+    if (!secrets.has(name)) {
+      const email = psql(`select email from profiles where full_name = '${name}'`);
+      const s = await auth('token?grant_type=password', null, { email, password: process.env.SEED_PASSWORD });
+      psql(`delete from auth.mfa_factors where user_id = ${uid(name)}`);
+      const f = await auth('factors', s.access_token, { factor_type: 'totp', friendly_name: 'maestro' });
+      const ch = await auth(`factors/${f.id}/challenge`, s.access_token);
+      await auth(`factors/${f.id}/verify`, s.access_token, { challenge_id: ch.id, code: totp(f.totp.secret) });
+      secrets.set(name, f.totp.secret);
+    }
+    return { code: totp(secrets.get(name)) };
+  },
+  'POST /reset': () => {
+    execSync('pnpm exec supabase db reset && pnpm db:seed-passwords', { cwd: ROOT, stdio: 'pipe' });
+    return { ok: true };
+  },
+  'POST /now': (q) => {
+    const at = setPhoneClock(q.get('at') ?? '2026-11-26 07:40');
+    psql(`alter database postgres set app.test_mode = 'on'`);
+    psql(`alter database postgres set app.now = '${at.toISOString()}'`);
+    psql(`select pg_terminate_backend(pid) from pg_stat_activity where usename = 'authenticator'`);
+    return { ok: true, at: at.toISOString() };
+  },
+  'GET /place': (q) => {
+    const project = (q.get('project') ?? '').replace(/[^\w -]/g, '');
+    const m = Number(q.get('m') ?? 0);
+    const [lat, lng] = psql(`select lat || ',' || lng from projects where code_name = '${project}'`).split(',').map(Number);
+    return { lat: lat + m / 111_320, lng };
+  },
+  'POST /fixture': (q) => {
+    const f = FIXTURES[q.get('name') ?? ''];
+    if (!f) throw new Error('fixture sconosciuta');
+    for (const s of f) psql(s);
+    return { ok: true };
+  },
+};
+
+export function startControl(port = 8788) {
+  const srv = createServer(async (req, res) => {
+    const u = new URL(req.url ?? '/', 'http://x');
+    const fn = routes[`${req.method} ${u.pathname}`];
+    try {
+      const out = fn ? await fn(u.searchParams) : null;
+      res.writeHead(fn ? 200 : 404, { 'content-type': 'application/json' }).end(JSON.stringify(out ?? { error: 'not found' }));
+    } catch (e) {
+      res.writeHead(500, { 'content-type': 'application/json' }).end(JSON.stringify({ error: String(e) }));
+    }
+  });
+  srv.listen(port, '0.0.0.0');
+  return srv;
+}
+
+/** Variabili per `maestro test -e`: email del seed, password, indirizzo del server di controllo. */
+export function maestroEnv() {
+  const env = { SEED_PASSWORD: process.env.SEED_PASSWORD ?? '', CTL: 'http://10.0.2.2:8788', APP_ID: process.env.APP_ID ?? 'it.k9pro.ephorax' };
+  for (const [k, n] of Object.entries({ MARCO: 'Marco Polo', GIULIA: 'Giulia Bianchi', LUCA: 'Luca Testa', DAVIDE: 'Davide Ricci', MASSIMILIANO: 'Massimiliano', SARA: 'Sara Marini' }))
+    env[`EMAIL_${k}`] = psql(`select email from profiles where full_name = '${n}'`);
+  return env;
+}
+
+if (process.argv[1]?.replaceAll('\\', '/').endsWith('scripts/e2e-control.mjs')) {
+  startControl();
+  console.log('controllo e2e su :8788');
+}

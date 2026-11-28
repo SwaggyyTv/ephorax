@@ -1,0 +1,16 @@
+appId: ${MAESTRO_APP_ID}
+name: 'TC-62 [T-17] modalità aereo → Inizia turno → In coda: 1 → rete → coda vuota'
+tags: [T-17]
+---
+- runFlow: { file: _lib/start.yaml, env: { NOW: "2026-11-26 07:40" } }
+- runFlow: { file: _lib/place.yaml, env: { PROJECT: VIP-A, M: "10" } }
+- runFlow: { file: _lib/login.yaml, env: { EMAIL: "${MAESTRO_EMAIL_DAVIDE}" } }
+- tapOn: { id: "tab-timbra" }
+- setAirplaneMode: enabled
+- assertVisible: 'Sei offline: potrai timbrare lo stesso\.'
+- tapOn: "Inizia turno.*"
+- assertVisible: { id: "queue-badge", text: 'In coda: 1 azioni\. Partono appena torna la connessione\.' }
+- setAirplaneMode: disabled
+- extendedWaitUntil:
+    notVisible: { id: "queue-badge" }
+    timeout: 30000

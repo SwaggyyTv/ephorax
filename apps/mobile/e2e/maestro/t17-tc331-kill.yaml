@@ -1,0 +1,22 @@
+appId: ${MAESTRO_APP_ID}
+name: 'TC-331 [T-17] app uccisa con 2 azioni in coda: riapertura, coda ancora con 2, poi inviate'
+tags: [T-17]
+---
+- runFlow: { file: _lib/start.yaml, env: { NOW: "2026-11-26 07:40" } }
+- runFlow: { file: _lib/place.yaml, env: { PROJECT: VIP-A, M: "10" } }
+- runFlow: { file: _lib/login.yaml, env: { EMAIL: "${MAESTRO_EMAIL_DAVIDE}" } }
+- tapOn: { id: "tab-timbra" }
+- setAirplaneMode: enabled
+- tapOn: "Inizia turno.*"
+- runFlow: { file: _lib/now.yaml, env: { NOW: "2026-11-26 07:45" } }
+- tapOn: "Pausa"
+- assertVisible: { id: "queue-badge", text: "In coda: 2 azioni.*" }
+- killApp
+- launchApp: { stopApp: false }
+- tapOn: { id: "tab-timbra", optional: true }
+- assertVisible: { id: "queue-badge", text: "In coda: 2 azioni.*" }
+- setAirplaneMode: disabled
+- extendedWaitUntil:
+    notVisible: { id: "queue-badge" }
+    timeout: 30000
+- assertVisible: "In pausa"
