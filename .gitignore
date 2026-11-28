@@ -15,3 +15,5 @@ test-results/
 next-env.d.ts
 *.tsbuildinfo
 .wrangler/
+apps/mobile/android/
+apps/mobile/ios/

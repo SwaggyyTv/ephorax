@@ -4,5 +4,5 @@ import { Screen } from '../src/ui';
 
 export default function Tab() {
   const { t } = useTranslation();
-  return <Screen title={t('tabs.turni')} />;
+  return <Screen title={t('screens.turni.title')} />;
 }

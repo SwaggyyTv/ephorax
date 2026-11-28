@@ -9,7 +9,8 @@
     "dev": "expo start",
     "web:build": "expo export --platform web",
     "build:web": "expo export --platform web",
-    "preview": "wrangler dev --port 8081 --ip 127.0.0.1"
+    "preview": "wrangler dev --port 8081 --ip 127.0.0.1",
+    "android:e2e": "bash scripts/android-e2e.sh"
   },
   "dependencies": {
     "@ephorax/shared": "workspace:*",

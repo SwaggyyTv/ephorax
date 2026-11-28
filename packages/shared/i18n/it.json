@@ -245,5 +245,10 @@
     "admin": "Admin",
     "operator": "Operatore",
     "team_leader": "Team leader"
+  },
+  "screens": {
+    "turni": {
+      "title": "I miei turni"
+    }
   }
 }
