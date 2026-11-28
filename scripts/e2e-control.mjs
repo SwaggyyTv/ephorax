@@ -87,7 +87,7 @@ const routes = {
     return { code: totp(secrets.get(name)) };
   },
   'POST /reset': () => {
-    execSync('pnpm exec supabase db reset && pnpm db:seed-passwords', { cwd: ROOT, stdio: 'pipe' });
+    execSync('pnpm exec supabase db reset && pnpm db:test-mode && pnpm db:seed-passwords', { cwd: ROOT, stdio: 'pipe' });
     return { ok: true };
   },
   'POST /now': (q) => {

@@ -56,7 +56,7 @@ export function exec(cmd: string): void {
 }
 /** Torna al seed pulito (supabase db reset + password). Lento: una volta per file. */
 export function resetDb(): void {
-  execSync('pnpm exec supabase db reset && pnpm db:seed-passwords', { cwd: ROOT, stdio: 'pipe' });
+  execSync('pnpm exec supabase db reset && pnpm db:test-mode && pnpm db:seed-passwords', { cwd: ROOT, stdio: 'pipe' });
 }
 export const uid = (name: string) => sql<{ id: string }>(`select id from profiles where full_name = '${name.replace(/'/g, "''")}'`)[0]!.id;
 export const shiftId = (project: string, isoDay: string) =>
