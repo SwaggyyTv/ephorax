@@ -38,7 +38,7 @@ jobs:
       - run: node scripts/test-gate.mjs --layer unit
       - run: node scripts/test-gate.mjs --layer build
       - if: steps.need.outputs.db == 'true' || steps.need.outputs.edge == 'true' || steps.need.outputs.e2e == 'true'
-        run: pnpm exec supabase start -x studio,imgproxy,vector,logflare && pnpm db:seed-passwords
+        run: pnpm exec supabase start -x studio,imgproxy,vector,logflare && pnpm db:test-mode && pnpm db:seed-passwords
       - if: steps.need.outputs.db == 'true'
         run: node scripts/test-gate.mjs --layer db
       - if: steps.need.outputs.edge == 'true'
@@ -79,7 +79,7 @@ jobs:
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> $GITHUB_PATH
       - if: steps.need.outputs.maestro == 'true'
-        run: pnpm exec supabase start -x studio,imgproxy,vector,logflare && pnpm db:seed-passwords
+        run: pnpm exec supabase start -x studio,imgproxy,vector,logflare && pnpm db:test-mode && pnpm db:seed-passwords
       - if: steps.need.outputs.maestro == 'true'
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -100,7 +100,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - uses: denoland/setup-deno@v2
         with: { deno-version: v2.x }
-      - run: pnpm exec supabase start -x studio,imgproxy,vector,logflare && pnpm db:seed-passwords || true
+      - run: pnpm exec supabase start -x studio,imgproxy,vector,logflare && pnpm db:test-mode && pnpm db:seed-passwords || true
       - run: pnpm exec playwright install --with-deps chromium webkit || true
       - run: |
           node scripts/edge-env-test.mjs

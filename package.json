@@ -21,7 +21,8 @@
     "db:types": "supabase gen types typescript --local > packages/shared/src/db.types.ts",
     "db:seed-passwords": "node supabase/scripts/seed-passwords.mjs",
     "format": "prettier --write .",
-    "sql:check": "node scripts/sql-check.mjs"
+    "sql:check": "node scripts/sql-check.mjs",
+    "db:test-mode": "node scripts/db-test-mode.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",

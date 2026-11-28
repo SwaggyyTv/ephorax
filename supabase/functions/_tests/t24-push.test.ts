@@ -4,8 +4,8 @@ import { assert, assertEquals } from 'jsr:@std/assert@1';
 import { callFn, exec, FN_ENV, fakePushServer, sql, uid } from './_helpers.ts';
 
 Deno.test('TC-366 [T-24] push: senza header segreto 401; con header manda a Expo e Web Push, pushed_at, token non validi cancellati', async () => {
+  const luca = uid('Luca Testa'); // prima del server: se fallisce non resta una porta aperta
   const fake = fakePushServer();
-  const luca = uid('Luca Testa');
   try {
     exec(`delete from push_tokens where profile_id = '${luca}'`);
     exec(`insert into push_tokens (profile_id, token, platform) values
@@ -58,8 +58,8 @@ Deno.test('TC-366 [T-24] push: senza header segreto 401; con header manda a Expo
 });
 
 Deno.test('TC-366 [T-24] push: priorità alta per out_of_zone (11)', async () => {
-  const fake = fakePushServer();
   const giulia = uid('Giulia Bianchi');
+  const fake = fakePushServer();
   try {
     exec(`delete from push_tokens where profile_id = '${giulia}'`);
     exec(`insert into push_tokens (profile_id, token, platform) values ('${giulia}', 'ExponentPushToken[giulia-t24]', 'android')`);
