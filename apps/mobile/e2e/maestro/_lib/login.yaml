@@ -1,6 +1,12 @@
 # M-01 (e M-01b se ADMIN è il nome dell'admin). Variabili: EMAIL, ADMIN (facoltativa).
 appId: ${MAESTRO_APP_ID}
 ---
+# admin: il fattore TOTP deve esistere prima dell'accesso (il reset lo cancella), altrimenti M-01b chiede di configurarlo
+- runFlow:
+    when:
+      true: ${typeof ADMIN !== 'undefined' && ADMIN !== ''}
+    commands:
+      - runScript: { file: ctl.js, env: { CTL: "${MAESTRO_CTL}", P: "/totp?name=${ADMIN}", METHOD: GET } }
 # primo avvio lento sull'emulatore della CI (senza GPU): si aspetta M-01 fino a 60 s
 - extendedWaitUntil:
     visible: "Email"
