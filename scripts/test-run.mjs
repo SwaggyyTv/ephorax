@@ -81,7 +81,7 @@ export function run(mode) {
     else if (layer === 'e2e-admin')
       sh('pnpm', [
         '--filter',
-        'admin',
+        '@ephorax/admin',
         'exec',
         'playwright',
         'test',
@@ -90,7 +90,7 @@ export function run(mode) {
     else if (layer === 'pwa')
       sh('pnpm', [
         '--filter',
-        'mobile',
+        '@ephorax/mobile',
         'exec',
         'playwright',
         'test',
