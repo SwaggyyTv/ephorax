@@ -582,5 +582,47 @@
     "people": "{{names}} · Gestisci ›",
     "dogs": "{{names}} + {{dogs}} · Gestisci ›",
     "empty": "Nessun turno in questo giorno."
+  },
+  "location": {
+    "denied": "Posizione non disponibile. La timbratura sarà segnalata al team leader.",
+    "unavailable": "Posizione non disponibile",
+    "inZone": "In zona, a {{d}} m",
+    "outZone": "Fuori zona, a {{d}} m"
+  },
+  "timbra": {
+    "noShift": "Nessun turno adesso. Prossimo: {{project}}, {{day}} {{time}}.",
+    "nothing": "Niente in programma.",
+    "status": {
+      "in_service": "In servizio",
+      "idle": "Non iniziato",
+      "on_break": "In pausa"
+    },
+    "place": "Luogo",
+    "time": "Orario",
+    "tl": "Team leader",
+    "placeRadius": "{{luogo}}, raggio {{r}} m",
+    "notOpen": "Servizio non ancora aperto. Lo apre il team leader {{nome}}. Potrai timbrare subito dopo.",
+    "notOpenHint": "Se il team leader è già arrivato ma è senza rete, il servizio si apre appena il suo telefono si collega.",
+    "start": "Inizia turno",
+    "open": "Apri il servizio",
+    "offline": "Sei offline: potrai timbrare lo stesso.",
+    "ozBox": "Entrata segnalata fuori zona. Il team leader è stato avvisato e può correggerla.",
+    "endRequested": "Fine turno richiesta alle {{ora}}. In attesa che il team leader {{nome}} la confermi. Intanto il turno resta aperto.",
+    "endRequestedAdmin": "In attesa della conferma di un admin.",
+    "worked": "ore lavorate · pausa {{pausa}}",
+    "pause": "Pausa",
+    "resume": "Riprendi",
+    "end": "Fine turno",
+    "cancelEnd": "Annulla richiesta",
+    "addExpense": "Aggiungi una spesa",
+    "done": "Turno concluso. {{in}} → {{out}} · {{dur}}",
+    "doneSelf": "Fine turno confermata dal team leader",
+    "doneTl": "Chiuso dal team leader",
+    "report": "Report del turno",
+    "oz": {
+      "title": "Sei fuori dal punto di servizio",
+      "text": "Sei a {{d}} m. Se continui, la timbratura viene segnalata al team leader e registrata nel log. Potrà essere corretta.",
+      "confirm": "Timbra comunque"
+    }
   }
 }

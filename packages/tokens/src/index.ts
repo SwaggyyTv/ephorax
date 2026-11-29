@@ -59,6 +59,9 @@ export const typography: Record<string, TypeToken> = {
 
 export const fontFamilyWeb = '-apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", Roboto, system-ui, sans-serif';
 export const sheetHandle = { width: 36, height: 5, color: '#D1D1D6' } as const;
+/** 08 M-05: pulsante rotondo di Timbra (Inizia turno / Apri il servizio) e avatar. */
+export const punchButton = 176;
+export const avatarSize = 36;
 
 /** Testo di tokens.css: variabili chiare, scure con prefers-color-scheme. */
 /** Misure del pannello (09 Struttura comune; 10 Button, Modal). */
