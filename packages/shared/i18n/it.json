@@ -194,7 +194,8 @@
     "appName": "Ephorax",
     "save": "Salva",
     "saved": "Salvato",
-    "cancel": "Annulla"
+    "cancel": "Annulla",
+    "continue": "Continua"
   },
   "tabs": {
     "turni": "Turni",
@@ -326,7 +327,8 @@
         "driving_license": "Patente",
         "defensive_driving": "Guida difensiva",
         "k9": "Certificazione K9"
-      }
+      },
+      "k9Loss": "{{cane}} diventerà un cane del pool. Continuare?"
     },
     "impostazioni": {
       "tabs": {
@@ -345,6 +347,24 @@
       "resetMfa": "Azzera verifica in due passaggi",
       "resetMfaText": "Al prossimo accesso {{nome}} dovrà configurare di nuovo l'app di autenticazione.",
       "resetDone": "Verifica in due passaggi azzerata"
+    },
+    "cani": {
+      "new": "Nuovo cane",
+      "name": "Nome",
+      "ownership": "Proprietà",
+      "personal": "Personale",
+      "pool": "Pool",
+      "owner": "Proprietario",
+      "olfactory": "Olfattiva",
+      "noOlfactory": "Nessuna",
+      "patrol": "Patrol",
+      "protection": "Protezione",
+      "status": "Stato",
+      "primaryHandler": "Conduttore principale: {{name}}",
+      "handlers": "Conduttori: {{names}}",
+      "noHandlers": "Nessun conduttore",
+      "futureShifts": "Turni futuri: {{n}}",
+      "unavailable": "Attenzione: {{n}} turni con un cane non disponibile"
     }
   },
   "dogSkills": {

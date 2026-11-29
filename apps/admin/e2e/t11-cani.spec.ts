@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import { login, resetDb, setNow, SEED_NOW, shiftId, sql, t, TID, uid } from '../../../e2e-support';
 
 test.beforeEach(async ({ page }) => {
+  test.setTimeout(240_000); // db reset prima di ogni test: in locale può superare da solo i 60 s
   resetDb();
   await setNow(SEED_NOW, page);
   await login(page, 'Massimiliano', { mfa: true });

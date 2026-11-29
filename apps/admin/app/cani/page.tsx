@@ -1,7 +1,7 @@
-// A-07 (09). T-07: solo intestazione; il contenuto arriva con il suo ticket.
-import { t } from '@ephorax/shared';
-import { PageHead } from '../../src/Shell';
+'use client';
+// A-07 Cani e binomi (09). T-11.
+import { Cani } from '../../src/cani/Cani';
 
 export default function Page() {
-  return <PageHead title={t('admin.nav.cani')} />;
+  return <Cani />;
 }
