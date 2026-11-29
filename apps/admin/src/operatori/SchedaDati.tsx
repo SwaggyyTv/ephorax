@@ -19,6 +19,8 @@ export function SchedaDati({ op, types, dogs, self, onChanged }: { op: Operator;
   const [warn, setWarn] = useState<string | null>(null);
   const [name, setName] = useState(op.full_name);
   const [phone, setPhone] = useState(op.phone ?? '');
+  // Attivo segue subito il clic; se set-user-active rifiuta torna al valore del server
+  const [active, setActiveLocal] = useState(op.active);
   const [dates, setDates] = useState<Record<string, string>>(Object.fromEntries(op.certs.map((c) => [c.cert_code, c.expires_on ?? ''])));
   const labels = Object.fromEntries(types.map((c) => [c.code, c.label_it]));
   const held = new Set(op.certs.map((c) => c.cert_code));
@@ -30,24 +32,28 @@ export function SchedaDati({ op, types, dogs, self, onChanged }: { op: Operator;
   async function save(fn: () => Promise<unknown>) {
     setSaved(false);
     setErr(null);
-    if (!(await requireAal2())) return;
+    if (!(await requireAal2())) return false;
     try {
       await fn();
       setSaved(true);
       onChanged();
+      return true;
     } catch (x) {
       const m = (x as { message?: string }).message ?? '';
       setErr(errorText(/^[A-Z_]+$/.test(m) ? m : 'VALIDATION'));
+      return false;
     }
   }
 
   async function toggleActive(active: boolean) {
     setWarn(null);
+    setActiveLocal(active);
     if (!active) {
       const n = await countFutureShifts(op.id);
       if (n > 0) setWarn(t('admin.operatori.futureShifts', { n }));
     }
-    await save(() => callFn('set-user-active', { profile_id: op.id, active }));
+    const ok = await save(() => callFn('set-user-active', { profile_id: op.id, active }));
+    if (!ok) setActiveLocal(op.active);
   }
 
   const certTypes = types.filter((c) => c.code !== 'k9').sort((a, b) => rank(a.code) - rank(b.code) || a.code.localeCompare(b.code));
@@ -100,7 +106,7 @@ export function SchedaDati({ op, types, dogs, self, onChanged }: { op: Operator;
           </label>
         ) : null}
         <label className="check">
-          <input type="checkbox" checked={op.active} disabled={self} onChange={(e) => void toggleActive(e.target.checked)} />
+          <input type="checkbox" checked={active} disabled={self} onChange={(e) => void toggleActive(e.target.checked)} />
           {t('admin.operatori.active')}
         </label>
         <div className="hint">{self ? t('admin.operatori.lastAdmin') : t('admin.operatori.activeHint')}</div>
@@ -145,8 +151,12 @@ export function SchedaDati({ op, types, dogs, self, onChanged }: { op: Operator;
                   <input
                     type="date"
                     value={dates[c.code] ?? ''}
-                    onChange={(e) => setDates((x) => ({ ...x, [c.code]: e.target.value }))}
-                    onBlur={(e) => e.target.value && void save(() => setCert(op.id, c.code, true, e.target.value))}
+                    onChange={(e) => {
+                      // il campo data dà un valore solo quando la data è completa: si salva subito (al cambio campo)
+                      const v = e.target.value;
+                      setDates((x) => ({ ...x, [c.code]: v }));
+                      if (v) void save(() => setCert(op.id, c.code, true, v));
+                    }}
                   />
                 </label>
               ) : null}

@@ -25,8 +25,14 @@ Deno.serve(
     if (body.resend === true) {
       const { data: p } = await db.from('profiles').select('system_role').eq('email', email).maybeSingle();
       if (!p) throw new AppError('NOT_FOUND');
-      const { error } = await db.auth.admin.inviteUserByEmail(email, { redirectTo: redirectFor(p.system_role) });
-      if (error) throw new AppError('INVALID_STATE', { auth: error.message });
+      const redirectTo = redirectFor(p.system_role);
+      const { error } = await db.auth.admin.inviteUserByEmail(email, { redirectTo });
+      if (error) {
+        // chi ha già confermato l'account non può ricevere un invito (Auth: "already been registered"): riceve
+        // l'email per impostare la password, dallo stesso SMTP (scelta T-10, sviluppo/DECISIONI.md)
+        const { error: rErr } = await db.auth.resetPasswordForEmail(email, { redirectTo });
+        if (rErr) throw new AppError('INVALID_STATE', { auth: rErr.message });
+      }
       return ok({ resent: true });
     }
 
