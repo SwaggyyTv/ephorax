@@ -1,0 +1,27 @@
+/* Prototipo da buttare di T-08 punto 1 (TC-277): colori e misure dai token. */
+main {
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 24px 16px;
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--bg);
+}
+h1 {
+  font-size: 1.4rem;
+}
+button {
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: var(--radius-field);
+  background: var(--ink);
+  color: var(--on-ink);
+  font: 600 1rem var(--font);
+}
+pre {
+  white-space: pre-wrap;
+  word-break: break-all;
+  font-size: 0.8rem;
+  color: var(--muted);
+}

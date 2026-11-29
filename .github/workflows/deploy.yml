@@ -53,11 +53,16 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Migrazioni ed Edge Functions su staging
         if: steps.ok.outputs.go == 'true'
+        env:
+          VAPID_PUBLIC_KEY: ${{ secrets.STAGING_VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.STAGING_VAPID_PRIVATE_KEY }}
         run: |
           REF=$(node -e 'console.log(new URL(process.env.SB_URL).hostname.split(".")[0])')
           pnpm exec supabase link --project-ref "$REF"
           pnpm exec supabase db push --remote --yes --password "$SB_DB_PASSWORD"
-          for d in supabase/functions/*/; do n=$(basename "$d"); case "$n" in _*) ;; *) pnpm exec supabase functions deploy "$n" --yes;; esac; done
+          # i prototipi di T-08 (t08-*) solo qui: niente JWT (la pagina di prova non ha sessione), chiavi VAPID di staging
+          for d in supabase/functions/*/; do n=$(basename "$d"); case "$n" in _*) ;; t08-*) pnpm exec supabase functions deploy "$n" --no-verify-jwt --yes;; *) pnpm exec supabase functions deploy "$n" --yes;; esac; done
+          if [ -n "$VAPID_PUBLIC_KEY" ]; then pnpm exec supabase secrets set --yes VAPID_PUBLIC_KEY="$VAPID_PUBLIC_KEY" VAPID_PRIVATE_KEY="$VAPID_PRIVATE_KEY" T08_PROBE=on > /dev/null; fi
       - name: Pannello → ephorax-admin-staging
         if: steps.ok.outputs.go == 'true'
         env:
@@ -77,6 +82,9 @@ jobs:
           EXPO_PUBLIC_APK_URL: ${{ vars.APK_STAGING_URL }}
         run: |
           pnpm --filter @ephorax/mobile web:build
+          # pagina di prova delle push di T-08 (TC-277), solo su staging
+          cp apps/mobile/t08/prova-push.* apps/mobile/dist/
+          sed -i "s#__FN_URL__#${EXPO_PUBLIC_SUPABASE_URL%/}/functions/v1/t08-push-probe#" apps/mobile/dist/prova-push.js
           pnpm --filter @ephorax/mobile exec wrangler deploy --env staging
       - name: Admin di prova di staging
         if: steps.ok.outputs.go == 'true' && inputs.setup_admin
@@ -104,21 +112,19 @@ jobs:
       ADMIN_STAGING_URL: https://ephorax-admin-staging.k9pro.workers.dev
       ADMIN_BASE_URL: https://ephorax-admin-staging.k9pro.workers.dev
     steps:
-      - id: ok
-        run: |
-          if [ -z "$STAGING_ADMIN_TOTP" ] || [ -z "$STAGING_ADMIN_EMAIL" ]; then echo "::warning::TC-273 saltato: mancano STAGING_ADMIN_EMAIL / STAGING_ADMIN_TOTP"; echo "go=false" >> $GITHUB_OUTPUT; else echo "go=true" >> $GITHUB_OUTPUT; fi
-      - if: steps.ok.outputs.go == 'true'
-        uses: actions/checkout@v5
-      - if: steps.ok.outputs.go == 'true'
-        uses: pnpm/action-setup@v4
-      - if: steps.ok.outputs.go == 'true'
-        uses: actions/setup-node@v5
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
         with: { node-version: 22, cache: pnpm }
-      - if: steps.ok.outputs.go == 'true'
+      - name: TC-279 (intestazioni e CSP sul Worker) e TC-273 (login admin con MFA)
+        env:
+          ADMIN_WORKERS_TEST_URL: https://ephorax-admin-staging.k9pro.workers.dev/
         run: |
           pnpm install --frozen-lockfile
           pnpm exec playwright install --with-deps chromium
-          pnpm --filter @ephorax/admin exec playwright test e2e/t07-staging.spec.ts
+          specs="e2e/t08-workers.spec.ts"
+          if [ -z "$STAGING_ADMIN_TOTP" ] || [ -z "$STAGING_ADMIN_EMAIL" ]; then echo "::warning::TC-273 saltato: mancano STAGING_ADMIN_EMAIL / STAGING_ADMIN_TOTP"; else specs="$specs e2e/t07-staging.spec.ts"; fi
+          pnpm --filter @ephorax/admin exec playwright test $specs
 
   production:
     # solo con un tag v*, che si crea solo dopo il sì di Andrea (PROMPT; docs/02 Rilascio)
@@ -143,7 +149,7 @@ jobs:
           REF=$(node -e 'console.log(new URL(process.env.SB_URL).hostname.split(".")[0])')
           pnpm exec supabase link --project-ref "$REF"
           pnpm exec supabase db push --remote --yes --password "$SB_DB_PASSWORD"
-          for d in supabase/functions/*/; do n=$(basename "$d"); case "$n" in _*) ;; *) pnpm exec supabase functions deploy "$n" --yes;; esac; done
+          for d in supabase/functions/*/; do n=$(basename "$d"); case "$n" in _*|t08-*) ;; *) pnpm exec supabase functions deploy "$n" --yes;; esac; done
       - name: Pannello → ephorax-admin
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_PROD_URL }}
