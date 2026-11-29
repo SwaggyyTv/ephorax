@@ -1,11 +1,16 @@
 # CI di Ephorax (PROMPT Parte B punto 4; docs/02 Rilascio; docs/15 Controlli in CI).
 # Minuti limitati su repository privato: a ogni push lint, typecheck, unit e build; i test del ticket (db, edge, e2e)
 # solo a mano (workflow_dispatch, alla chiusura del ticket: durante il lavoro girano in locale con Docker);
-# test:all solo su main e a mano. Scelta di Andrea del 29/11/2026.
+# test:all solo su main e a mano con all=true. Scelta di Andrea del 29/11/2026.
 name: ci
 on:
   push:
   workflow_dispatch:
+    inputs:
+      all:
+        description: 'Anche test:all (40 min)'
+        type: boolean
+        default: false
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -116,7 +121,7 @@ jobs:
         with: { name: maestro-out, path: .maestro-out, retention-days: 3, include-hidden-files: true }
 
   all:
-    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    if: github.ref == 'refs/heads/main' || inputs.all
     runs-on: ubuntu-latest
     timeout-minutes: 40
     continue-on-error: true # PROMPT Parte B punto 4: può restare rosso fino alla fine

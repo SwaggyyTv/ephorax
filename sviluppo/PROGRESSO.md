@@ -1,10 +1,11 @@
 # Progresso
 
 **Parte:** D · Il codice (B chiusa il 28/11, C chiusa il 28/11)
-**Ticket:** T-01…T-08 fatti (T-08: mancano le prove di Andrea, vedi sotto); prossimo T-10
+**Ticket:** T-01…T-08 e T-10 fatti (T-08: mancano le prove di Andrea, vedi sotto); prossimo T-11
 **Aggiornato:** 2026-11-29
 
 ## Ultimo passo fatto
+- T-10 (29/11): 0004 (registro `master.updated` dal trigger, `revoke_user_sessions`), Edge Functions invite-user, set-user-active, reset-mfa; pannello A-05, A-06, A-13 Utenti; telefono M-28, M-20. D-42 decisa da Andrea (test corretti). Resend a chi ha già confermato → email per la password (da confermare). CI: test del ticket solo a mano (`gh workflow run ci.yml --ref t-xx`), in locale con Docker un file alla volta (memoria del PC).
 - T-08 (29/11): Web Push con sola Web Crypto (TC-275), PDF pdf-lib 30 scontrini in 77–192 ms (TC-276), TC-279 verde su staging, `backup.yml` + `scripts/backup/` (ripristino provato in locale su progetto vuoto). Pagina `/prova-push` e funzione `t08-push-probe` su staging. **Aspettano Andrea**: TC-277 (iPhone), TC-278 (Firebase/EAS), TC-280 (SMTP Aruba), TC-281 (R2 con carta): passi in `PER-ANDREA.md`. D-40, D-41 da confermare.
 - T-07 fatto (29/11): pannello statico (login, MFA con QR, blocco operatori, barra laterale, menu sotto 1024 px), `_headers` e Worker di D-24 per pannello e PWA, `deploy.yml` (main → staging, tag v* → produzione). Staging online: Supabase `ephorax-staging` (hjctzfwgwohsslaoilbx, Irlanda, org BRNDStudio), `ephorax-admin-staging` e `ephorax-app-staging.k9pro.workers.dev`. TC-273 verde su staging. Scelte D-38, D-39 da confermare.
 - T-06 fatto (29/11): app mobile (sessione, M-00, M-01, M-01b, schede per ruolo, Altro con Sezione, PWA con manifest, sw.js, _headers, Worker di soli asset). Gate e Maestro verdi (TC-70, 255, 256 su emulatore). Maestro in CI: APK prima dell'emulatore, server di controllo su 127.0.0.1, `adb root` una volta prima dei flussi. Scelte D-33…D-37 da confermare.
@@ -16,10 +17,9 @@
 - Parte B: run di CI del 28/11 letto. Ogni strato fallisce per il motivo giusto (non implementato, tabelle, file o app mancanti). Corretti due problemi dei test: permesso su `app.test_mode` (`pnpm db:test-mode`) e server finto delle push lasciato aperto (T-24). Merge "Parte B: test".
 - Parte C: `sviluppo/PIANO.md` generato da `node scripts/piano.mjs` (docs/14 + catalogo + `sviluppo/piano-dati.mjs` per dipendenze e rischi); 33 ticket, 350 test, ognuno in un solo ticket. `piano.mjs check` nel gate.
 - CI: Maestro solo su `main` e a mano (minuti).
-- Attenzione: TC-207 in locale scrive l'errore di `supabase gen types` in `packages/shared/src/db.types.ts` (non c'è Docker): cancellarlo.
 
 ## Prossimo passo
-T-10 su un ramo `t-10`: anagrafiche, operatori e certificazioni.
+T-11 su un ramo `t-11` (ordine di docs/14).
 
 ## Ambiente (provato il 2026-11-27, PC Windows 11 di Andrea, F:\Ephorax)
 | Cosa | Esito |
