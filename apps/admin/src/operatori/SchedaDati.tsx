@@ -5,6 +5,7 @@
 import { errorText, t } from '@ephorax/shared';
 import { useState } from 'react';
 import { useAuth } from '../auth';
+import { Modal } from '../ui/Modal';
 import { certLabel } from './CertChip';
 import { callFn, countFutureShifts, setCert, setPersonalDog, updateProfile, type CertType, type Dog, type Operator } from './data';
 
@@ -17,6 +18,8 @@ export function SchedaDati({ op, types, dogs, self, onChanged }: { op: Operator;
   const [saved, setSaved] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [warn, setWarn] = useState<string | null>(null);
+  // R-81: togliere il K9 a chi ha un cane personale chiede conferma ("Max diventerà un cane del pool. Continuare?")
+  const [k9Confirm, setK9Confirm] = useState(false);
   const [name, setName] = useState(op.full_name);
   const [phone, setPhone] = useState(op.phone ?? '');
   // Attivo segue subito il clic; se set-user-active rifiuta torna al valore del server
@@ -89,7 +92,14 @@ export function SchedaDati({ op, types, dogs, self, onChanged }: { op: Operator;
           {t('admin.operatori.worksShifts')}
         </label>
         <label className="check">
-          <input type="checkbox" checked={held.has('k9')} onChange={(e) => void save(() => setCert(op.id, 'k9', e.target.checked, null))} />
+          <input
+            type="checkbox"
+            checked={held.has('k9') && !k9Confirm}
+            onChange={(e) => {
+              if (!e.target.checked && ownDog) return setK9Confirm(true);
+              void save(() => setCert(op.id, 'k9', e.target.checked, null));
+            }}
+          />
           {t('admin.operatori.k9Operator')}
         </label>
         {held.has('k9') ? (
@@ -164,6 +174,26 @@ export function SchedaDati({ op, types, dogs, self, onChanged }: { op: Operator;
           );
         })}
       </section>
+      {k9Confirm && ownDog ? (
+        <Modal title={t('admin.operatori.k9Operator')} onClose={() => setK9Confirm(false)}>
+          <p>{t('admin.operatori.k9Loss', { cane: ownDog.name })}</p>
+          <div className="modal-actions">
+            <button className="btn btn-secondary" type="button" onClick={() => setK9Confirm(false)}>
+              {t('common.cancel')}
+            </button>
+            <button
+              className="btn btn-primary"
+              type="button"
+              onClick={() => {
+                // il cane passa al pool nel trigger sync_is_k9 (R-81)
+                void save(() => setCert(op.id, 'k9', false, null)).then(() => setK9Confirm(false));
+              }}
+            >
+              {t('common.continue')}
+            </button>
+          </div>
+        </Modal>
+      ) : null}
       <div className="save-state" aria-live="polite">
         {saved ? t('common.saved') : null}
         {err ? <span className="error">{err}</span> : null}
