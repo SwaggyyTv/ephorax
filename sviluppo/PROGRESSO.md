@@ -1,10 +1,11 @@
 # Progresso
 
 **Parte:** D · Il codice (B chiusa il 28/11, C chiusa il 28/11)
-**Ticket:** T-01…T-05 fatti; prossimo T-06
-**Aggiornato:** 2026-11-28
+**Ticket:** T-01…T-06 fatti; prossimo T-07
+**Aggiornato:** 2026-11-29
 
 ## Ultimo passo fatto
+- T-06 fatto (29/11): app mobile (sessione, M-00, M-01, M-01b, schede per ruolo, Altro con Sezione, PWA con manifest, sw.js, _headers, Worker di soli asset). Gate e Maestro verdi (TC-70, 255, 256 su emulatore). Maestro in CI: APK prima dell'emulatore, server di controllo su 127.0.0.1, `adb root` una volta prima dei flussi. Scelte D-33…D-37 da confermare.
 - T-05 fatto (28/11): regole pure (time, zone, conflicts), formattatori Europe/Rome, token + tokens.css, it.json (errori 07, notifiche 11, avvisi R-11, stati cane), schemi zod di tutte le RPC. 72 unit verdi. Scelte D-33…D-35 da confermare.
 - T-03 e T-04 fatti insieme (28/11; i test di T-03 usano il seed): `0002_rls.sql` (funzioni di supporto, guard_profile_update con LAST_ADMIN, RLS, privilegi, bucket), `0003_rpc.sql` (assert_active_user, assert_admin, shift_history; save_shift/request_leave/decide_leave solo controlli → NOT_IMPLEMENTED fino a T-13/T-20), `seed.sql`, `db:seed-passwords`. 284 pgTAP, TC-207, TC-240, TC-424 verdi.
 - T-02 fatto (28/11): `0001_schema.sql` (SQL di docs/04 copiato + `app_now`, `app_today`, trigger di integrità; guard/audit con T-10, archive_on_approve con T-31b). 92 pgTAP e TC-207 verdi in CI. `db:types` formatta con Prettier (la CLI 3 non lo fa).
@@ -16,7 +17,7 @@
 - Attenzione: TC-207 in locale scrive l'errore di `supabase gen types` in `packages/shared/src/db.types.ts` (non c'è Docker): cancellarlo.
 
 ## Prossimo passo
-T-06 su un ramo `t-06`: scheletro app mobile (Expo Router, client Supabase, TanStack Query, tema dai token, componenti base, M-01 Login, PWA).
+T-07 su un ramo `t-07`: scheletro pannello admin (export statico, wrangler, _headers, barra laterale, login con MFA e QR, blocco operatori). Test già letti.
 
 ## Ambiente (provato il 2026-11-27, PC Windows 11 di Andrea, F:\Ephorax)
 | Cosa | Esito |
@@ -25,7 +26,7 @@ T-06 su un ramo `t-06`: scheletro app mobile (Expo Router, client Supabase, TanS
 | pnpm | `npx pnpm@9` → 9.15.9 ok; `pnpm` non è nel PATH |
 | Supabase CLI | `npx supabase` → 3.4.0 ok |
 | Deno | `npx deno` → 2.9.6 ok |
-| Docker | **non disponibile** (virtualizzazione spenta nel BIOS) |
+| Docker | 29.9.3 ok dal 29/11 (virtualizzazione attivata da Andrea): da provare `supabase start` in locale |
 | gh | ok, autenticato (scope workflow); repo privato SwaggyyTv/ephorax |
 | Maestro / emulatore | solo in CI |
 
@@ -33,8 +34,7 @@ Strategia: DB, Edge Functions, e2e, Maestro, EAS in GitHub Actions; in locale li
 Attenzione agli strumenti: in Bash i `\\` dentro gli heredoc diventano `\` e `String.replace` interpreta `$$`: per testi con barre o dollari usare Write o Edit.
 
 ## Test
-Gate: T-01…T-05 verdi. `test:all`: rosso come deve. Catalogo e piano: ok.
+Gate: T-01…T-06 verdi, Maestro compreso. `test:all`: rosso come deve. Catalogo e piano: ok.
 
 ## Aspetta Andrea
-- Facoltativo: virtualizzazione nel BIOS, per avere Docker e `supabase start` in locale.
 - Accessi elencati in `PER-ANDREA.md`, quando arriviamo ai ticket che li usano.
