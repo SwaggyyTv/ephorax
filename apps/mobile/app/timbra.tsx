@@ -1,18 +1,20 @@
 // Scheda Timbra (08 M-05) e foglio fuori zona (M-06). Turno corrente secondo R-20; il TL apre il servizio con la sua
 // entrata, gli altri aspettano (R-21, si sblocca con Realtime); chip di zona calcolato sul telefono, il server decide
-// (R-22, R-23); timer di R-02/R-04; Pausa e Riprendi (R-25). Coda offline con T-17, fine turno con T-18, spese con
-// T-20, SOS con T-24. T-16, TC-60, TC-61, TC-63, TC-321.
-import { breakMinutes, errorText, formatDuration, formatRome, formatTimer, inZone, TID, workMinutes } from '@ephorax/shared';
+// (R-22, R-23); timer di R-02/R-04; Pausa e Riprendi (R-25). Ogni azione passa dalla coda (12 regola 1, T-17): lo stato
+// mostrato è cache del server + azioni in coda (regola 2), con il badge "In coda" e il riquadro rosso dei rifiuti.
+// Fine turno con T-18, spese con T-20, SOS con T-24. T-16, TC-60, TC-61, TC-63, TC-321; T-17, TC-62, TC-62b, TC-330.
+import { errorText, formatDuration, formatRome, formatTimer, inZone, TID } from '@ephorax/shared';
 import { avatarSize, punchButton, radius } from '@ephorax/tokens';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 import { useAuth } from '../src/auth';
-import { useOnline } from '../src/online';
+import { timbraState } from '../src/offline/optimistic';
+import { useOffline } from '../src/offline/OfflineProvider';
 import { supabase } from '../src/supabase';
-import { breakAction, loadTimbra, punchIn, RpcError, type TimbraData } from '../src/timbra/data';
+import { timbraKey, timbraQuery, type TimbraData } from '../src/timbra/data';
 import { useFix } from '../src/timbra/geo';
 import { useTheme } from '../src/theme';
 import { Button, Card, Screen, Sheet, T, typeStyle } from '../src/ui';
@@ -33,15 +35,16 @@ export default function Timbra() {
   const qc = useQueryClient();
   const { profile } = useAuth();
   const me = profile?.id ?? '';
-  const online = useOnline();
+  const off = useOffline();
+  const online = off.online;
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     // M-05: il timer si aggiorna ogni 30 s
     const id = setInterval(() => setNow(new Date()), 30_000);
     return () => clearInterval(id);
   }, []);
-  const key = ['timbra', me];
-  const q = useQuery({ queryKey: key, queryFn: () => loadTimbra(me), enabled: !!me });
+  const key = timbraKey(me);
+  const q = useQuery({ queryKey: key, enabled: !!me, queryFn: () => timbraQuery(me) });
   const data: TimbraData | undefined = q.data;
   const shift = data?.shift ?? null;
   const entry = data?.entry ?? null;
@@ -64,7 +67,24 @@ export default function Timbra() {
     };
   }, [me, shift?.id]);
 
-  const before = !!shift && !entry;
+  useEffect(() => {
+    if (shift) off.setShiftWindow(shift.id, shift.starts_at, shift.ends_at);
+  }, [shift, off]);
+  const mineQueued = off.queued.filter((r) => !shift || r.shift_id === shift.id || r.shift_id === null);
+  const st = timbraState(
+    entry && shift
+      ? {
+          shiftId: shift.id,
+          clockInAt: entry.clock_in_at,
+          clockOutAt: entry.clock_out_at,
+          endRequestedAt: entry.end_requested_at,
+          breaks: entry.breaks.map((b) => ({ startedAt: b.started_at, endedAt: b.ended_at })),
+        }
+      : null,
+    mineQueued,
+    now.getTime(),
+  );
+  const before = !!shift && st.status === 'idle';
   const geo = useFix(before);
   const zone = shift ? inZone(geo.fix, shift.place, shift.place.radius) : null;
   const iAmTl = !!shift && shift.tl?.id === me;
@@ -86,17 +106,26 @@ export default function Timbra() {
         setOz({ at, d: local.distance });
         return;
       }
-      await punchIn(shift.id, at, fix, confirm);
+      const r = await off.enqueue(
+        'punch_in',
+        shift.id,
+        {
+          p_lat: fix?.lat ?? null,
+          p_lng: fix?.lng ?? null,
+          p_accuracy_m: fix?.accuracy ?? null,
+          p_confirm_out_of_zone: confirm,
+          p_mocked: fix?.mocked ?? false,
+        },
+        at,
+      );
       setOz(null);
-      refresh();
-    } catch (x) {
-      if (x instanceof RpcError && x.code === 'VALIDATION' && x.detail?.out_of_zone) {
+      if (r?.kind === 'business' && r.code === 'VALIDATION' && r.detail?.out_of_zone) {
         // il server ha deciso fuori zona (R-22): stesso foglio, poi si richiama con la conferma
-        setOz({ at, d: typeof x.detail.distance_m === 'number' ? x.detail.distance_m : null });
-      } else {
-        setErr(errorText(x instanceof RpcError ? x.code : 'INTERNAL'));
-        if (x instanceof RpcError) refresh();
+        setOz({ at, d: typeof r.detail.distance_m === 'number' ? r.detail.distance_m : null });
       }
+      refresh();
+    } catch {
+      setErr(errorText('INTERNAL'));
     } finally {
       setBusy(false);
     }
@@ -106,22 +135,25 @@ export default function Timbra() {
     setBusy(true);
     setErr(null);
     try {
-      await breakAction(rpc, shift.id, new Date());
+      await off.enqueue(rpc, shift.id, {});
       refresh();
-    } catch (x) {
-      setErr(errorText(x instanceof RpcError ? x.code : 'INTERNAL'));
+    } catch {
+      setErr(errorText('INTERNAL'));
     } finally {
       setBusy(false);
     }
   }
 
-  const openBreak = entry?.breaks.find((b) => !b.ended_at);
-  const status = !entry ? 'idle' : openBreak ? 'on_break' : 'in_service';
+  const onBreak = st.status === 'on_break';
+  const status = st.status === 'idle' ? 'idle' : onBreak ? 'on_break' : 'in_service';
   const dot = status === 'in_service' ? c.ok : status === 'on_break' ? c.warn : c.muted;
-  const breaks = (entry?.breaks ?? []).map((b) => ({ startedAt: new Date(b.started_at), endedAt: b.ended_at ? new Date(b.ended_at) : null }));
-  const end = entry?.clock_out_at ? new Date(entry.clock_out_at) : now;
-  const worked = entry ? workMinutes({ clockInAt: new Date(entry.clock_in_at), clockOutAt: entry.clock_out_at ? new Date(entry.clock_out_at) : null }, breaks, end) : 0;
-  const paused = entry ? breakMinutes(breaks, end) : 0;
+  const worked = st.workedMs / 60_000;
+  const paused = st.pausedMs / 60_000;
+  const working = st.status === 'in_service' || st.status === 'on_break' || st.status === 'end_requested';
+  // 12: sulla PWA il sincronizzatore gira solo con l'app aperta, quindi il testo ricorda di aprirla
+  const queuedText = Platform.OS === 'web' ? t('timbra.queuedPwa', { n: off.queued.length }) : t('timbra.queued', { n: off.queued.length });
+  const failedCode = off.failed[0]?.error_code;
+  const failedText = failedCode ? t('timbra.failed', { testo: errorText(failedCode).replace(/[.]$/, '') }) : null;
 
   const header = (
     <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
@@ -235,9 +267,25 @@ export default function Timbra() {
         </T>
       ) : null}
 
-      {entry && !entry.clock_out_at ? (
+      {off.queued.length ? (
+        <View testID={TID.queueBadge} style={{ backgroundColor: c['warn-soft'], borderRadius: radius.card, padding: 14 }}>
+          <T v="footnote" color={c.warn}>
+            {queuedText}
+          </T>
+        </View>
+      ) : null}
+      {failedText ? (
+        <View testID={TID.failedOpsBox} style={{ backgroundColor: c['bad-soft'], borderRadius: radius.card, padding: 14, gap: 8 }}>
+          <T v="footnote" color={c.bad}>
+            {failedText}
+          </T>
+          <Button kind="secondary" label={t('timbra.ack')} onPress={() => void off.ack()} />
+        </View>
+      ) : null}
+
+      {working ? (
         <View style={{ gap: 12 }}>
-          {entry.out_of_zone ? (
+          {entry?.out_of_zone ? (
             <View testID={TID.outOfZoneBox} style={{ backgroundColor: c['warn-soft'], borderRadius: radius.card, padding: 14 }}>
               <T v="footnote" color={c.warn}>
                 {t('timbra.ozBox')}
@@ -256,9 +304,9 @@ export default function Timbra() {
             <View style={{ flex: 1 }}>
               <Button
                 kind="secondary"
-                label={openBreak ? t('timbra.resume') : t('timbra.pause')}
-                disabled={busy || !!entry.end_requested_at}
-                onPress={() => void doBreak(openBreak ? 'end_break' : 'start_break')}
+                label={onBreak ? t('timbra.resume') : t('timbra.pause')}
+                disabled={busy || st.status === 'end_requested'}
+                onPress={() => void doBreak(onBreak ? 'end_break' : 'start_break')}
               />
             </View>
             <View style={{ flex: 1 }}>
@@ -269,7 +317,7 @@ export default function Timbra() {
         </View>
       ) : null}
 
-      {entry?.clock_out_at ? (
+      {entry?.clock_out_at && st.status === 'done' ? (
         <Card tone="ok">
           <T>
             {t('timbra.done', {

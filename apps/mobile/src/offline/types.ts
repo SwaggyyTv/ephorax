@@ -40,6 +40,6 @@ export interface OfflineStore {
 export type RpcOutcome =
   | { kind: 'ok'; data: unknown }
   | { kind: 'rejected'; error: string } // { ok: false, error } (07 regola 8b)
-  | { kind: 'business'; code: string } // P0001 con message = CODE
+  | { kind: 'business'; code: string; detail?: Record<string, unknown> | null } // P0001 con message = CODE
   | { kind: 'network' }
   | { kind: 'server'; status: number }; // 5xx

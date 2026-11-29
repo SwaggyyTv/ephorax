@@ -1,10 +1,16 @@
 // Sessione, profilo, MFA e sezione (08 Avvio, M-01, M-01b, Navigazione; 15 Accesso).
+import NetInfo from '@react-native-community/netinfo';
+import { kv } from './offline/db';
+import { offlineStore } from './offline/shared';
+import { logout } from './offline/sync';
 import { STORAGE_KEYS } from '@ephorax/shared';
 import type { Session } from '@supabase/supabase-js';
+import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 import type { Section } from './nav';
 import { supabase } from './supabase';
+import { timbraKey, timbraQuery } from './timbra/data';
 
 export interface Profile {
   id: string;
@@ -70,19 +76,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [hasFactor, setHasFactor] = useState(false);
   const [mfaPrompt, setMfaPrompt] = useState(false);
   const [section, setSection] = useState<Section>('operator');
+  const qc = useQueryClient();
 
   /** Carica profilo e stato MFA della sessione e sceglie sezione e M-01b. */
   const enter = useCallback(async (s: Session) => {
     // errore temporaneo del server (503 mentre PostgREST si ricollega, rete assente): si riprova qualche volta
     // prima di trattare il profilo come mancante (T-15, TC-263)
+    // senza rete vale il profilo dell'ultima apertura (12: l'app si apre offline, T-17)
     let p: unknown = null;
-    for (let i = 0; i < 6; i++) {
+    let loaded = false;
+    const offline = (await NetInfo.fetch().catch(() => null))?.isConnected === false;
+    for (let i = 0; i < (offline ? 0 : 6); i++) {
       const r = await supabase.from('profiles').select('id, full_name, system_role, works_shifts, is_k9').eq('id', s.user.id).maybeSingle();
       p = r.data;
-      if (!r.error) break;
+      if (!r.error) {
+        loaded = true;
+        break;
+      }
       await new Promise((ok) => setTimeout(ok, 400 * (i + 1)));
     }
+    const cacheKey = `profile:${s.user.id}`;
+    if (loaded && p) void kv.set(cacheKey, JSON.stringify(p));
+    if (!loaded) p = JSON.parse((await kv.get(cacheKey)) ?? 'null');
     const prof = (p as Profile | null) ?? null;
+    // 12: Timbra (turno corrente e luogo) si legge già adesso e va in cache, per timbrare anche se la rete cade subito
+    if (prof?.works_shifts && loaded) {
+      await Promise.race([
+        qc.prefetchQuery({ queryKey: timbraKey(prof.id), queryFn: () => timbraQuery(prof.id) }),
+        new Promise((ok) => setTimeout(ok, 3000)),
+      ]);
+    }
     const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
     const { data: factors } = await supabase.auth.mfa.listFactors();
     const verified = aal?.currentLevel === 'aal2';
@@ -96,7 +119,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setMfaPrompt(admin && !verified);
     setPhase('signedIn');
     writeLastOpen();
-  }, []);
+  }, [qc]);
 
   useEffect(() => {
     let alive = true;
@@ -155,7 +178,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signOut = useCallback(async () => {
-    await supabase.auth.signOut({ scope: 'local' });
+    // 12 regole 7 e 8, M-01: prima il token push (con la sessione ancora valida), poi coda, cache e foto, poi l'uscita
+    await logout({
+      store: offlineStore(),
+      clearCache: () => kv.clear(),
+      deletePhotos: async () => undefined, // le foto in coda arrivano con le spese (T-20)
+      unregisterPushToken: async () => {
+        await supabase.rpc('unregister_push_token', {});
+      },
+      signOut: async () => {
+        await supabase.auth.signOut({ scope: 'local' });
+      },
+    });
     setSession(null);
     setProfile(null);
     setMfaVerified(false);

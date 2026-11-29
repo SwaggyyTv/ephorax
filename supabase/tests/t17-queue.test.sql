@@ -81,6 +81,8 @@ select tt.login('Davide Ricci');
 select is((tt.call(tt.op_sql('end_break', 's5', '2026-11-27 21:00', p_offline => true)))->>'error', 'INVALID_STATE',
   'TC-323 [T-17] end_break senza pausa dalla coda → { ok: false, INVALID_STATE }');
 reset role;
+-- preparazione: Davide esce da s5 prima di s7 (una sola timbratura aperta per persona, R-20; D-49)
+update time_entries set clock_out_at = tt.utc('2026-11-28 04:00') where id = tt.entry(tt.s('s5'), 'Davide Ricci');
 -- azione di 25 h fa: accettata con clock_skew_flag e notifica admin (max_offline_age_hours = 24)
 select tt.at('2026-11-28 22:30');
 select tt.login('Massimiliano');
@@ -94,7 +96,8 @@ select is((tt.call(tt.punch_sql('s7', 0, '2026-11-28 22:05', p_offline => true, 
 reset role;
 select is((select clock_skew_flag from time_entries where id = tt.entry(tt.s('s7'), 'Davide Ricci')), true, 'TC-323 [T-17] vecchia: clock_skew_flag');
 -- entrata offline prima che il TL apra: SERVICE_NOT_OPEN sollevato (si ritenta); dopo l'apertura vale da service_opened_at
-update time_entries set clock_out_at = tt.utc('2026-11-28 04:00') where id = tt.entry(tt.s('s5'), 'Davide Ricci');
+-- preparazione: Davide esce da s7 (una sola timbratura aperta per persona, R-20)
+update time_entries set clock_out_at = tt.utc('2026-11-29 05:00') where id = tt.entry(tt.s('s7'), 'Davide Ricci');
 insert into shift_assignments (shift_id, profile_id) values (tt.s('s4'), tt.uid('Davide Ricci'));
 update shifts set service_status = 'not_open', service_opened_at = null where id = tt.s('s4');
 delete from time_entries where shift_id = tt.s('s4');

@@ -243,7 +243,10 @@
     "notifications": "Notifiche",
     "sosTitle": "SOS",
     "sosText": "Avvisa team leader e admin con la tua posizione.",
-    "footer": "{{name}} · {{role}}"
+    "footer": "{{name}} · {{role}}",
+    "logoutQueue": "Hai {{n}} azioni non ancora inviate. Se esci adesso andranno perse.",
+    "stay": "Resta",
+    "logoutAnyway": "Esci comunque"
   },
   "roles": {
     "admin": "Admin",
@@ -623,6 +626,10 @@
       "title": "Sei fuori dal punto di servizio",
       "text": "Sei a {{d}} m. Se continui, la timbratura viene segnalata al team leader e registrata nel log. Potrà essere corretta.",
       "confirm": "Timbra comunque"
-    }
+    },
+    "queued": "In coda: {{n}} azioni. Partono appena torna la connessione.",
+    "queuedPwa": "In coda: {{n}}. Apri l'app quando torna la rete.",
+    "failed": "Una timbratura non è stata accettata: {{testo}}. Avvisa il team leader.",
+    "ack": "Ho capito"
   }
 }

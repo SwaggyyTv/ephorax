@@ -1,7 +1,7 @@
 // Dati di Timbra (08 M-05): turno corrente (R-20), luogo (R-22), TL, la mia timbratura con le pause. Azioni con le RPC
-// punch_in, start_break, end_break (07). La coda offline arriva con T-17. T-16.
+// punch_in, start_break, end_break (07) dalla coda (src/offline, T-17). T-16.
 import { loadCurrent } from '../current';
-import { newOpId } from '../ids';
+import { kv } from '../offline/db';
 import { supabase } from '../supabase';
 
 export interface TimbraShift {
@@ -95,43 +95,17 @@ export async function loadTimbra(me: string): Promise<TimbraData> {
   };
 }
 
-export class RpcError extends Error {
-  constructor(
-    public code: string,
-    public detail: Record<string, unknown> | null,
-  ) {
-    super(code);
+/** Query di Timbra: dal server, e senza rete l'ultima lettura salvata (12: luogo e turno in cache, anche dopo una
+ * ricarica della PWA). Si carica già all'accesso, così c'è anche se la rete cade subito dopo (T-17). */
+export const timbraKey = (me: string) => ['timbra', me] as const;
+export async function timbraQuery(me: string): Promise<TimbraData> {
+  try {
+    const d = await loadTimbra(me);
+    void kv.set(`timbra:${me}`, JSON.stringify(d));
+    return d;
+  } catch (x) {
+    const cached = await kv.get(`timbra:${me}`);
+    if (cached) return JSON.parse(cached) as TimbraData;
+    throw x;
   }
-}
-async function call(fn: string, args: Record<string, unknown>): Promise<Record<string, unknown>> {
-  const { data, error } = await supabase.rpc(fn, args);
-  if (error) {
-    let detail: Record<string, unknown> | null;
-    try {
-      detail = error.details ? (JSON.parse(error.details) as Record<string, unknown>) : null;
-    } catch {
-      detail = null;
-    }
-    throw new RpcError(/^[A-Z_]+$/.test(error.message) ? error.message : 'INTERNAL', detail);
-  }
-  return (data as { data: Record<string, unknown> }).data;
-}
-
-/** Azione online: device_at = ora della pressione, device_now = ora dell'invio (R-26). */
-export function punchIn(shiftId: string, at: Date, fix: { lat: number; lng: number; accuracy: number; mocked?: boolean } | null, confirm: boolean) {
-  return call('punch_in', {
-    p_client_op_id: newOpId(),
-    p_shift_id: shiftId,
-    p_device_at: at.toISOString(),
-    p_device_now: new Date().toISOString(),
-    p_lat: fix?.lat ?? null,
-    p_lng: fix?.lng ?? null,
-    p_accuracy_m: fix?.accuracy ?? null,
-    p_confirm_out_of_zone: confirm,
-    p_mocked: fix?.mocked ?? false,
-    p_offline: false,
-  });
-}
-export function breakAction(rpc: 'start_break' | 'end_break', shiftId: string, at: Date) {
-  return call(rpc, { p_client_op_id: newOpId(), p_shift_id: shiftId, p_device_at: at.toISOString(), p_device_now: new Date().toISOString(), p_offline: false });
 }

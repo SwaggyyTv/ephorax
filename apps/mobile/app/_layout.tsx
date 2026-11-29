@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '../src/auth';
+import { OfflineProvider } from '../src/offline/OfflineProvider';
 import { Install, isStandalone } from '../src/screens/Install';
 import { Login } from '../src/screens/Login';
 import { Mfa } from '../src/screens/Mfa';
@@ -33,7 +34,11 @@ function Root() {
   if (phase === 'loading') return <View style={{ flex: 1, backgroundColor: c.bg }} />;
   if (phase === 'signedOut') return <Login />;
   if (mfaPrompt) return <Mfa />;
-  return <Shell />;
+  return (
+    <OfflineProvider>
+      <Shell />
+    </OfflineProvider>
+  );
 }
 
 export default function RootLayout() {

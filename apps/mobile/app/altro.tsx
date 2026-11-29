@@ -1,10 +1,14 @@
 // M-18 Altro (T-06: Sezione, Esci e piede; T-10: Operatori e Certificazioni; le altre voci con i loro ticket).
+// T-17: con la coda non vuota, Esci apre il foglio di M-01 (Resta / Esci comunque).
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { View } from 'react-native';
 import { useAuth } from '../src/auth';
 import { useCurrent } from '../src/current';
-import { Card, GroupedList, Screen, Segmented, T } from '../src/ui';
+import { useOffline } from '../src/offline/OfflineProvider';
+import { Button, Card, GroupedList, Screen, Segmented, Sheet, T } from '../src/ui';
 
 export default function Altro() {
   const { t } = useTranslation();
@@ -12,6 +16,10 @@ export default function Altro() {
   const { profile, section, chooseSection, signOut } = useAuth();
   const cur = useCurrent(section === 'operator' ? profile?.id : undefined);
   const admin = profile?.system_role === 'admin';
+  const off = useOffline();
+  const [asking, setAsking] = useState(false);
+  const n = off.queued.length;
+  const exit = () => (n ? setAsking(true) : void signOut());
   const role = admin ? t('roles.admin') : cur.data?.isTeamLeader ? t('roles.team_leader') : t('roles.operator');
   return (
     <Screen title={t('tabs.altro')}>
@@ -35,7 +43,14 @@ export default function Altro() {
           { key: 'certificazioni', label: t('screens.certificazioni.title'), onPress: () => router.push('/certificazioni') },
         ]}
       />
-      <GroupedList rows={[{ key: 'logout', label: t('common.logout'), onPress: () => void signOut(), tone: 'bad' }]} />
+      <GroupedList rows={[{ key: 'logout', label: t('common.logout'), onPress: exit, tone: 'bad' }]} />
+      <Sheet visible={asking} title={t('common.logout')} onClose={() => setAsking(false)}>
+        <T>{t('more.logoutQueue', { n })}</T>
+        <View style={{ gap: 8 }}>
+          <Button label={t('more.stay')} onPress={() => setAsking(false)} />
+          <Button kind="danger" label={t('more.logoutAnyway')} onPress={() => void signOut()} />
+        </View>
+      </Sheet>
       <T v="footnote" muted>{`${t('more.footer', { name: profile?.full_name ?? '', role })} · ${Constants.expoConfig?.version ?? ''}`}</T>
     </Screen>
   );
