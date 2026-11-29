@@ -44,6 +44,9 @@
   --admin-title-size: 30px;
   --admin-button-height: 38px;
   --admin-modal-max: 580px;
+  --admin-side-panel-width: 320px;
+  --admin-calendar-hour: 28px;
+  --admin-calendar-gutter: 8px;
 }
 @media (prefers-color-scheme: dark) {
   :root {

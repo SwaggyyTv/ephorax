@@ -3,7 +3,10 @@ import { expect, test } from '@playwright/test';
 import { login, resetDb, setNow, SEED_NOW, shiftId, t, TID } from '../../../e2e-support';
 import { editor, fillEditor, openCalendar } from './_calendar';
 
-test.beforeEach(() => resetDb());
+test.beforeEach(() => {
+  test.setTimeout(360_000); // resetDb è lento in locale (come T-11)
+  resetDb();
+});
 
 test('TC-307 [T-14] salvare con avvisi chiede conferma', async ({ page }) => {
   await setNow(SEED_NOW, page);

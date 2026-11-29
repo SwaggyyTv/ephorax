@@ -1,6 +1,6 @@
 // R-01, R-04 formattatori (Europe/Rome, 02 Convenzioni).
 import { it } from 'date-fns/locale';
-import { formatInTimeZone } from 'date-fns-tz';
+import { formatInTimeZone, fromZonedTime } from 'date-fns-tz';
 
 export const TZ = 'Europe/Rome';
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -51,4 +51,20 @@ export function formatWeekdayDate(at: Date): string {
 export function formatLocalDate(day: string): string {
   // mezzogiorno UTC: lo stesso giorno a Roma in ogni stagione
   return formatWeekdayDate(new Date(`${day}T12:00:00Z`));
+}
+
+/** Giorno e ora locali di Roma ("2026-11-27", "10:00") → istante UTC (R-01: orari salvati in UTC). */
+export function romeToUtc(day: string, time: string): Date {
+  return fromZonedTime(`${day}T${time}:00`, TZ);
+}
+/** Giorno locale di Roma + n giorni ("2026-11-27", 1 → "2026-11-28"). */
+export function addLocalDays(day: string, n: number): string {
+  const d = new Date(`${day}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+/** Lunedì della settimana del giorno locale (R-01: settimane da lunedì). */
+export function mondayOf(day: string): string {
+  const wd = (new Date(`${day}T12:00:00Z`).getUTCDay() + 6) % 7;
+  return addLocalDays(day, -wd);
 }

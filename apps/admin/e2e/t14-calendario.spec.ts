@@ -4,6 +4,7 @@ import { login, resetDb, setNow, SEED_NOW, shiftId, sql, t, TID, uid } from '../
 import { editor, fillEditor, openCalendar } from './_calendar';
 
 test.beforeEach(async ({ page }) => {
+  test.setTimeout(360_000); // resetDb è lento in locale (come T-11)
   resetDb();
   await setNow(SEED_NOW, page);
   await login(page, 'Massimiliano', { mfa: true });
