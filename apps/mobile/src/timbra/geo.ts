@@ -30,6 +30,13 @@ const native: Geo = {
       timestamp: l.timestamp,
       mocked: l.mocked ?? false,
     });
+    // Android non manda subito una prima posizione a watchPositionAsync: prima l'ultima nota e una lettura, poi i cambi
+    void Location.getLastKnownPositionAsync()
+      .then((l) => l && on(toFix(l)))
+      .catch(() => undefined);
+    void Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High })
+      .then((l) => on(toFix(l)))
+      .catch(() => undefined);
     const sub = await Location.watchPositionAsync({ accuracy: Location.Accuracy.High, distanceInterval: 5 }, (l) => on(toFix(l)));
     return { stop: () => sub.remove() };
   },
