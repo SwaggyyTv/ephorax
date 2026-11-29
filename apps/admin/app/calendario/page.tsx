@@ -1,7 +1,11 @@
-// A-02 (09). T-07: solo intestazione; il contenuto arriva con il suo ticket.
-import { t } from '@ephorax/shared';
-import { PageHead } from '../../src/Shell';
+// A-02 Calendario (09). T-14.
+import { Suspense } from 'react';
+import { Calendar } from '../../src/calendar/Calendar';
 
 export default function Page() {
-  return <PageHead title={t('admin.nav.calendario')} />;
+  return (
+    <Suspense>
+      <Calendar />
+    </Suspense>
+  );
 }

@@ -70,6 +70,9 @@ export const admin = {
   titleSize: 30,
   buttonHeight: 38,
   modalMax: 580,
+  sidePanelWidth: 320,
+  calendarHour: 28,
+  calendarGutter: 8,
 } as const;
 
 export function tokensCss(): string {
