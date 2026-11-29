@@ -1,10 +1,11 @@
 # Progresso
 
 **Parte:** D · Il codice (B chiusa il 28/11, C chiusa il 28/11)
-**Ticket:** T-01…T-08 e T-10 fatti (T-08: mancano le prove di Andrea, vedi sotto); prossimo T-11
+**Ticket:** T-01…T-08, T-10, T-13 fatti; T-11 e T-12 nel codice, in `fatti` dopo T-14 e T-26 (D-43, D-44); prossimo T-14
 **Aggiornato:** 2026-11-29
 
 ## Ultimo passo fatto
+- T-11, T-12, T-13 (29/11): set_dog_status e A-07; Impostazioni con mappa Leaflet; fn_conflicts = conflicts() (TC-296 verde), save_shift, delete_shift. In modifica bloccano solo gli avvisi nuovi (D-45). Test di T-11 e T-12 che aspettano calendario (T-14) e registro (T-26): D-43, D-44.
 - T-10 (29/11): 0004 (registro `master.updated` dal trigger, `revoke_user_sessions`), Edge Functions invite-user, set-user-active, reset-mfa; pannello A-05, A-06, A-13 Utenti; telefono M-28, M-20. D-42 decisa da Andrea (test corretti). Resend a chi ha già confermato → email per la password (da confermare). CI: test del ticket solo a mano (`gh workflow run ci.yml --ref t-xx`), in locale con Docker un file alla volta (memoria del PC).
 - T-08 (29/11): Web Push con sola Web Crypto (TC-275), PDF pdf-lib 30 scontrini in 77–192 ms (TC-276), TC-279 verde su staging, `backup.yml` + `scripts/backup/` (ripristino provato in locale su progetto vuoto). Pagina `/prova-push` e funzione `t08-push-probe` su staging. **Aspettano Andrea**: TC-277 (iPhone), TC-278 (Firebase/EAS), TC-280 (SMTP Aruba), TC-281 (R2 con carta): passi in `PER-ANDREA.md`. D-40, D-41 da confermare.
 - T-07 fatto (29/11): pannello statico (login, MFA con QR, blocco operatori, barra laterale, menu sotto 1024 px), `_headers` e Worker di D-24 per pannello e PWA, `deploy.yml` (main → staging, tag v* → produzione). Staging online: Supabase `ephorax-staging` (hjctzfwgwohsslaoilbx, Irlanda, org BRNDStudio), `ephorax-admin-staging` e `ephorax-app-staging.k9pro.workers.dev`. TC-273 verde su staging. Scelte D-38, D-39 da confermare.
@@ -19,7 +20,7 @@
 - CI: Maestro solo su `main` e a mano (minuti).
 
 ## Prossimo passo
-T-11 su un ramo `t-11` (ordine di docs/14).
+T-14 su un ramo `t-14`: calendario admin (poi TC-87 di T-11).
 
 ## Ambiente (provato il 2026-11-27, PC Windows 11 di Andrea, F:\Ephorax)
 | Cosa | Esito |
