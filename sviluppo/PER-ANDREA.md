@@ -8,7 +8,7 @@ Le password e le chiavi non vanno mai in chat: salvale come secret su GitHub (Se
 | Ticket | Cosa | Secret (nome) | Test che lo usano |
 |---|---|---|---|
 | T-07, T-08 | Cloudflare: token per pubblicare i Worker di staging e di prova | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | TC-273, TC-279 |
-| T-07 | Supabase di staging | `SUPABASE_STAGING_URL`, `SUPABASE_STAGING_ANON_KEY`, `SUPABASE_STAGING_SERVICE_ROLE_KEY`, `SUPABASE_ACCESS_TOKEN` | TC-273, TC-281, TC-405 |
+| T-07 | Supabase di staging | `SUPABASE_STAGING_URL`, `SUPABASE_STAGING_ANON_KEY`, `SUPABASE_STAGING_SERVICE_ROLE_KEY`, `SUPABASE_STAGING_DB_PASSWORD`, `SUPABASE_ACCESS_TOKEN` | TC-273, TC-281, TC-405 |
 | T-07 | Un admin di prova su staging (email tua o che mi dai tu) | `STAGING_ADMIN_EMAIL`, `STAGING_ADMIN_PASSWORD`, `STAGING_ADMIN_TOTP` (il segreto del QR, non il codice) | TC-273 |
 | T-08 | Indirizzo del Worker di prova del pannello | `ADMIN_WORKERS_TEST_URL` (variabile, non segreta) | TC-279 |
 | T-08 | SMTP Aruba | `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` | TC-280, MAN-07 |
@@ -16,6 +16,37 @@ Le password e le chiavi non vanno mai in chat: salvale come secret su GitHub (Se
 | T-08, T-31b | Cloudflare R2 per i backup e chiave age | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `AGE_PUBLIC_KEY` (la privata resta stampata da te) | TC-281, TC-405, MAN-12 |
 
 Nessuno di questi test entra nel gate finché l'accesso non c'è: girano solo in `test:all`.
+
+## Passo per passo: staging (T-07)
+
+Il workflow `deploy.yml` è pronto: a ogni merge su `main` pubblica migrazioni, pannello e PWA su **staging** e prova TC-273. Finché i secret mancano si salta da solo con un avviso. La produzione parte solo con un tag `v*`, che creo solo dopo il tuo sì.
+
+Ogni secret si salva in GitHub: repository **SwaggyyTv/ephorax** → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**. Nome esattamente come scritto qui, valore incollato lì (mai in chat).
+
+### 1. Cloudflare (piano Free)
+1. Entra su dash.cloudflare.com (o crea l'account) e apri **Workers & Pages**.
+2. Se te lo chiede, scegli il sottodominio **`k9pro`** (D-24): gli indirizzi saranno `*.k9pro.workers.dev`. Si sceglie una volta sola.
+3. Copia l'**Account ID** (colonna a destra in Workers & Pages, oppure nell'indirizzo della pagina) → secret `CLOUDFLARE_ACCOUNT_ID`.
+4. In alto a destra: profilo → **My Profile** → **API Tokens** → **Create Token** → modello **Edit Cloudflare Workers** → in *Account Resources* scegli il tuo account, in *Zone Resources* "All zones" va bene (non usiamo il DNS) → **Create Token**. Copia il token → secret `CLOUDFLARE_API_TOKEN`.
+5. Non serve altro: i Worker `ephorax-admin-staging` e `ephorax-app-staging` li crea il primo deploy. Il DNS di k9pro.it resta su Aruba e non si tocca.
+
+### 2. Supabase staging (piano Free)
+1. Su supabase.com/dashboard → **New project**: nome **`ephorax-staging`**, regione **Frankfurt (eu-central-1)**, una password del database lunga (salvala nel tuo gestore di password).
+2. Quella password → secret `SUPABASE_STAGING_DB_PASSWORD`.
+3. **Project Settings → API**: *Project URL* (`https://….supabase.co`) → `SUPABASE_STAGING_URL`; chiave **anon / publishable** → `SUPABASE_STAGING_ANON_KEY`; chiave **service_role / secret** → `SUPABASE_STAGING_SERVICE_ROLE_KEY`.
+4. Token personale: in alto a destra → **Account → Access Tokens** → **Generate new token** (nome "ephorax-ci") → `SUPABASE_ACCESS_TOKEN`.
+5. **Authentication → URL Configuration**: *Site URL* `https://ephorax-admin-staging.k9pro.workers.dev`; in *Redirect URLs* aggiungi `https://ephorax-admin-staging.k9pro.workers.dev/**` e `https://ephorax-app-staging.k9pro.workers.dev/**`.
+6. **Authentication → Sign In / Providers → Email**: lascia attivo il login con email e password; disattiva **"Allow new users to sign up"** (gli utenti li crea solo l'admin, con gli inviti).
+7. **Authentication → Multi-Factor**: controlla che **TOTP** sia attivo (lo è di default).
+
+### 3. Admin di prova su staging (per TC-273)
+1. Scegli un'email tua per l'admin di prova e una password nuova (almeno 10 caratteri): secret `STAGING_ADMIN_EMAIL` e `STAGING_ADMIN_PASSWORD`.
+2. Dimmi "fatto": lancio io il deploy di staging con l'opzione che crea l'admin di prova (`setup_admin`).
+3. Poi apri `https://ephorax-admin-staging.k9pro.workers.dev`, entri con quell'email e password: compare il **QR code**. Inquadralo con la tua app di autenticazione (Google Authenticator, Microsoft Authenticator, 1Password…) e inserisci il codice.
+4. Il testo sotto il QR (lettere maiuscole e numeri) è il segreto: salvalo come secret `STAGING_ADMIN_TOTP`. Serve al test automatico per generare i codici; non è il codice a 6 cifre.
+
+### 4. Quando hai finito
+Scrivimi solo i nomi dei secret che hai creato. Io lancio il deploy di staging, controllo TC-273 e chiudo T-07.
 
 ## Prove sui dispositivi
 

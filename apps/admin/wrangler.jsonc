@@ -1,0 +1,11 @@
+// Pannello admin: Worker di soli asset statici (02 Hosting web, Ambienti; D-24, D-26). Nessuno script a ogni richiesta.
+// Produzione: ephorax-admin.k9pro.workers.dev; staging (--env staging): ephorax-admin-staging.k9pro.workers.dev.
+{
+  "name": "ephorax-admin",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "assets": { "directory": "./out", "not_found_handling": "404-page" },
+  "env": {
+    "staging": { "name": "ephorax-admin-staging", "workers_dev": true, "assets": { "directory": "./out", "not_found_handling": "404-page" } }
+  }
+}

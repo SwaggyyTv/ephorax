@@ -1,0 +1,164 @@
+# Rilascio (docs/02 Rilascio; D-22, D-24, D-26). Merge su main → staging; tag v* → produzione (solo dopo il sì di Andrea).
+# Pannello e PWA: Worker di soli asset su Cloudflare (wrangler deploy). Migrazioni ed Edge Functions: Supabase CLI.
+# Senza i secret di un ambiente il job si salta da solo (con un avviso), così main resta verde finché non ci sono.
+name: deploy
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      setup_admin:
+        description: "Crea o aggiorna l'admin di prova di staging (STAGING_ADMIN_EMAIL / STAGING_ADMIN_PASSWORD)"
+        type: boolean
+        default: false
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  CI: 'true'
+  APP_STAGING: https://ephorax-app-staging.k9pro.workers.dev
+  ADMIN_STAGING: https://ephorax-admin-staging.k9pro.workers.dev
+  APP_PROD: https://ephorax-app.k9pro.workers.dev
+  ADMIN_PROD: https://ephorax-admin.k9pro.workers.dev
+
+jobs:
+  staging:
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: staging
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SB_URL: ${{ secrets.SUPABASE_STAGING_URL }}
+      SB_ANON: ${{ secrets.SUPABASE_STAGING_ANON_KEY }}
+      SB_DB_PASSWORD: ${{ secrets.SUPABASE_STAGING_DB_PASSWORD }}
+    steps:
+      - name: Ci sono gli accessi di staging?
+        id: ok
+        run: |
+          missing=""
+          for k in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID SUPABASE_ACCESS_TOKEN SB_URL SB_ANON SB_DB_PASSWORD; do [ -n "${!k}" ] || missing="$missing $k"; done
+          if [ -n "$missing" ]; then echo "::warning::staging saltato, mancano i secret:$missing (vedi sviluppo/PER-ANDREA.md)"; echo "go=false" >> $GITHUB_OUTPUT; else echo "go=true" >> $GITHUB_OUTPUT; fi
+      - if: steps.ok.outputs.go == 'true'
+        uses: actions/checkout@v5
+      - if: steps.ok.outputs.go == 'true'
+        uses: pnpm/action-setup@v4
+      - if: steps.ok.outputs.go == 'true'
+        uses: actions/setup-node@v5
+        with: { node-version: 22, cache: pnpm }
+      - if: steps.ok.outputs.go == 'true'
+        run: pnpm install --frozen-lockfile
+      - name: Migrazioni ed Edge Functions su staging
+        if: steps.ok.outputs.go == 'true'
+        run: |
+          REF=$(node -e 'console.log(new URL(process.env.SB_URL).hostname.split(".")[0])')
+          pnpm exec supabase link --project-ref "$REF" --password "$SB_DB_PASSWORD"
+          pnpm exec supabase db push --password "$SB_DB_PASSWORD"
+          for d in supabase/functions/*/; do n=$(basename "$d"); case "$n" in _*) ;; *) pnpm exec supabase functions deploy "$n" --project-ref "$REF";; esac; done
+      - name: Pannello → ephorax-admin-staging
+        if: steps.ok.outputs.go == 'true'
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_STAGING_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_STAGING_ANON_KEY }}
+          NEXT_PUBLIC_APP_URL: ${{ env.APP_STAGING }}
+          NEXT_PUBLIC_ADMIN_URL: ${{ env.ADMIN_STAGING }}
+        run: |
+          pnpm --filter @ephorax/admin build
+          pnpm --filter @ephorax/admin exec wrangler deploy --env staging
+      - name: PWA → ephorax-app-staging
+        if: steps.ok.outputs.go == 'true'
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_STAGING_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_STAGING_ANON_KEY }}
+          EXPO_PUBLIC_APP_URL: ${{ env.APP_STAGING }}
+          EXPO_PUBLIC_APK_URL: ${{ vars.APK_STAGING_URL }}
+        run: |
+          pnpm --filter @ephorax/mobile web:build
+          pnpm --filter @ephorax/mobile exec wrangler deploy --env staging
+      - name: Admin di prova di staging
+        if: steps.ok.outputs.go == 'true' && inputs.setup_admin
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_STAGING_URL }}
+          SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_STAGING_SERVICE_ROLE_KEY }}
+          PROD_URL: ${{ secrets.SUPABASE_PROD_URL }}
+          ADMIN_EMAIL: ${{ secrets.STAGING_ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.STAGING_ADMIN_PASSWORD }}
+        run: node supabase/scripts/staging-admin.mjs
+    outputs:
+      deployed: ${{ steps.ok.outputs.go }}
+
+  # TC-273: admin entra sul pannello di staging (serve anche il segreto TOTP dell'admin di prova)
+  staging-check:
+    needs: staging
+    if: needs.staging.outputs.deployed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: staging
+    env:
+      STAGING_ADMIN_EMAIL: ${{ secrets.STAGING_ADMIN_EMAIL }}
+      STAGING_ADMIN_PASSWORD: ${{ secrets.STAGING_ADMIN_PASSWORD }}
+      STAGING_ADMIN_TOTP: ${{ secrets.STAGING_ADMIN_TOTP }}
+      ADMIN_STAGING_URL: https://ephorax-admin-staging.k9pro.workers.dev
+      ADMIN_BASE_URL: https://ephorax-admin-staging.k9pro.workers.dev
+    steps:
+      - id: ok
+        run: |
+          if [ -z "$STAGING_ADMIN_TOTP" ] || [ -z "$STAGING_ADMIN_EMAIL" ]; then echo "::warning::TC-273 saltato: mancano STAGING_ADMIN_EMAIL / STAGING_ADMIN_TOTP"; echo "go=false" >> $GITHUB_OUTPUT; else echo "go=true" >> $GITHUB_OUTPUT; fi
+      - if: steps.ok.outputs.go == 'true'
+        uses: actions/checkout@v5
+      - if: steps.ok.outputs.go == 'true'
+        uses: pnpm/action-setup@v4
+      - if: steps.ok.outputs.go == 'true'
+        uses: actions/setup-node@v5
+        with: { node-version: 22, cache: pnpm }
+      - if: steps.ok.outputs.go == 'true'
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+          pnpm --filter @ephorax/admin exec playwright test e2e/t07-staging.spec.ts
+
+  production:
+    # solo con un tag v*, che si crea solo dopo il sì di Andrea (PROMPT; docs/02 Rilascio)
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SB_URL: ${{ secrets.SUPABASE_PROD_URL }}
+      SB_DB_PASSWORD: ${{ secrets.SUPABASE_PROD_DB_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Migrazioni ed Edge Functions in produzione
+        run: |
+          REF=$(node -e 'console.log(new URL(process.env.SB_URL).hostname.split(".")[0])')
+          pnpm exec supabase link --project-ref "$REF" --password "$SB_DB_PASSWORD"
+          pnpm exec supabase db push --password "$SB_DB_PASSWORD"
+          for d in supabase/functions/*/; do n=$(basename "$d"); case "$n" in _*) ;; *) pnpm exec supabase functions deploy "$n" --project-ref "$REF";; esac; done
+      - name: Pannello → ephorax-admin
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_PROD_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_PROD_ANON_KEY }}
+          NEXT_PUBLIC_APP_URL: ${{ env.APP_PROD }}
+          NEXT_PUBLIC_ADMIN_URL: ${{ env.ADMIN_PROD }}
+        run: |
+          pnpm --filter @ephorax/admin build
+          pnpm --filter @ephorax/admin exec wrangler deploy
+      - name: PWA → ephorax-app
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_PROD_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_PROD_ANON_KEY }}
+          EXPO_PUBLIC_APP_URL: ${{ env.APP_PROD }}
+          EXPO_PUBLIC_APK_URL: ${{ vars.APK_PROD_URL }}
+        run: |
+          pnpm --filter @ephorax/mobile web:build
+          pnpm --filter @ephorax/mobile exec wrangler deploy

@@ -32,6 +32,18 @@
   --project-sage-text: #2F5527;
   --project-sage-solid: #4C7F3F;
   --font: -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", Roboto, system-ui, sans-serif;
+  --radius-card-admin: 16px;
+  --radius-field: 10px;
+  --radius-chip: 99px;
+  --radius-modal: 22px;
+  --shadow-modal: 0 20px 60px rgba(0,0,0,.10);
+  --admin-sidebar-width: 240px;
+  --admin-breakpoint: 1024px;
+  --admin-content-pad-y: 28px;
+  --admin-content-pad-x: 32px;
+  --admin-title-size: 30px;
+  --admin-button-height: 38px;
+  --admin-modal-max: 580px;
 }
 @media (prefers-color-scheme: dark) {
   :root {
