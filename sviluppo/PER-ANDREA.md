@@ -80,7 +80,7 @@ Ognuna con: cosa preparo io, cosa fai tu, cosa deve succedere. Le faccio partire
 Il codice delle prove è pronto. TC-275 (Web Push), TC-276 (PDF) e TC-279 (intestazioni del pannello su Workers) sono già verdi. Mancano le prove che chiedono te o un tuo account. Nessuna blocca i ticket successivi: intanto vado avanti con T-10.
 
 ### A. Push sull'iPhone (TC-277), 5 minuti
-1. Su iPhone, in **Safari**, apri `https://ephorax-app-staging.k9pro.workers.dev/prova-push.html`.
+1. Su iPhone, in **Safari**, apri `https://ephorax-app-staging.k9pro.workers.dev/prova-push`.
 2. Condividi → **Aggiungi alla schermata Home**. Chiudi Safari e apri **l'icona** sulla Home.
 3. Premi **Attiva le notifiche e mandami una push**, poi **Consenti**.
 4. Subito dopo chiudi l'app (scorri via dal multitasking). Entro 20 secondi arriva la notifica "Prova push di T-08".
