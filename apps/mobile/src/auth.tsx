@@ -73,11 +73,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   /** Carica profilo e stato MFA della sessione e sceglie sezione e M-01b. */
   const enter = useCallback(async (s: Session) => {
-    const { data: p } = await supabase
-      .from('profiles')
-      .select('id, full_name, system_role, works_shifts, is_k9')
-      .eq('id', s.user.id)
-      .maybeSingle();
+    // errore temporaneo del server (503 mentre PostgREST si ricollega, rete assente): si riprova qualche volta
+    // prima di trattare il profilo come mancante (T-15, TC-263)
+    let p: unknown = null;
+    for (let i = 0; i < 6; i++) {
+      const r = await supabase.from('profiles').select('id, full_name, system_role, works_shifts, is_k9').eq('id', s.user.id).maybeSingle();
+      p = r.data;
+      if (!r.error) break;
+      await new Promise((ok) => setTimeout(ok, 400 * (i + 1)));
+    }
     const prof = (p as Profile | null) ?? null;
     const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
     const { data: factors } = await supabase.auth.mfa.listFactors();

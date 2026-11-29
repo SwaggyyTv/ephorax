@@ -76,6 +76,19 @@ const romeToDate = (local: string) => {
   const [d, hm] = local.split(' ');
   return new Date(`${d}T${hm}:00+01:00`);
 };
+/** Attende che PostgREST risponda di nuovo dopo la chiusura delle connessioni (risponde 503 mentre si ricollega). */
+async function restReady(): Promise<void> {
+  const until = Date.now() + 30_000;
+  while (Date.now() < until) {
+    try {
+      const r = await fetch(`${stack().API_URL}/rest/v1/settings?select=key&limit=1`, { headers: { apikey: stack().ANON_KEY! } });
+      if (r.status !== 503) return;
+    } catch {
+      // stack non raggiungibile per un attimo: si riprova
+    }
+    await new Promise((ok) => setTimeout(ok, 250));
+  }
+}
 /** Ferma l'orologio del database (app.now, test_mode) e quello della pagina. */
 export async function setNow(local: string, ...pages: (Page | BrowserContext)[]): Promise<void> {
   const at = romeToDate(local);
@@ -83,6 +96,7 @@ export async function setNow(local: string, ...pages: (Page | BrowserContext)[])
   exec(`alter database postgres set app.now = '${at.toISOString()}'`);
   // le connessioni già aperte di PostgREST non vedono il nuovo default: si chiudono e PostgREST si ricollega
   exec(`select pg_terminate_backend(pid) from pg_stat_activity where usename = 'authenticator' and pid <> pg_backend_pid()`);
+  await restReady();
   for (const p of pages) {
     const page = 'clock' in p && 'goto' in p ? (p as Page) : null;
     if (page) await page.clock.setFixedTime(at);
