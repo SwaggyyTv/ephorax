@@ -1,9 +1,13 @@
 'use client';
 // A-13 Impostazioni (09): schede Progetti, Tipi di progetto e requisiti, Certificazioni, Parametri, Utenti.
-// La scheda viene dall'indirizzo (?tab=utenti). T-10: Utenti; le altre schede arrivano con T-12.
+// La scheda viene dall'indirizzo (?tab=utenti). T-10: Utenti; T-12: Progetti, Tipi, Certificazioni, Parametri.
 import { t } from '@ephorax/shared';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
+import { Certificazioni } from '../../src/impostazioni/Certificazioni';
+import { Parametri } from '../../src/impostazioni/Parametri';
+import { Progetti } from '../../src/impostazioni/Progetti';
+import { Tipi } from '../../src/impostazioni/Tipi';
 import { Utenti } from '../../src/impostazioni/Utenti';
 import { PageHead } from '../../src/Shell';
 
@@ -23,7 +27,13 @@ function Impostazioni() {
           </button>
         ))}
       </div>
-      <div role="tabpanel">{tab === 'utenti' ? <Utenti /> : null}</div>
+      <div role="tabpanel">
+        {tab === 'progetti' ? <Progetti /> : null}
+        {tab === 'tipi' ? <Tipi /> : null}
+        {tab === 'certificazioni' ? <Certificazioni /> : null}
+        {tab === 'parametri' ? <Parametri /> : null}
+        {tab === 'utenti' ? <Utenti /> : null}
+      </div>
     </>
   );
 }

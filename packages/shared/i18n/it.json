@@ -147,7 +147,7 @@
     },
     "retention_blocked": {
       "title": "Ore da esportare",
-      "body": "Le ore di {{month}} non sono state esportate: esportale prima della cancellazione automatica (R-95)"
+      "body": "Le ore di {{month}} non sono state esportate: esportale prima della cancellazione automatica"
     },
     "backup_missing": {
       "title": "Backup non riuscito",
@@ -337,6 +337,57 @@
         "certificazioni": "Certificazioni",
         "parametri": "Parametri",
         "utenti": "Utenti"
+      },
+      "progetti": {
+        "new": "Nuovo progetto",
+        "codeName": "Nome in codice",
+        "type": "Tipo",
+        "color": "Colore",
+        "location": "Luogo",
+        "radius": "Raggio",
+        "radiusValue": "{{r}} m",
+        "lat": "Latitudine",
+        "lng": "Longitudine",
+        "active": "Attivo",
+        "mapHint": "Clicca sulla mappa per mettere il punto, oppure scrivi le coordinate.",
+        "colors": {
+          "blue": "Blu",
+          "purple": "Viola",
+          "pink": "Rosa",
+          "sand": "Sabbia",
+          "sage": "Salvia"
+        }
+      },
+      "tipi": {
+        "type": "Tipo",
+        "operational": "Operativo",
+        "requirements": "Certificazioni richieste"
+      },
+      "certificazioni": {
+        "new": "Nuova certificazione",
+        "code": "Codice",
+        "label": "Etichetta",
+        "hasExpiry": "Ha scadenza",
+        "yes": "Sì",
+        "no": "No"
+      },
+      "parametri": {
+        "rest_min_minutes": {
+          "label": "Riposo minimo tra turni (minuti)",
+          "hint": "Riposo minimo tra la fine di un turno e l'inizio del successivo. 660 = 11 ore."
+        },
+        "end_reminder_after_minutes": {
+          "label": "Promemoria di fine turno (minuti dopo la fine presunta)",
+          "hint": "Dopo quanti minuti oltre la fine presunta parte il promemoria."
+        },
+        "end_reminder_snooze_minutes": {
+          "label": "Rinvio del promemoria (minuti)",
+          "hint": "Dopo quanti minuti il promemoria rinviato torna."
+        },
+        "retention_months": {
+          "label": "Conservazione dei dati (mesi)",
+          "hint": "Dopo quanti mesi i dati di dettaglio vengono cancellati."
+        }
       }
     },
     "utenti": {
