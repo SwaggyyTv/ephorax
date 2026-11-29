@@ -15,11 +15,9 @@ export function certStatus(expiresOn: string | null, today: string): CertStatus 
 export const CERT_EXPIRING_DAYS = 30;
 
 /** R-12: cane preselezionato quando si aggiunge una persona al turno. */
-export function defaultDogFor(
-  _person: { id: string; personalDogId: string | null },
-  _shift: { requiresK9: boolean },
-): string | null {
-  return notImplemented('defaultDogFor');
+export function defaultDogFor(person: { id: string; personalDogId: string | null }, shift: { requiresK9: boolean }): string | null {
+  // il suo cane personale, solo se il turno richiede il K9; si può togliere
+  return shift.requiresK9 ? person.personalDogId : null;
 }
 
 export type PushPlatform = 'android' | 'web';
