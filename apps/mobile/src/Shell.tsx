@@ -20,9 +20,12 @@ export function Shell() {
   const active = (path.split('/')[1] ?? '') as Tab;
   // scheda di apertura all'avvio e a ogni cambio di sezione
   const opened = useRef<string | null>(null);
+  // un link diretto (per esempio /turni/<id>, M-03) resta dov'è al primo avvio (T-15)
   useEffect(() => {
     if (!ready || opened.current === section) return;
+    const first = opened.current === null;
     opened.current = section;
+    if (first && path !== '/' && path !== '') return;
     router.replace(`/${startTab(nav)}`);
   }, [ready, section]);
   if (!ready) return <View style={{ flex: 1, backgroundColor: c.bg }} />;

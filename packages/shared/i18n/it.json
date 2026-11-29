@@ -458,7 +458,7 @@
       "transitions": "Transizioni",
       "edit": "Modifica",
       "remove": "Rimuovi",
-      "removeConfirm": "Rimuovere il turno? Gli operatori assegnati ricevono una notifica.",
+      "removeConfirm": "Rimuovere il turno? Gli operatori vengono avvisati.",
       "editor": {
         "new": "Nuovo turno",
         "edit": "Modifica turno",
@@ -496,5 +496,91 @@
     "edd": "EDD",
     "patrol": "Patrol",
     "protection": "Protezione"
+  },
+  "turni": {
+    "empty": "Nessun turno in programma.",
+    "today": "Oggi",
+    "running": "In corso",
+    "done": "Concluso",
+    "time": "{{start}} → {{end}}",
+    "timeOpen": "{{start}} → aperto (presunto {{end}})",
+    "tl": "Team leader: {{name}}",
+    "with": "Con te: {{names}}",
+    "dog": "K9 · {{dog}}",
+    "training": "Training, non operativo",
+    "youTl": "Sei team leader",
+    "details": "Dettagli ›",
+    "leave": "Ferie",
+    "leaveStatus": {
+      "pending": "In attesa",
+      "approved": "Approvate",
+      "rejected": "Rifiutate"
+    },
+    "back": "‹ Turni",
+    "dayTime": "{{day}} · {{start}} → {{end}}",
+    "open": "aperto",
+    "openText": "Finisce quando il VIP ha finito. Durata presunta {{dur}}, fino alle {{end}}.",
+    "duration": "Durata {{dur}}.",
+    "chips": {
+      "k9": "Richiede K9",
+      "yourDog": "Il tuo cane: {{dog}}",
+      "tl": "Sei team leader",
+      "training": "Training"
+    },
+    "blocks": {
+      "what": "Cosa succede",
+      "where": "Dove",
+      "team": "Il team",
+      "requirements": "Requisiti",
+      "entry": "La tua timbratura",
+      "notes": "Note del turno",
+      "report": "Report del servizio",
+      "history": "Cronologia"
+    },
+    "what": {
+      "radius": "Puoi timbrare entro {{r}} m dal punto di servizio",
+      "open": "Quattro ore dopo la fine presunta ti chiediamo se hai finito",
+      "tl": "Il team leader può chiudere il turno per tutti",
+      "training": "È training: conta come ore ma non è un servizio operativo"
+    },
+    "where": {
+      "radius": "raggio {{r}} m",
+      "outside": "Fuori da questo cerchio la timbratura viene segnalata al team leader.",
+      "maps": "Apri in Mappe"
+    },
+    "team": {
+      "you": "(tu)",
+      "tl": "· team leader"
+    },
+    "req": {
+      "ok": "Per te: tutto in regola",
+      "warn": "Per te: {{text}}"
+    },
+    "entry": {
+      "running": "{{in}} → in corso · {{dur}}",
+      "closed": "{{in}} → {{out}} · {{dur}}",
+      "outZone": "Entrata segnalata fuori zona"
+    },
+    "noNotes": "Nessuna nota.",
+    "swap": "Chiedi cambio turno",
+    "manage": {
+      "admin": "Gestione del turno. Li vedi perché sei admin.",
+      "edit": "Modifica turno",
+      "remove": "Rimuovi turno",
+      "removeConfirm": "Rimuovere il turno? Gli operatori vengono avvisati.",
+      "tl": "Gestione del servizio. Li vedi perché sei il team leader di questo turno.",
+      "end": "Termina turno",
+      "oz": "Avvisi fuori zona ({{n}})",
+      "chat": "Chat del progetto",
+      "other": "Solo gli admin e il team leader di questo turno possono gestirlo. Tu puoi chiedere un cambio turno."
+    },
+    "notFound": "Turno non trovato."
+  },
+  "pianifica": {
+    "newShift": "Nuovo turno",
+    "warnings": "{{n}} avvisi",
+    "people": "{{names}} · Gestisci ›",
+    "dogs": "{{names}} + {{dogs}} · Gestisci ›",
+    "empty": "Nessun turno in questo giorno."
   }
 }
