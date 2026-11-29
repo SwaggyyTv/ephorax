@@ -185,5 +185,70 @@
     "training": "In training",
     "resting": "A riposo",
     "injured": "Infortunato"
+  },
+  "common": {
+    "close": "Chiudi",
+    "logout": "Esci",
+    "loadError": "Non riesco a caricare. Riprova",
+    "retry": "Riprova",
+    "appName": "Ephorax"
+  },
+  "tabs": {
+    "turni": "Turni",
+    "timbra": "Timbra",
+    "servizio": "Servizio",
+    "spese": "Spese",
+    "chat": "Chat",
+    "altro": "Altro",
+    "pianifica": "Pianifica",
+    "approva": "Approva",
+    "ore": "Ore"
+  },
+  "install": {
+    "title": "Installa Ephorax",
+    "why": "Serve per ricevere notifiche, SOS e conferme del team leader.",
+    "step_share": "Condividi",
+    "step_add": "Aggiungi alla schermata Home",
+    "step_open": "Apri dall'icona",
+    "continue": "Continua nel browser",
+    "android": "Scarica per Android"
+  },
+  "login": {
+    "email": "Email",
+    "password": "Password",
+    "submit": "Accedi",
+    "forgot": "Password dimenticata?",
+    "badCredentials": "Email o password non corretti.",
+    "inactive": "Per sicurezza, dopo {{days}} giorni senza aprire l'app devi accedere di nuovo.",
+    "notificationsAsk": "Ti avvisiamo per turni, conferme del team leader e SOS."
+  },
+  "mfa": {
+    "prompt": "Inserisci il codice a 6 cifre dell'app di autenticazione.",
+    "setupFirst": "Configura la verifica in due passaggi dal pannello sul computer, poi torna qui.",
+    "lost": "Hai perso il telefono con l'app di autenticazione? Chiedi a un altro admin di azzerare la verifica."
+  },
+  "more": {
+    "section": "Sezione",
+    "sectionHint": "Sei admin e anche operatore: scegli come usare l'app.",
+    "admin": "Admin",
+    "operator": "Operatore",
+    "operators": "Operatori",
+    "leave": "Chiedi ferie",
+    "certs": "Certificazioni",
+    "myReport": "La mia nota spese",
+    "notifications": "Notifiche",
+    "sosTitle": "SOS",
+    "sosText": "Avvisa team leader e admin con la tua posizione.",
+    "footer": "{{name}} · {{role}}"
+  },
+  "roles": {
+    "admin": "Admin",
+    "operator": "Operatore",
+    "team_leader": "Team leader"
+  },
+  "screens": {
+    "turni": {
+      "title": "I miei turni"
+    }
   }
 }

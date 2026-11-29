@@ -6,12 +6,14 @@
 import { execFileSync, execSync } from 'node:child_process';
 import { createHmac } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { Browser, BrowserContext, Page } from '@playwright/test';
 
 export { TID } from '../packages/shared/src/testids';
 
-export const ROOT = resolve(__dirname, '..');
+// i progetti Playwright sono ESM ("type": "module"): niente __dirname
+export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 // ---------- testi ----------
 let IT: string[] | null = null;
@@ -54,7 +56,9 @@ export function exec(cmd: string): void {
 }
 /** Torna al seed pulito (supabase db reset + password). Lento: una volta per file. */
 export function resetDb(): void {
-  execSync('pnpm exec supabase db reset && pnpm db:seed-passwords', { cwd: ROOT, stdio: 'pipe' });
+  execSync('pnpm exec supabase db reset && pnpm db:test-mode && pnpm db:seed-passwords', { cwd: ROOT, stdio: 'pipe' });
+  // il reset cancella i fattori MFA: i segreti TOTP in memoria non valgono più
+  totpSecrets.clear();
 }
 export const uid = (name: string) => sql<{ id: string }>(`select id from profiles where full_name = '${name.replace(/'/g, "''")}'`)[0]!.id;
 export const shiftId = (project: string, isoDay: string) =>

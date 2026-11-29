@@ -1,0 +1,6 @@
+// PWA iPhone: Worker di soli asset statici (02 Hosting web, Rilascio). Nessuno script a ogni richiesta.
+{
+  "name": "ephorax-pwa",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./dist", "not_found_handling": "single-page-application" }
+}

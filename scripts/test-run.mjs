@@ -8,6 +8,8 @@ import { spawn, spawnSync } from 'node:child_process';
 import { tests, tickets } from '../sviluppo/catalogo-test.mjs';
 import { maestroEnv } from './e2e-control.mjs';
 
+const WAIT_CTL = `(async () => { for (let i = 0; i < 60; i++) { try { const r = await fetch('http://127.0.0.1:8788/place?project=VIP-A'); if (r.ok) return; } catch {} await new Promise((r) => setTimeout(r, 1000)); } console.error('server di controllo e2e non risponde'); process.exit(1); })()`;
+
 export const LAYER_OF = (tipo, file) => {
   if (file.startsWith('supabase/tests/')) return 'db';
   if (file.startsWith('supabase/tests-integ/')) return 'integ';
@@ -76,7 +78,11 @@ export function run(mode) {
     }
     const present = files.filter((f) => existsSync(f));
     if (!present.length) continue;
-    if (layer === 'unit' || layer === 'build' || layer === 'integ') sh('pnpm', ['exec', 'vitest', 'run', ...present]);
+    if (layer === 'build') {
+      // alcuni controlli leggono apps/mobile/dist (TC-260) e t01-build lo rifà: export prima, poi un file alla volta
+      if (present.some((f) => /t06-pwa/.test(f))) sh('pnpm', ['--filter', '@ephorax/mobile', 'web:build']);
+      sh('pnpm', ['exec', 'vitest', 'run', '--no-file-parallelism', ...present]);
+    } else if (layer === 'unit' || layer === 'integ') sh('pnpm', ['exec', 'vitest', 'run', ...present]);
     else if (layer === 'db') sh('pnpm', ['exec', 'supabase', 'test', 'db', ...present]);
     else if (layer === 'edge') sh('deno', ['test', '-A', '--no-check=remote', '--config', 'supabase/functions/deno.json', ...present]);
     else if (layer === 'e2e-admin')
@@ -102,7 +108,10 @@ export function run(mode) {
       // Le variabili arrivano ai flussi come MAESTRO_* (Maestro le legge da sole), così non finiscono nel log.
       const ctl = spawn(process.execPath, ['scripts/e2e-control.mjs'], { stdio: 'inherit' });
       for (const [k, v] of Object.entries(maestroEnv())) process.env[`MAESTRO_${k}`] = v;
-      sh('maestro', ['test', ...present]);
+      // si parte solo quando il server di controllo risponde (altrimenti il primo /reset dei flussi fallisce)
+      spawnSync(process.execPath, ['-e', WAIT_CTL], { stdio: 'inherit' });
+      // log e schermate dei passi in .maestro-out (la CI li stampa se un flusso fallisce)
+      sh('maestro', ['test', '--debug-output', '.maestro-out', ...present]);
       ctl.kill();
     }
   }

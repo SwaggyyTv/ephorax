@@ -1,7 +1,7 @@
 // Solo database locale e CI (docs/02: "Nel database di test e in CI: alter database ... set app.test_mode = 'on'").
 // In Supabase il ruolo postgres non è superuser e non può impostare parametri personalizzati a livello di database:
-// gli si dà il permesso, una volta, con il superuser locale supabase_admin. Il permesso è del cluster e resta dopo
-// `supabase db reset`. Mai in staging o produzione: lì app.test_mode non deve esistere (07 regola 7).
+// gli si dà il permesso con il superuser locale supabase_admin. `supabase db reset` lo perde: si rifà dopo ogni reset
+// (e2e-support resetDb, e2e-control /reset). Mai in staging o produzione: lì app.test_mode non deve esistere (07 regola 7).
 import { execFileSync, execSync } from 'node:child_process';
 
 const st = JSON.parse(execSync('pnpm exec supabase status -o json', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));

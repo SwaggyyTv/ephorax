@@ -27,7 +27,7 @@ export const ephoraxRules = {
 export default tseslint.config(
   {
     ignores: [
-      '**/node_modules/**', '**/dist/**', '**/out/**', '**/.next/**', '**/.expo/**', '**/.turbo/**',
+      '**/node_modules/**', '**/dist/**', '**/out/**', '**/.next/**', '**/.expo/**', '**/.turbo/**', '**/.wrangler/**',
       'docs/**', 'sviluppo/**', '**/db.types.ts', 'supabase/functions/**', 'Ephorax Mockup.html',
       'playwright-report/**', 'test-results/**',
     ],
