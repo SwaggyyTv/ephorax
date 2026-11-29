@@ -147,7 +147,7 @@
     },
     "retention_blocked": {
       "title": "Ore da esportare",
-      "body": "Le ore di {{month}} non sono state esportate: esportale prima della cancellazione automatica"
+      "body": "Le ore di {{month}} non sono state esportate: esportale prima della cancellazione automatica (R-95)"
     },
     "backup_missing": {
       "title": "Backup non riuscito",
