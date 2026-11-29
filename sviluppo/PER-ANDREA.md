@@ -17,7 +17,9 @@ Le password e le chiavi non vanno mai in chat: salvale come secret su GitHub (Se
 
 Nessuno di questi test entra nel gate finché l'accesso non c'è: girano solo in `test:all`.
 
-## Passo per passo: staging (T-07)
+## Passo per passo: staging (T-07) — fatto il 29/11
+
+Staging è configurato e online (Supabase `ephorax-staging`, sottodominio Cloudflare `k9pro`). Per la produzione serve un altro progetto Supabase in un'altra organizzazione: BRNDStudio ha già 2 progetti, il massimo del piano Free.
 
 Il workflow `deploy.yml` è pronto: a ogni merge su `main` pubblica migrazioni, pannello e PWA su **staging** e prova TC-273. Finché i secret mancano si salta da solo con un avviso. La produzione parte solo con un tag `v*`, che creo solo dopo il tuo sì.
 

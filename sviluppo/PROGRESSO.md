@@ -1,10 +1,11 @@
 # Progresso
 
 **Parte:** D · Il codice (B chiusa il 28/11, C chiusa il 28/11)
-**Ticket:** T-01…T-06 fatti; prossimo T-07
+**Ticket:** T-01…T-07 fatti; prossimo T-08
 **Aggiornato:** 2026-11-29
 
 ## Ultimo passo fatto
+- T-07 fatto (29/11): pannello statico (login, MFA con QR, blocco operatori, barra laterale, menu sotto 1024 px), `_headers` e Worker di D-24 per pannello e PWA, `deploy.yml` (main → staging, tag v* → produzione). Staging online: Supabase `ephorax-staging` (hjctzfwgwohsslaoilbx, Irlanda, org BRNDStudio), `ephorax-admin-staging` e `ephorax-app-staging.k9pro.workers.dev`. TC-273 verde su staging. Scelte D-38, D-39 da confermare.
 - T-06 fatto (29/11): app mobile (sessione, M-00, M-01, M-01b, schede per ruolo, Altro con Sezione, PWA con manifest, sw.js, _headers, Worker di soli asset). Gate e Maestro verdi (TC-70, 255, 256 su emulatore). Maestro in CI: APK prima dell'emulatore, server di controllo su 127.0.0.1, `adb root` una volta prima dei flussi. Scelte D-33…D-37 da confermare.
 - T-05 fatto (28/11): regole pure (time, zone, conflicts), formattatori Europe/Rome, token + tokens.css, it.json (errori 07, notifiche 11, avvisi R-11, stati cane), schemi zod di tutte le RPC. 72 unit verdi. Scelte D-33…D-35 da confermare.
 - T-03 e T-04 fatti insieme (28/11; i test di T-03 usano il seed): `0002_rls.sql` (funzioni di supporto, guard_profile_update con LAST_ADMIN, RLS, privilegi, bucket), `0003_rpc.sql` (assert_active_user, assert_admin, shift_history; save_shift/request_leave/decide_leave solo controlli → NOT_IMPLEMENTED fino a T-13/T-20), `seed.sql`, `db:seed-passwords`. 284 pgTAP, TC-207, TC-240, TC-424 verdi.
@@ -17,7 +18,7 @@
 - Attenzione: TC-207 in locale scrive l'errore di `supabase gen types` in `packages/shared/src/db.types.ts` (non c'è Docker): cancellarlo.
 
 ## Prossimo passo
-T-07 su un ramo `t-07`: scheletro pannello admin (export statico, wrangler, _headers, barra laterale, login con MFA e QR, blocco operatori). Test già letti.
+T-08 su un ramo `t-08`: prove tecniche (leggere PIANO.md e i test di T-08).
 
 ## Ambiente (provato il 2026-11-27, PC Windows 11 di Andrea, F:\Ephorax)
 | Cosa | Esito |
@@ -29,6 +30,7 @@ T-07 su un ramo `t-07`: scheletro pannello admin (export statico, wrangler, _hea
 | Docker | 29.9.3 ok dal 29/11 (virtualizzazione attivata da Andrea): da provare `supabase start` in locale |
 | gh | ok, autenticato (scope workflow); repo privato SwaggyyTv/ephorax |
 | Maestro / emulatore | solo in CI |
+| psql | non installato: `scripts/psql.mjs` usa quello del container del DB |
 
 Strategia: DB, Edge Functions, e2e, Maestro, EAS in GitHub Actions; in locale lint, typecheck, Vitest, `sql:check`.
 Attenzione agli strumenti: in Bash i `\\` dentro gli heredoc diventano `\` e `String.replace` interpreta `$$`: per testi con barre o dollari usare Write o Edit.
