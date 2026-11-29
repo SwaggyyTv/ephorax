@@ -1,6 +1,6 @@
 // Componenti base di docs/10 (T-06): colori e misure solo dai token.
 import { radius, screenMargin, sheetHandle, typography, type TypeToken } from '@ephorax/tokens';
-import { useEffect, type ReactNode } from 'react';
+import { createElement, useEffect, type ReactNode } from 'react';
 import { Modal, Platform, Pressable, ScrollView, Text, TextInput, View, type TextInputProps, type TextStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../theme';
@@ -185,5 +185,55 @@ export function Toast({ text, onHide, ms = 3000 }: { text: string | null; onHide
     <View role="status" style={{ position: 'absolute', left: screenMargin, right: screenMargin, bottom: insets.bottom + 90, backgroundColor: c.ink, borderRadius: radius.card, padding: 14 }}>
       <Text style={[typeStyle('callout'), { color: c['on-ink'] }]}>{text}</Text>
     </View>
+  );
+}
+
+/** Blocco della scheda (08 M-03): card bianca con titoletto grigio maiuscolo; region con il titolo come nome. */
+export function Block({ title, children }: { title: string; children: ReactNode }) {
+  const { c } = useTheme();
+  return (
+    <View role="region" aria-label={title} style={{ backgroundColor: c.surface, borderRadius: radius.card, padding: 16, gap: 8 }}>
+      <Text style={[typeStyle('section'), { color: c.muted }]}>{title}</Text>
+      {children}
+    </View>
+  );
+}
+
+/** Scelta da elenco: sul web un <select> vero (accessibile, come nei form del browser); altrove righe da toccare. */
+export function Select({ label, value, options, onChange }: { label: string; value: string; options: { value: string; label: string }[]; onChange(v: string): void }) {
+  const { c } = useTheme();
+  if (Platform.OS === 'web') {
+    return createElement(
+      'select',
+      {
+        'aria-label': label,
+        value,
+        onChange: (e: { target: { value: string } }) => onChange(e.target.value),
+        style: { ...typeStyle('body'), height: 50, borderRadius: radius.field, border: 0, backgroundColor: c['surface-2'], color: c.ink, paddingLeft: 12, paddingRight: 12 },
+      },
+      options.map((o) => createElement('option', { key: o.value, value: o.value }, o.label)),
+    );
+  }
+  return (
+    <View role="radiogroup" aria-label={label} style={{ gap: 4 }}>
+      {options.map((o) => (
+        <Pressable key={o.value} role="radio" aria-checked={o.value === value} onPress={() => onChange(o.value)} style={{ minHeight: 44, justifyContent: 'center' }}>
+          <Text style={[typeStyle('body'), { color: c.ink, fontWeight: o.value === value ? '600' : '400' }]}>{o.label}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+/** Casella da spuntare con etichetta (checkbox accessibile). */
+export function Check({ label, checked, onChange }: { label: string; checked: boolean; onChange(v: boolean): void }) {
+  const { c } = useTheme();
+  return (
+    <Pressable role="checkbox" aria-checked={checked} aria-label={label} onPress={() => onChange(!checked)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 }}>
+      <View style={{ width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: checked ? c.ink : c.muted, backgroundColor: checked ? c.ink : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+        {checked ? <Text style={{ color: c['on-ink'], fontSize: 14, lineHeight: 16 }}>✓</Text> : null}
+      </View>
+      <Text style={[typeStyle('body'), { color: c.ink, flex: 1 }]}>{label}</Text>
+    </Pressable>
   );
 }

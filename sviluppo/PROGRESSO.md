@@ -1,10 +1,11 @@
 # Progresso
 
 **Parte:** D · Il codice (B chiusa il 28/11, C chiusa il 28/11)
-**Ticket:** T-01…T-08, T-10, T-11, T-13 fatti; T-12 e T-14 nel codice, in `fatti` dopo T-26 (D-44, D-46); prossimo T-15
+**Ticket:** T-01…T-08, T-10, T-11, T-13 fatti; T-12, T-14, T-15 nel codice, in `fatti` dopo T-26 (D-44, D-46); prossimo T-16
 **Aggiornato:** 2026-11-29
 
 ## Ultimo passo fatto
+- T-15 (29/11): telefono I miei turni, scheda turno, Pianifica con editor. Passano TC-308, TC-310, TC-311; TC-309 aspetta la Cronologia (T-26).
 - T-14 (29/11): calendario admin (viste, pannello, editor, scorciatoie). Passano TC-304, TC-305, TC-306, TC-307, TC-87. TC-81 e TC-82 aspettano Registro e testi R-90 (T-26, D-46). D-47: TC-87 con `.first()`.
 - T-11, T-12, T-13 (29/11): set_dog_status e A-07; Impostazioni con mappa Leaflet; fn_conflicts = conflicts() (TC-296 verde), save_shift, delete_shift. In modifica bloccano solo gli avvisi nuovi (D-45). Test di T-11 e T-12 che aspettano calendario (T-14) e registro (T-26): D-43, D-44.
 - T-10 (29/11): 0004 (registro `master.updated` dal trigger, `revoke_user_sessions`), Edge Functions invite-user, set-user-active, reset-mfa; pannello A-05, A-06, A-13 Utenti; telefono M-28, M-20. D-42 decisa da Andrea (test corretti). Resend a chi ha già confermato → email per la password (da confermare). CI: test del ticket solo a mano (`gh workflow run ci.yml --ref t-xx`), in locale con Docker un file alla volta (memoria del PC).
@@ -21,7 +22,7 @@
 - CI: Maestro solo su `main` e a mano (minuti).
 
 ## Prossimo passo
-T-15 su un ramo `t-15`: pianifica e scheda turno su telefono.
+T-16 su un ramo `t-16`: timbratura online.
 
 ## Ambiente (provato il 2026-11-27, PC Windows 11 di Andrea, F:\Ephorax)
 | Cosa | Esito |

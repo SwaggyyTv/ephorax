@@ -42,7 +42,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const enter = useCallback(async (s: Session) => {
     const sb = supabase();
-    const { data: p } = await sb.from('profiles').select('id, full_name, system_role').eq('id', s.user.id).maybeSingle();
+    // errore temporaneo del server (503, rete): si riprova prima di trattare il profilo come mancante (T-15)
+    let p: unknown = null;
+    for (let i = 0; i < 6; i++) {
+      const r = await sb.from('profiles').select('id, full_name, system_role').eq('id', s.user.id).maybeSingle();
+      p = r.data;
+      if (!r.error) break;
+      await new Promise((ok) => setTimeout(ok, 400 * (i + 1)));
+    }
     const prof = (p as Profile | null) ?? null;
     if (prof?.system_role !== 'admin') {
       // A-01: il pannello è solo per gli admin; la sessione non resta
