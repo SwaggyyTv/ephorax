@@ -1,9 +1,16 @@
 # CI di Ephorax (PROMPT Parte B punto 4; docs/02 Rilascio; docs/15 Controlli in CI).
-# Minuti limitati su repository privato: il gate gira a ogni push, test:all solo su main e a mano.
+# Minuti limitati su repository privato: a ogni push lint, typecheck, unit e build; i test del ticket (db, edge, e2e)
+# solo a mano (workflow_dispatch, alla chiusura del ticket: durante il lavoro girano in locale con Docker);
+# test:all solo su main e a mano con all=true. Scelta di Andrea del 29/11/2026.
 name: ci
 on:
   push:
   workflow_dispatch:
+    inputs:
+      all:
+        description: 'Anche test:all (40 min)'
+        type: boolean
+        default: false
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -31,7 +38,13 @@ jobs:
       - run: pnpm sql:check
       - name: Serve il database?
         id: need
+        env:
+          HEAVY: ${{ github.event_name == 'workflow_dispatch' }}
         run: |
+          if [ "$HEAVY" != "true" ]; then
+            { echo db=false; echo edge=false; echo e2e=false; echo maestro=false; } >> $GITHUB_OUTPUT
+            exit 0
+          fi
           echo "db=$(node -e "import('./scripts/needs.mjs').then(m=>console.log(m.needs('gate','db')))")" >> $GITHUB_OUTPUT
           echo "edge=$(node -e "import('./scripts/needs.mjs').then(m=>console.log(m.needs('gate','edge')||m.needs('gate','integ')))")" >> $GITHUB_OUTPUT
           echo "e2e=$(node -e "import('./scripts/needs.mjs').then(m=>console.log(m.needs('gate','e2e-admin')||m.needs('gate','pwa')))")" >> $GITHUB_OUTPUT
@@ -108,7 +121,7 @@ jobs:
         with: { name: maestro-out, path: .maestro-out, retention-days: 3, include-hidden-files: true }
 
   all:
-    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    if: github.ref == 'refs/heads/main' || inputs.all
     runs-on: ubuntu-latest
     timeout-minutes: 40
     continue-on-error: true # PROMPT Parte B punto 4: può restare rosso fino alla fine

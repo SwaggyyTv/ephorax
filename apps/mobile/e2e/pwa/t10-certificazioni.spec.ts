@@ -10,12 +10,12 @@ async function openCerts(page: import('@playwright/test').Page) {
   await page.getByRole('button', { name: t('Certificazioni') }).or(page.getByRole('link', { name: t('Certificazioni') })).first().click();
 }
 
-test('TC-422 [T-10] Luca: porto d\'armi "In scadenza", scade il 30/11', async ({ page }) => {
+test('TC-422 [T-10] Luca: porto d\'armi "In scadenza", scade il 27/11', async ({ page }) => {
   await openApp(page, 'Luca Testa');
   await openCerts(page);
   const card = page.getByRole('article', { name: new RegExp(t("Porto d'armi")) });
   await expect(card.getByText(t('In scadenza'))).toBeVisible();
-  await expect(card.getByText(t('Scade il {data}', { data: '30/11/2026' }))).toBeVisible();
+  await expect(card.getByText(t('Scade il {data}', { data: '27/11/2026' }))).toBeVisible();
 });
 
 test('TC-422 [T-10] Marco: K9 "Nessuna scadenza" e "Il mio cane: Max · Antidroga · Patrol · Protezione · Operativo"', async ({ page }) => {

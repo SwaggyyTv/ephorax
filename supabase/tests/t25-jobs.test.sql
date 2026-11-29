@@ -27,10 +27,10 @@ select is(tt.notifs('end_requested', 'Giulia Bianchi'), 1, 'TC-104 [T-25] nessun
 
 -- ---------- TC-375 / TC-377 [T-25] job_cert_expiry a 30, 7, 0 giorni ----------
 delete from notifications;
-update operator_certifications set expires_on = '2026-12-26' where profile_id = tt.uid('Marco Polo') and cert_code = 'patente';      -- 30 giorni
-update operator_certifications set expires_on = '2026-12-25' where profile_id = tt.uid('Sara Marini') and cert_code = 'guida';       -- 29
-update operator_certifications set expires_on = '2026-12-03' where profile_id = tt.uid('Davide Ricci') and cert_code = 'patente';    -- 7
-update operator_certifications set expires_on = '2026-11-26' where profile_id = tt.uid('Massimiliano') and cert_code = 'patente';    -- 0
+update operator_certifications set expires_on = '2026-12-26' where profile_id = tt.uid('Marco Polo') and cert_code = 'driving_license';      -- 30 giorni
+update operator_certifications set expires_on = '2026-12-25' where profile_id = tt.uid('Sara Marini') and cert_code = 'defensive_driving';       -- 29
+update operator_certifications set expires_on = '2026-12-03' where profile_id = tt.uid('Davide Ricci') and cert_code = 'driving_license';    -- 7
+update operator_certifications set expires_on = '2026-11-26' where profile_id = tt.uid('Massimiliano') and cert_code = 'driving_license';    -- 0
 select tt.at('2026-11-26 08:00');
 select job_cert_expiry();
 select is(tt.notifs('cert_expiring', 'Marco Polo'), 1, 'TC-375 [T-25] a 30 giorni');

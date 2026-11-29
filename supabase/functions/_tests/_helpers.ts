@@ -36,7 +36,7 @@ export const mailpit = () => (stack().INBUCKET_URL ?? stack().MAILPIT_URL ?? 'ht
 
 /** Esegue SQL come superuser sul database locale e ritorna le righe in JSON. */
 export function sql<T = Record<string, unknown>>(query: string): T[] {
-  const wrapped = `select coalesce(json_agg(t), '[]') from (${query}) t`;
+  const wrapped = `select coalesce(json_agg(_r), '[]') from (${query}) _r`; // alias _r: con "t" una colonna di nome t (nowIso) prendeva il posto della riga
   const out = new Deno.Command('psql', { args: [dbUrl(), '-At', '-v', 'ON_ERROR_STOP=1', '-c', wrapped], stdout: 'piped', stderr: 'piped' }).outputSync();
   if (!out.success) throw new Error(new TextDecoder().decode(out.stderr));
   return JSON.parse(new TextDecoder().decode(out.stdout).trim() || '[]') as T[];

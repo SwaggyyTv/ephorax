@@ -145,8 +145,11 @@ export async function login(page: Page, name: string, opts: { mfa?: boolean; pat
   await page.getByRole('button', { name: t('Accedi') }).click();
   if (secret) {
     // M-01b / A-01: il campo ha come etichetta il testo della schermata; si conferma con Invio (D-31)
-    await page.getByLabel(t("Inserisci il codice a 6 cifre dell'app di autenticazione.")).fill(totp(secret));
+    const code = page.getByLabel(t("Inserisci il codice a 6 cifre dell'app di autenticazione."));
+    await code.fill(totp(secret));
     await page.keyboard.press('Enter');
+    // attesa della verifica (aal2) prima che il test navighi: un goto a metà ricarica la pagina con la sessione aal1
+    await code.waitFor({ state: 'detached' });
   }
 }
 
