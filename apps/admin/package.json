@@ -5,20 +5,24 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node ../../scripts/csp-local.mjs out NEXT_PUBLIC_SUPABASE_URL",
     "typecheck": "tsc -p .",
-    "test": "vitest run --root ../.. --project admin"
+    "test": "vitest run --root ../.. --project admin",
+    "preview": "wrangler dev --port 3000 --ip 127.0.0.1"
   },
   "dependencies": {
     "@ephorax/shared": "workspace:*",
     "next": "16.4.6",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "@supabase/supabase-js": "^2.119.2",
+    "@ephorax/tokens": "workspace:*"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
     "@types/react": "~19.3.0",
     "@types/react-dom": "~19.3.0",
-    "exceljs": "^4.4.0"
+    "exceljs": "^4.4.0",
+    "wrangler": "^4.169.0"
   }
 }

@@ -1,0 +1,4 @@
+/* Base della PWA (T-06, T-07): niente stili inline (CSP di 15). Colori dai token (tokens.css). */
+html, body { height: 100%; }
+body { overflow: hidden; margin: 0; background: var(--bg); }
+#root { display: flex; height: 100%; flex: 1; }

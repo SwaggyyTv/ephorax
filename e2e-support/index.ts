@@ -3,12 +3,13 @@
 // - Testi: solo quelli di it.json (t() fallisce se il testo non c'è).
 // - "Adesso" del seed: gio 26/11/2026 07:40 a Roma, sia nel database (app.now, test_mode) sia nel browser (page.clock).
 // - Admin: il pannello e la sezione admin chiedono aal2; il segreto TOTP di prova si crea qui via API e si tiene in memoria.
-import { execFileSync, execSync } from 'node:child_process';
+import { execSync } from 'node:child_process';
 import { createHmac } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Browser, BrowserContext, Page } from '@playwright/test';
+import { psql } from '../scripts/psql.mjs';
 
 export { TID } from '../packages/shared/src/testids';
 
@@ -48,11 +49,11 @@ const dbUrl = () => stack().DB_URL ?? 'postgresql://postgres:postgres@127.0.0.1:
 
 /** SQL come superuser; ritorna le righe. */
 export function sql<T = Record<string, unknown>>(query: string): T[] {
-  const out = execFileSync('psql', [dbUrl(), '-At', '-v', 'ON_ERROR_STOP=1', '-c', `select coalesce(json_agg(t), '[]') from (${query}) t`], { encoding: 'utf8' });
+  const out = psql(dbUrl(), ['-At', '-v', 'ON_ERROR_STOP=1', '-c', `select coalesce(json_agg(t), '[]') from (${query}) t`], { encoding: 'utf8' });
   return JSON.parse(out.trim() || '[]') as T[];
 }
 export function exec(cmd: string): void {
-  execFileSync('psql', [dbUrl(), '-At', '-v', 'ON_ERROR_STOP=1', '-c', cmd], { encoding: 'utf8' });
+  psql(dbUrl(), ['-At', '-v', 'ON_ERROR_STOP=1', '-c', cmd], { encoding: 'utf8' });
 }
 /** Torna al seed pulito (supabase db reset + password). Lento: una volta per file. */
 export function resetDb(): void {

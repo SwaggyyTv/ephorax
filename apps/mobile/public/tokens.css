@@ -1,0 +1,67 @@
+/* Generato da packages/tokens (docs/10). Non modificare a mano. */
+:root {
+  --bg: #F5F5F7;
+  --surface: #FFFFFF;
+  --surface-2: #EEEEF0;
+  --fill: #E3E3E8;
+  --ink: #1D1D1F;
+  --on-ink: #FFFFFF;
+  --muted: #6E6E73;
+  --line: #E5E5EA;
+  --link: #0066CC;
+  --ok: #1F7A44;
+  --ok-soft: #E8F5EC;
+  --warn: #9A4F05;
+  --warn-soft: #FBF0E1;
+  --bad: #C4221B;
+  --bad-soft: #FCEBEA;
+  --scrim: rgba(0,0,0,0.32);
+  --project-blue-bg: #E6EEF8;
+  --project-blue-text: #1F4470;
+  --project-blue-solid: #2D5C93;
+  --project-purple-bg: #ECE9F6;
+  --project-purple-text: #3D3470;
+  --project-purple-solid: #5B4FA8;
+  --project-pink-bg: #F7E9EF;
+  --project-pink-text: #7A2448;
+  --project-pink-solid: #A83A6A;
+  --project-sand-bg: #F4EEE3;
+  --project-sand-text: #6B4A18;
+  --project-sand-solid: #9A6A22;
+  --project-sage-bg: #E7F0E5;
+  --project-sage-text: #2F5527;
+  --project-sage-solid: #4C7F3F;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", Roboto, system-ui, sans-serif;
+  --radius-card-admin: 16px;
+  --radius-field: 10px;
+  --radius-chip: 99px;
+  --radius-modal: 22px;
+  --shadow-modal: 0 20px 60px rgba(0,0,0,.10);
+  --admin-sidebar-width: 240px;
+  --admin-breakpoint: 1024px;
+  --admin-content-pad-y: 28px;
+  --admin-content-pad-x: 32px;
+  --admin-title-size: 30px;
+  --admin-button-height: 38px;
+  --admin-modal-max: 580px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000;
+    --surface: #1C1C1E;
+    --surface-2: #2C2C2E;
+    --fill: #3A3A3C;
+    --ink: #F5F5F7;
+    --on-ink: #000000;
+    --muted: #98989D;
+    --line: #38383A;
+    --link: #4DA3FF;
+    --ok: #4CD97B;
+    --ok-soft: #12301D;
+    --warn: #FFB340;
+    --warn-soft: #3A2A12;
+    --bad: #FF6961;
+    --bad-soft: #3B1716;
+    --scrim: rgba(0,0,0,0.6);
+  }
+}

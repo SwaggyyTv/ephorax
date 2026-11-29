@@ -61,6 +61,17 @@ export const fontFamilyWeb = '-apple-system, BlinkMacSystemFont, "Segoe UI Varia
 export const sheetHandle = { width: 36, height: 5, color: '#D1D1D6' } as const;
 
 /** Testo di tokens.css: variabili chiare, scure con prefers-color-scheme. */
+/** Misure del pannello (09 Struttura comune; 10 Button, Modal). */
+export const admin = {
+  sidebarWidth: 240,
+  breakpoint: 1024,
+  contentPadY: 28,
+  contentPadX: 32,
+  titleSize: 30,
+  buttonHeight: 38,
+  modalMax: 580,
+} as const;
+
 export function tokensCss(): string {
   const vars = (c: ColorTokens, ind: string) => Object.entries(c).map(([k, v]) => `${ind}--${k}: ${v};`).join('\n');
   const proj = Object.entries(projectColors)
@@ -72,6 +83,12 @@ export function tokensCss(): string {
     vars(colors.light, '  '),
     proj,
     `  --font: ${fontFamilyWeb};`,
+    `  --radius-card-admin: ${radius.cardAdmin}px;`,
+    `  --radius-field: ${radius.field}px;`,
+    `  --radius-chip: ${radius.chip}px;`,
+    `  --radius-modal: ${radius.modal}px;`,
+    `  --shadow-modal: ${shadow.modal};`,
+    ...Object.entries(admin).map(([k, v]) => `  --admin-${k.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase())}: ${v}px;`),
     '}',
     '@media (prefers-color-scheme: dark) {',
     '  :root {',

@@ -6,14 +6,15 @@
 //   POST /fixture?name=...           dati di partenza nominati (elenco in FIXTURES)
 //   GET  /totp?name=Massimiliano     codice TOTP di prova dell'admin (crea e verifica il fattore la prima volta)
 // Ascolta solo su 127.0.0.1; non accetta SQL libero.
-import { execFileSync, execSync } from 'node:child_process';
+import { execSync } from 'node:child_process';
 import { createHmac } from 'node:crypto';
 import { createServer } from 'node:http';
+import { psql as runPsql } from './psql.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const status = () => JSON.parse(execSync('pnpm exec supabase status -o json', { cwd: ROOT, encoding: 'utf8' }));
 const db = () => status().DB_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
-const psql = (q) => execFileSync('psql', [db(), '-At', '-v', 'ON_ERROR_STOP=1', '-c', q], { encoding: 'utf8' }).trim();
+const psql = (q) => runPsql(db(), ['-At', '-v', 'ON_ERROR_STOP=1', '-c', q], { encoding: 'utf8' }).trim();
 const S3 = `(select s.id from shifts s join projects p on p.id = s.project_id where p.code_name = 'VIP-A' and (s.starts_at at time zone 'Europe/Rome')::date = '2026-11-26')`;
 const uid = (n) => `(select id from profiles where full_name = '${n}')`;
 

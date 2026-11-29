@@ -250,5 +250,21 @@
     "turni": {
       "title": "I miei turni"
     }
+  },
+  "admin": {
+    "operatorBlocked": "Il pannello è riservato agli admin. Usa l'app sul telefono.",
+    "qrAlt": "QR code",
+    "menu": "Menu",
+    "nav": {
+      "calendario": "Calendario",
+      "operatori": "Operatori",
+      "cani": "Cani e binomi",
+      "ferie": "Ferie",
+      "ore": "Ore",
+      "spese": "Note spese",
+      "report": "Report",
+      "registro": "Registro",
+      "impostazioni": "Impostazioni"
+    }
   }
 }
