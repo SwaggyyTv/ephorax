@@ -21,4 +21,6 @@ if [ "$step" = install ] || [ "$step" = all ]; then
   adb install -r "$APK"
   # root per cambiare l'ora del telefono da /now (date -u); va fatto prima di Maestro perché riavvia adbd
   adb root && adb wait-for-device
+  # localizzazione accesa (Timbra, R-22): la posizione arriva dal GPS dell'emulatore impostato da /place
+  adb shell cmd location set-location-enabled true || adb shell settings put secure location_mode 3 || true
 fi

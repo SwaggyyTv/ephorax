@@ -2,7 +2,7 @@
 // I flussi lo chiamano con runScript, che Maestro esegue sulla macchina dei test (non nell'emulatore): http://127.0.0.1:8788.
 //   POST /reset            supabase db reset + password del seed
 //   POST /now?at=YYYY-MM-DD HH:MM   orologio del database (app.now, test_mode) e del telefono (adb, ora di Roma)
-//   GET  /place?project=VIP-A&m=0    coordinate del progetto spostate di m metri a nord (per setLocation)
+//   GET  /place?project=VIP-A&m=0    coordinate del progetto spostate di m metri a nord, impostate sul GPS dell'emulatore
 //   POST /fixture?name=...           dati di partenza nominati (elenco in FIXTURES)
 //   GET  /totp?name=Massimiliano     codice TOTP di prova dell'admin (crea e verifica il fattore la prima volta)
 // Ascolta solo su 127.0.0.1; non accetta SQL libero.
@@ -103,7 +103,15 @@ const routes = {
     const project = (q.get('project') ?? '').replace(/[^\w -]/g, '');
     const m = Number(q.get('m') ?? 0);
     const [lat, lng] = psql(`select lat || ',' || lng from projects where code_name = '${project}'`).split(',').map(Number);
-    return { lat: lat + m / 111_320, lng };
+    const pos = { lat: lat + m / 111_320, lng };
+    // GPS dell'emulatore (adb emu geo fix: longitudine, poi latitudine). Non è un mock provider: Android non la segna
+    // come simulata, che per R-22 varrebbe fuori zona. Senza emulatore (prove a mano) restano solo le coordinate.
+    try {
+      execSync(`adb emu geo fix ${pos.lng} ${pos.lat}`, { stdio: 'ignore' });
+    } catch {
+      // niente adb
+    }
+    return pos;
   },
   'POST /fixture': (q) => {
     const f = FIXTURES[q.get('name') ?? ''];
