@@ -55,9 +55,9 @@ jobs:
         if: steps.ok.outputs.go == 'true'
         run: |
           REF=$(node -e 'console.log(new URL(process.env.SB_URL).hostname.split(".")[0])')
-          pnpm exec supabase link --project-ref "$REF" --password "$SB_DB_PASSWORD"
-          pnpm exec supabase db push --password "$SB_DB_PASSWORD"
-          for d in supabase/functions/*/; do n=$(basename "$d"); case "$n" in _*) ;; *) pnpm exec supabase functions deploy "$n" --project-ref "$REF";; esac; done
+          pnpm exec supabase link --project-ref "$REF"
+          pnpm exec supabase db push --remote --password "$SB_DB_PASSWORD"
+          for d in supabase/functions/*/; do n=$(basename "$d"); case "$n" in _*) ;; *) pnpm exec supabase functions deploy "$n";; esac; done
       - name: Pannello → ephorax-admin-staging
         if: steps.ok.outputs.go == 'true'
         env:
@@ -141,9 +141,9 @@ jobs:
       - name: Migrazioni ed Edge Functions in produzione
         run: |
           REF=$(node -e 'console.log(new URL(process.env.SB_URL).hostname.split(".")[0])')
-          pnpm exec supabase link --project-ref "$REF" --password "$SB_DB_PASSWORD"
-          pnpm exec supabase db push --password "$SB_DB_PASSWORD"
-          for d in supabase/functions/*/; do n=$(basename "$d"); case "$n" in _*) ;; *) pnpm exec supabase functions deploy "$n" --project-ref "$REF";; esac; done
+          pnpm exec supabase link --project-ref "$REF"
+          pnpm exec supabase db push --remote --password "$SB_DB_PASSWORD"
+          for d in supabase/functions/*/; do n=$(basename "$d"); case "$n" in _*) ;; *) pnpm exec supabase functions deploy "$n";; esac; done
       - name: Pannello → ephorax-admin
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_PROD_URL }}
