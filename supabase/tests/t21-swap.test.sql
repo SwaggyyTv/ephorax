@@ -33,7 +33,7 @@ select is((select count(*)::int from jsonb_array_elements((tt.get('c')::jsonb)->
 select ok(exists(select 1 from jsonb_array_elements((tt.get('c')::jsonb)->'data') c
   where c->>'profile_id' = tt.uid('Sara Marini')::text and jsonb_array_length(c->'warnings') >= 1), 'TC-352 [T-21] Sara con avviso ambra (sovrapposta a s5)');
 -- certificazione mancante → bloccato
-delete from operator_certifications where profile_id = tt.uid('Massimiliano') and cert_code = 'porto_armi';
+delete from operator_certifications where profile_id = tt.uid('Massimiliano') and cert_code = 'gun_license';
 select tt.login('Luca Testa');
 select ok(jsonb_array_length((tt.cand('s4', 'Massimiliano'))->'blocked') >= 1, 'TC-352 [T-21] certificazione mancante → bloccato');
 reset role;
@@ -70,7 +70,7 @@ select is(tt.err(tt.rq('s4', 'Sara Marini')), 'ok', 'TC-354 [T-21] nuova richies
 reset role;
 select tt.set('sw', (select id from shift_swaps where shift_id = tt.s('s4') and status = 'pending')::text);
 savepoint sc;
-delete from operator_certifications where profile_id = tt.uid('Sara Marini') and cert_code = 'porto_armi';
+delete from operator_certifications where profile_id = tt.uid('Sara Marini') and cert_code = 'gun_license';
 select tt.login('Sara Marini');
 select is(tt.err(format('select respond_swap(p_swap_id => %L, p_accept => true)', tt.get('sw'))), 'ok', 'TC-354 [T-21] Sara accetta ma è bloccata');
 reset role;

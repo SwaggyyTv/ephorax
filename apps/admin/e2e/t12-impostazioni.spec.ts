@@ -13,7 +13,7 @@ test('TC-295 [T-12] requisiti di un tipo di progetto salvati', async ({ page }) 
   const row = page.getByRole('row', { name: /training/i });
   await row.getByLabel(t('Patente')).check();
   await expect(page.getByText(t('Salvato'))).toBeVisible();
-  expect(sql(`select 1 from project_type_requirements where project_type = 'training' and cert_code = 'patente'`)).toHaveLength(1);
+  expect(sql(`select 1 from project_type_requirements where project_type = 'training' and cert_code = 'driving_license'`)).toHaveLength(1);
 });
 
 test('TC-295 [T-12] nuova certificazione: label_en = label_it', async ({ page }) => {

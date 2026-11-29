@@ -7,7 +7,9 @@ const EMAIL = `nuovo.operatore+${Date.now()}@example.invalid`;
 
 Deno.test('TC-282 [T-10] invite-user: aal1, operatore e senza JWT rifiutati', async () => {
   const body = { full_name: 'Nuovo Operatore', email: EMAIL, system_role: 'operator', is_k9: true };
-  assertEquals((await callFn('invite-user', body)).status, 401, 'senza JWT → 401');
+  const anon = await callFn('invite-user', body);
+  await anon.body?.cancel(); // corpo letto: Deno segnala come perdita una risposta non consumata
+  assertEquals(anon.status, 401, 'senza JWT → 401');
   assertEquals(await errorCode(await callFn('invite-user', body, { jwt: await jwtFor('Massimiliano', 'aal1') })), 'FORBIDDEN', 'admin aal1');
   assertEquals(await errorCode(await callFn('invite-user', body, { jwt: await jwtFor('Luca Testa') })), 'FORBIDDEN', 'operatore');
   assertEquals(sql(`select 1 from auth.users where email = '${EMAIL}'`).length, 0);
@@ -18,6 +20,7 @@ Deno.test('TC-282 [T-10] invite-user da admin aal2: utente Auth, profilo, certif
   const jwt = await jwtFor('Massimiliano', 'aal2');
   const res = await callFn('invite-user', { full_name: 'Nuovo Operatore', email: EMAIL, system_role: 'operator', is_k9: true }, { jwt });
   assertEquals(res.status, 200, await res.clone().text());
+  await res.body?.cancel();
   const u = sql<{ id: string }>(`select id from auth.users where email = '${EMAIL}'`);
   assertEquals(u.length, 1, 'utente Auth creato');
   const p = sql<{ email: string; full_name: string }>(`select email, full_name from profiles where id = '${u[0]!.id}'`);
@@ -28,6 +31,7 @@ Deno.test('TC-282 [T-10] invite-user da admin aal2: utente Auth, profilo, certif
   assertEquals(box.messages.length, 1, 'email nella casella di prova locale');
   const again = await callFn('invite-user', { email: EMAIL, resend: true }, { jwt });
   assertEquals(again.status, 200, 'resend');
+  await again.body?.cancel();
   const box2 = (await (await fetch(`${mailpit()}/api/v1/search?query=${encodeURIComponent('to:' + EMAIL)}`)).json()) as { messages: unknown[] };
   assertEquals(box2.messages.length, 2, 'invito reinviato');
 });

@@ -37,10 +37,10 @@ test('TC-287 [T-10] modifica il telefono: "Salvato"; certificazione con scadenza
   const luca = page.getByRole('row', { name: /Luca Testa/ });
   // Marco: certificazioni senza scadenza (verde); Luca: porto d'armi a +4 giorni, 30/11 (ambra)
   await expect(marco.getByTestId(TID.certChip('k9'))).toHaveAttribute('data-status', 'none');
-  await expect(marco.getByTestId(TID.certChip('patente'))).toHaveAttribute('data-status', 'none');
-  await expect(luca.getByTestId(TID.certChip('patente'))).toHaveAttribute('data-status', 'valid');
-  await expect(luca.getByTestId(TID.certChip('porto_armi'))).toHaveAttribute('data-status', 'expiring');
-  await expect(luca.getByTestId(TID.certChip('porto_armi'))).toContainText(t('scade 30/11'));
+  await expect(marco.getByTestId(TID.certChip('driving_license'))).toHaveAttribute('data-status', 'none');
+  await expect(luca.getByTestId(TID.certChip('driving_license'))).toHaveAttribute('data-status', 'valid');
+  await expect(luca.getByTestId(TID.certChip('gun_license'))).toHaveAttribute('data-status', 'expiring');
+  await expect(luca.getByTestId(TID.certChip('gun_license'))).toContainText(t('scade 30/11'));
   // certificazione scaduta → rosso
   await page.goto(`/operatori/scheda?id=${uid('Luca Testa')}`);
   await page.getByLabel(t('Patente')).check();
@@ -48,7 +48,7 @@ test('TC-287 [T-10] modifica il telefono: "Salvato"; certificazione con scadenza
   await page.keyboard.press('Tab');
   await expect(page.getByText(t('Salvato'))).toBeVisible();
   await page.goto('/operatori');
-  await expect(page.getByRole('row', { name: /Luca Testa/ }).getByTestId(TID.certChip('patente'))).toHaveAttribute('data-status', 'expired');
+  await expect(page.getByRole('row', { name: /Luca Testa/ }).getByTestId(TID.certChip('driving_license'))).toHaveAttribute('data-status', 'expired');
 });
 
 test('TC-287 [T-10] disattivare chi ha turni futuri: avviso con il numero di turni', async ({ page }) => {

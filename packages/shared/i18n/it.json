@@ -191,7 +191,10 @@
     "logout": "Esci",
     "loadError": "Non riesco a caricare. Riprova",
     "retry": "Riprova",
-    "appName": "Ephorax"
+    "appName": "Ephorax",
+    "save": "Salva",
+    "saved": "Salvato",
+    "cancel": "Annulla"
   },
   "tabs": {
     "turni": "Turni",
@@ -249,6 +252,23 @@
   "screens": {
     "turni": {
       "title": "I miei turni"
+    },
+    "operatori": {
+      "title": "Operatori",
+      "row": "{{role}} · Scheda ›",
+      "rowDog": "{{role}} · cane {{dog}} · Scheda ›",
+      "back": "‹ Altro",
+      "backList": "‹ Operatori"
+    },
+    "certificazioni": {
+      "title": "Certificazioni",
+      "valid": "Valida",
+      "expiring": "In scadenza",
+      "expired": "Scaduta",
+      "expires": "Scade il {{data}}",
+      "noExpiry": "Nessuna scadenza",
+      "myDog": "Il mio cane: {{text}}",
+      "back": "‹ Altro"
     }
   },
   "admin": {
@@ -265,6 +285,72 @@
       "report": "Report",
       "registro": "Registro",
       "impostazioni": "Impostazioni"
+    },
+    "operatori": {
+      "new": "Nuovo operatore",
+      "name": "Nome",
+      "email": "Email",
+      "phone": "Telefono",
+      "role": "Ruolo di sistema",
+      "roleCol": "Ruolo",
+      "worksShifts": "Lavora sui turni",
+      "k9": "K9",
+      "k9Operator": "Operatore K9",
+      "dog": "Cane",
+      "certs": "Certificazioni",
+      "active": "Attivo",
+      "inactive": "Non attivo",
+      "activeHint": "se tolto, sparisce dalla pianificazione e perde subito l'accesso",
+      "personalDog": "Cane personale",
+      "noDog": "Nessuno, usa i cani del pool",
+      "poolDogs": "Cani del pool",
+      "personal": "{{name}} (personale)",
+      "certExpires": "scade {{date}}",
+      "certExpired": "scaduto",
+      "expiry": "Scadenza",
+      "back": "‹ Operatori",
+      "backReport": "‹ Report",
+      "data": "Dati",
+      "certsTitle": "Certificazioni e scadenze",
+      "lastAdmin": "Deve restare almeno un admin attivo",
+      "futureShifts": "Ha {{n}} turni in programma: toglilo dai turni o assegna un sostituto.",
+      "tabs": {
+        "scheda": "Scheda",
+        "turni": "Turni",
+        "ore": "Ore e report",
+        "spese": "Spese",
+        "ferie": "Ferie"
+      },
+      "certDefaults": {
+        "gun_license": "Porto d'armi",
+        "driving_license": "Patente",
+        "defensive_driving": "Guida difensiva",
+        "k9": "Certificazione K9"
+      }
+    },
+    "impostazioni": {
+      "tabs": {
+        "progetti": "Progetti",
+        "tipi": "Tipi di progetto e requisiti",
+        "certificazioni": "Certificazioni",
+        "parametri": "Parametri",
+        "utenti": "Utenti"
+      }
+    },
+    "utenti": {
+      "resend": "Reinvia invito",
+      "resent": "Invito inviato",
+      "deactivate": "Disattiva",
+      "reactivate": "Riattiva",
+      "resetMfa": "Azzera verifica in due passaggi",
+      "resetMfaText": "Al prossimo accesso {{nome}} dovrà configurare di nuovo l'app di autenticazione.",
+      "resetDone": "Verifica in due passaggi azzerata"
     }
+  },
+  "dogSkills": {
+    "antidroga": "Antidroga",
+    "edd": "EDD",
+    "patrol": "Patrol",
+    "protection": "Protezione"
   }
 }

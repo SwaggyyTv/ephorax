@@ -4,9 +4,15 @@ import { notImplemented } from '../rules/notimpl';
 
 export type CertStatus = 'none' | 'valid' | 'expiring' | 'expired';
 /** A-05, M-20: stato del chip. `expiresOn` e `today` sono date locali 'YYYY-MM-DD'. */
-export function certStatus(_expiresOn: string | null, _today: string): CertStatus {
-  return notImplemented('certStatus');
+export function certStatus(expiresOn: string | null, today: string): CertStatus {
+  // T-10, TC-288. Senza scadenza: nessuno stato. Scade oggi: vale ancora (expiring). Entro 30 giorni (R-82): expiring.
+  if (!expiresOn) return 'none';
+  const days = (Date.parse(`${expiresOn}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000;
+  if (days < 0) return 'expired';
+  return days <= CERT_EXPIRING_DAYS ? 'expiring' : 'valid';
 }
+/** R-82: una certificazione "sta per scadere" nei 30 giorni prima della scadenza. */
+export const CERT_EXPIRING_DAYS = 30;
 
 /** R-12: cane preselezionato quando si aggiunge una persona al turno. */
 export function defaultDogFor(
