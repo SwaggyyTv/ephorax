@@ -36,11 +36,10 @@ jobs:
         env:
           HEAVY: ${{ github.event_name == 'workflow_dispatch' }}
         run: |
-          if [ "$HEAVY" != "true" ]; then printf 'db=false
-edge=false
-e2e=false
-maestro=false
-' >> $GITHUB_OUTPUT; exit 0; fi
+          if [ "$HEAVY" != "true" ]; then
+            { echo db=false; echo edge=false; echo e2e=false; echo maestro=false; } >> $GITHUB_OUTPUT
+            exit 0
+          fi
           echo "db=$(node -e "import('./scripts/needs.mjs').then(m=>console.log(m.needs('gate','db')))")" >> $GITHUB_OUTPUT
           echo "edge=$(node -e "import('./scripts/needs.mjs').then(m=>console.log(m.needs('gate','edge')||m.needs('gate','integ')))")" >> $GITHUB_OUTPUT
           echo "e2e=$(node -e "import('./scripts/needs.mjs').then(m=>console.log(m.needs('gate','e2e-admin')||m.needs('gate','pwa')))")" >> $GITHUB_OUTPUT
