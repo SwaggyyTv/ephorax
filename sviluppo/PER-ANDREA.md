@@ -10,10 +10,10 @@ Le password e le chiavi non vanno mai in chat: salvale come secret su GitHub (Se
 | T-07, T-08 | Cloudflare: token per pubblicare i Worker di staging e di prova | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | TC-273, TC-279 |
 | T-07 | Supabase di staging | `SUPABASE_STAGING_URL`, `SUPABASE_STAGING_ANON_KEY`, `SUPABASE_STAGING_SERVICE_ROLE_KEY`, `SUPABASE_STAGING_DB_PASSWORD`, `SUPABASE_ACCESS_TOKEN` | TC-273, TC-281, TC-405 |
 | T-07 | Un admin di prova su staging (email tua o che mi dai tu) | `STAGING_ADMIN_EMAIL`, `STAGING_ADMIN_PASSWORD`, `STAGING_ADMIN_TOTP` (il segreto del QR, non il codice) | TC-273 |
-| T-08 | Indirizzo del Worker di prova del pannello | `ADMIN_WORKERS_TEST_URL` (variabile, non segreta) | TC-279 |
+| T-08 | ~~Indirizzo del Worker di prova del pannello~~: si usa quello di staging, niente da fare | — | TC-279 |
 | T-08 | SMTP Aruba | `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` | TC-280, MAN-07 |
 | T-08, T-24 | Firebase (FCM) ed Expo/EAS | `EXPO_TOKEN`, file `google-services.json` come secret `GOOGLE_SERVICES_JSON` | TC-278, TC-374, MAN-10 |
-| T-08, T-31b | Cloudflare R2 per i backup e chiave age | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `AGE_PUBLIC_KEY` (la privata resta stampata da te) | TC-281, TC-405, MAN-12 |
+| T-08, T-31b | Cloudflare R2 per i backup e chiave age | permesso R2 nel token `CLOUDFLARE_API_TOKEN`; variabili `R2_STAGING_BACKUP_BUCKET`, `R2_BACKUP_BUCKET`; secret `AGE_RECIPIENT` (chiave pubblica di produzione, la privata resta stampata da te). La coppia di chiavi di staging l'ho già creata io | TC-281, TC-405, MAN-12 |
 
 Nessuno di questi test entra nel gate finché l'accesso non c'è: girano solo in `test:all`.
 
@@ -75,6 +75,37 @@ Ognuna con: cosa preparo io, cosa fai tu, cosa deve succedere. Le faccio partire
 | MAN-12 | T-34 | computer | con la chiave age stampata, ripristino completo di prova (database e file da R2) su un progetto vuoto | stessi conteggi e stessi file |
 | MAN-13 | T-34 | Android pulito | installi l'APK dal link con "origini sconosciute"; poi alzo `min_android_version` | installazione riuscita; poi foglio "C'è una nuova versione di Ephorax" che non si chiude |
 
+## Passo per passo: prove di T-08
+
+Il codice delle prove è pronto. TC-275 (Web Push), TC-276 (PDF) e TC-279 (intestazioni del pannello su Workers) sono già verdi. Mancano le prove che chiedono te o un tuo account. Nessuna blocca i ticket successivi: intanto vado avanti con T-10.
+
+### A. Push sull'iPhone (TC-277), 5 minuti
+1. Su iPhone, in **Safari**, apri `https://ephorax-app-staging.k9pro.workers.dev/prova-push`.
+2. Condividi → **Aggiungi alla schermata Home**. Chiudi Safari e apri **l'icona** sulla Home.
+3. Premi **Attiva le notifiche e mandami una push**, poi **Consenti**.
+4. Subito dopo chiudi l'app (scorri via dal multitasking). Entro 20 secondi arriva la notifica "Prova push di T-08".
+5. Toccala: si apre la PWA su `/turni/prova-t08`. La schermata del turno non c'è ancora (arriva con T-11): basta che si apra la PWA a quell'indirizzo.
+Scrivimi cosa è successo (o una foto del testo grigio sotto il pulsante, se qualcosa non va).
+
+### B. Cloudflare R2 per i backup (TC-281)
+R2 è gratis fino a 10 GB ma Cloudflare chiede una carta registrata: per questo lo fai tu.
+1. dash.cloudflare.com → **R2 Object Storage** → attiva il piano Free (registri la carta; non si paga sotto i 10 GB).
+2. **Create bucket**: `ephorax-backup-staging` (posizione: Europa). Più avanti, per la produzione, `ephorax-backup`.
+3. Token: **Manage Account → Account API Tokens** → il token di Ephorax → **Edit** → aggiungi il permesso **Account · Workers R2 Storage · Edit** → salva (il valore del token non cambia).
+4. GitHub → Settings → Secrets and variables → Actions → scheda **Variables** → **New repository variable**: `R2_STAGING_BACKUP_BUCKET` = `ephorax-backup-staging`.
+Scrivimi "R2 fatto": lancio il backup di staging con il ripristino di prova.
+
+### C. Email da Aruba (TC-280)
+1. Supabase → progetto **ephorax-staging** → **Authentication → Emails → SMTP Settings** → **Enable custom SMTP**.
+2. Sender email `noreply@k9pro.it`, sender name `Ephorax`, host `smtps.aruba.it`, porta `465`, username `noreply@k9pro.it`, password della casella (la scrivi tu lì, non in chat). Salva.
+3. Dimmi a quali tue caselle Gmail e Outlook mando l'invito e il reset (gli indirizzi puoi scriverli in chat: non sono segreti).
+
+### D. Push su Android (TC-278)
+1. Crea un account su expo.dev, poi **Account settings → Access tokens → Create token**: salvalo come secret `EXPO_TOKEN`.
+2. console.firebase.google.com → **Aggiungi progetto** `ephorax` (Analytics non serve) → aggiungi un'app **Android** con package `it.k9pro.ephorax` → scarica `google-services.json` → aprilo, copia tutto il testo e salvalo come secret `GOOGLE_SERVICES_JSON`.
+3. Firebase → Impostazioni progetto → **Account di servizio** → **Genera nuova chiave privata** (file JSON) → caricalo su expo.dev → progetto Ephorax → **Credentials → Android → FCM V1 service account key**.
+Poi preparo io l'APK di prova con EAS e ti mando il link.
+
 ## Backup (TC-281, TC-405)
 
-Girano nel workflow `backup.yml` (T-31b) contro staging, appena ci sono i secret di R2 e di Supabase staging. Non toccano la produzione.
+Il workflow `backup.yml` c'è da T-08: ogni notte (02:30 UTC) fa il backup della produzione, quando la produzione esiste; a mano fa staging e, solo per staging, un ripristino di prova da R2 su un progetto vuoto. Non tocca la produzione finché non lo lanci tu.

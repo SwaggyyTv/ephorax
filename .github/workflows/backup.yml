@@ -1,0 +1,76 @@
+# Backup notturno (docs/02 Rilascio, Backup; docs/15 Backup e ripristino). T-08 punto 6, TC-281.
+# - Notte (02:30 UTC): backup della produzione, quando i suoi secret ci sono (prima del rilascio si salta con un avviso).
+# - A mano (workflow_dispatch): backup di staging o produzione; con verify_restore (solo staging) riscarica da R2,
+#   decifra con la chiave di prova di staging (STAGING_AGE_IDENTITY) e ripristina su un progetto vuoto (TC-281).
+# La chiave privata age della produzione non sta mai su GitHub (15): la prova di ripristino della produzione si fa a mano.
+name: backup
+on:
+  schedule:
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Ambiente'
+        type: choice
+        options: [staging, production]
+        default: staging
+      verify_restore:
+        description: 'Dopo il backup, ripristino di prova su un progetto vuoto (solo staging)'
+        type: boolean
+        default: true
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      CI: 'true'
+      TARGET: ${{ github.event_name == 'schedule' && 'production' || inputs.target }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SB_URL: ${{ (github.event_name == 'schedule' || inputs.target == 'production') && secrets.SUPABASE_PROD_URL || secrets.SUPABASE_STAGING_URL }}
+      SB_SERVICE: ${{ (github.event_name == 'schedule' || inputs.target == 'production') && secrets.SUPABASE_PROD_SERVICE_ROLE_KEY || secrets.SUPABASE_STAGING_SERVICE_ROLE_KEY }}
+      SB_DB_PASSWORD: ${{ (github.event_name == 'schedule' || inputs.target == 'production') && secrets.SUPABASE_PROD_DB_PASSWORD || secrets.SUPABASE_STAGING_DB_PASSWORD }}
+      AGE_RECIPIENT: ${{ (github.event_name == 'schedule' || inputs.target == 'production') && secrets.AGE_RECIPIENT || secrets.STAGING_AGE_RECIPIENT }}
+      R2_BACKUP_BUCKET: ${{ (github.event_name == 'schedule' || inputs.target == 'production') && vars.R2_BACKUP_BUCKET || vars.R2_STAGING_BACKUP_BUCKET }}
+      VERIFY: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'staging' && inputs.verify_restore }}
+    steps:
+      - name: Ci sono gli accessi?
+        id: ok
+        run: |
+          missing=""
+          for k in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID SUPABASE_ACCESS_TOKEN SB_URL SB_SERVICE SB_DB_PASSWORD AGE_RECIPIENT R2_BACKUP_BUCKET; do [ -n "${!k}" ] || missing="$missing $k"; done
+          if [ -n "$missing" ]; then echo "::warning::backup di $TARGET saltato, mancano:$missing (vedi sviluppo/PER-ANDREA.md)"; echo "go=false" >> $GITHUB_OUTPUT; else echo "go=true" >> $GITHUB_OUTPUT; fi
+      - if: steps.ok.outputs.go == 'true'
+        uses: actions/checkout@v5
+      - if: steps.ok.outputs.go == 'true'
+        uses: pnpm/action-setup@v4
+      - if: steps.ok.outputs.go == 'true'
+        uses: actions/setup-node@v5
+        with: { node-version: 22, cache: pnpm }
+      - if: steps.ok.outputs.go == 'true'
+        run: |
+          pnpm install --frozen-lockfile
+          sudo apt-get install -y -qq age > /dev/null
+      - name: Backup di ${{ env.TARGET }}
+        if: steps.ok.outputs.go == 'true'
+        run: bash scripts/backup/backup.sh
+      - name: Ripristino di prova da R2 su un progetto vuoto (TC-281)
+        if: steps.ok.outputs.go == 'true' && env.VERIFY == 'true'
+        env:
+          AGE_IDENTITY: ${{ secrets.STAGING_AGE_IDENTITY }}
+        run: |
+          [ -n "$AGE_IDENTITY" ] || { echo "manca STAGING_AGE_IDENTITY"; exit 1; }
+          DAY=$(date -u +%F); R="$RUNNER_TEMP/restore"; mkdir -p "$R/db" "$R/files"
+          umask 077; printf '%s\n' "$AGE_IDENTITY" > "$RUNNER_TEMP/age.key"
+          get() { pnpm --filter @ephorax/admin exec wrangler r2 object get "$R2_BACKUP_BUCKET/$1" --file "$2" --remote > /dev/null; }
+          open() { get "$1" "$2.age"; age -d -i "$RUNNER_TEMP/age.key" -o "$2" "$2.age"; rm -f "$2.age"; }
+          for f in roles.sql schema.sql data.sql counts.json; do open "db/daily/$DAY/$f.gz" "$R/db/$f.gz"; gunzip -f "$R/db/$f.gz"; done
+          open "manifests/$DAY.tsv.gz" "$R/files/manifest.tsv.gz"; gunzip -f "$R/files/manifest.tsv.gz"
+          while IFS=$'\t' read -r key sha; do [ -n "$key" ] || continue; mkdir -p "$(dirname "$R/files/$key")"; open "files/$key" "$R/files/$key"; done < "$R/files/manifest.tsv"
+          rm -f "$RUNNER_TEMP/age.key"
+          bash scripts/backup/restore-check.sh "$R"
