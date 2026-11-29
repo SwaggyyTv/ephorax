@@ -79,8 +79,10 @@ export function run(mode) {
     const present = files.filter((f) => existsSync(f));
     if (!present.length) continue;
     if (layer === 'build') {
-      // alcuni controlli leggono apps/mobile/dist (TC-260) e t01-build lo rifà: export prima, poi un file alla volta
-      if (present.some((f) => /t06-pwa/.test(f))) sh('pnpm', ['--filter', '@ephorax/mobile', 'web:build']);
+      // alcuni controlli leggono apps/mobile/dist (TC-260, TC-272) e apps/admin/out (TC-272); t01-build li rifà:
+      // export prima, poi un file alla volta
+      if (present.some((f) => /t06-pwa|t07-secrets/.test(f))) sh('pnpm', ['--filter', '@ephorax/mobile', 'web:build']);
+      if (present.some((f) => /t07-secrets/.test(f))) sh('pnpm', ['--filter', '@ephorax/admin', 'build']);
       sh('pnpm', ['exec', 'vitest', 'run', '--no-file-parallelism', ...present]);
     } else if (layer === 'unit' || layer === 'integ') sh('pnpm', ['exec', 'vitest', 'run', ...present]);
     else if (layer === 'db') sh('pnpm', ['exec', 'supabase', 'test', 'db', ...present]);
