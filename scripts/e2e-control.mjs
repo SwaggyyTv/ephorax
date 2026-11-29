@@ -107,9 +107,11 @@ const routes = {
     // GPS dell'emulatore (adb emu geo fix: longitudine, poi latitudine). Non è un mock provider: Android non la segna
     // come simulata, che per R-22 varrebbe fuori zona. Senza emulatore (prove a mano) restano solo le coordinate.
     try {
-      execSync(`adb emu geo fix ${pos.lng} ${pos.lat}`, { stdio: 'ignore' });
-    } catch {
-      // niente adb
+      const out = execSync(`adb emu geo fix ${pos.lng} ${pos.lat}`, { encoding: 'utf8' });
+      console.log(`[place] geo fix ${pos.lat},${pos.lng}: ${out.trim() || 'ok'}`);
+    } catch (e) {
+      // niente adb (prove a mano)
+      console.log(`[place] geo fix non riuscito: ${String(e).slice(0, 200)}`);
     }
     return pos;
   },

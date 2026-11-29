@@ -36,7 +36,7 @@ const native: Geo = {
       .catch(() => undefined);
     void Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High })
       .then((l) => on(toFix(l)))
-      .catch(() => undefined);
+      .catch((e: unknown) => console.warn('[geo] getCurrentPosition', String(e)));
     const sub = await Location.watchPositionAsync({ accuracy: Location.Accuracy.High, distanceInterval: 5 }, (l) => on(toFix(l)));
     return { stop: () => sub.remove() };
   },
