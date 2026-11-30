@@ -2,7 +2,11 @@
 import { expect, test } from '@playwright/test';
 import { closeS3, goTab, moveTo, openApp, resetDb, secondPhone, setNow, SEED_NOW, sql, t, TID, uid } from './_pwa';
 
-test.beforeEach(() => resetDb());
+// resetDb (supabase db reset) blocca per più di un minuto: tempo in più solo per la preparazione, come nei test di T-14
+test.beforeEach(() => {
+  test.setTimeout(360_000);
+  resetDb();
+});
 
 test('TC-60 [T-16] Marco (timbratura aperta su s3) → l\'app apre Timbra', async ({ page }) => {
   await setNow(SEED_NOW, page);

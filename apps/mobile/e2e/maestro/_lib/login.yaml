@@ -23,7 +23,7 @@ appId: ${MAESTRO_APP_ID}
     commands:
       - runScript: { file: ctl.js, env: { CTL: "${MAESTRO_CTL}", P: "/totp?name=${ADMIN}", METHOD: GET } }
       - tapOn: 'Inserisci il codice a 6 cifre dell''app di autenticazione\.'
+      # il codice si invia da solo alla sesta cifra (M-01b): un Invio in più arriverebbe sulla schermata dopo (D-50)
       - inputText: ${output.ctl.code}
-      - pressKey: Enter
 # permesso notifiche chiesto dopo il login (M-01); il sistema può mostrarlo o no
 - tapOn: { text: "Consenti|Allow", optional: true }

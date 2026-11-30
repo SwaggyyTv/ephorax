@@ -2,7 +2,7 @@
 // I flussi lo chiamano con runScript, che Maestro esegue sulla macchina dei test (non nell'emulatore): http://127.0.0.1:8788.
 //   POST /reset            supabase db reset + password del seed
 //   POST /now?at=YYYY-MM-DD HH:MM   orologio del database (app.now, test_mode) e del telefono (adb, ora di Roma)
-//   GET  /place?project=VIP-A&m=0    coordinate del progetto spostate di m metri a nord (per setLocation)
+//   GET  /place?project=VIP-A&m=0    coordinate del progetto spostate di m metri a nord, impostate sul GPS dell'emulatore
 //   POST /fixture?name=...           dati di partenza nominati (elenco in FIXTURES)
 //   GET  /totp?name=Massimiliano     codice TOTP di prova dell'admin (crea e verifica il fattore la prima volta)
 // Ascolta solo su 127.0.0.1; non accetta SQL libero.
@@ -62,6 +62,21 @@ function totp(secret, at = Date.now()) {
   return String((h.readUInt32BE(o) & 0x7fffffff) % 1_000_000).padStart(6, '0');
 }
 const secrets = new Map();
+// Dopo pg_terminate_backend le connessioni chiuse restano nel pool di PostgREST: la prima chiamata dell'app fallirebbe
+// con 57P01. Qui si chiama PostgREST finché risponde senza 57P01, così l'app trova connessioni nuove (con il nuovo app.now).
+async function warmRest() {
+  const st = status();
+  for (let i = 0; i < 20; i++) {
+    const r = await fetch(`${st.API_URL}/rest/v1/rpc/app_now`, {
+      method: 'POST',
+      headers: { apikey: st.ANON_KEY, authorization: `Bearer ${st.ANON_KEY}`, 'content-type': 'application/json' },
+      body: '{}',
+    }).catch(() => null);
+    const text = r ? await r.text() : '';
+    if (r && !text.includes('57P01')) return;
+  }
+}
+
 async function auth(path, token, body) {
   const st = status();
   const r = await fetch(`${st.API_URL}/auth/v1/${path}`, {
@@ -92,18 +107,29 @@ const routes = {
     secrets.clear(); // il reset cancella i fattori MFA
     return { ok: true };
   },
-  'POST /now': (q) => {
+  'POST /now': async (q) => {
     const at = setPhoneClock(q.get('at') ?? '2026-11-26 07:40');
     psql(`alter database postgres set app.test_mode = 'on'`);
     psql(`alter database postgres set app.now = '${at.toISOString()}'`);
     psql(`select pg_terminate_backend(pid) from pg_stat_activity where usename = 'authenticator'`);
+    await warmRest();
     return { ok: true, at: at.toISOString() };
   },
   'GET /place': (q) => {
     const project = (q.get('project') ?? '').replace(/[^\w -]/g, '');
     const m = Number(q.get('m') ?? 0);
     const [lat, lng] = psql(`select lat || ',' || lng from projects where code_name = '${project}'`).split(',').map(Number);
-    return { lat: lat + m / 111_320, lng };
+    const pos = { lat: lat + m / 111_320, lng };
+    // GPS dell'emulatore (adb emu geo fix: longitudine, poi latitudine). Non è un mock provider: Android non la segna
+    // come simulata, che per R-22 varrebbe fuori zona. Senza emulatore (prove a mano) restano solo le coordinate.
+    try {
+      const out = execSync(`adb emu geo fix ${pos.lng} ${pos.lat}`, { encoding: 'utf8' });
+      console.log(`[place] geo fix ${pos.lat},${pos.lng}: ${out.trim() || 'ok'}`);
+    } catch (e) {
+      // niente adb (prove a mano)
+      console.log(`[place] geo fix non riuscito: ${String(e).slice(0, 200)}`);
+    }
+    return pos;
   },
   'POST /fixture': (q) => {
     const f = FIXTURES[q.get('name') ?? ''];
