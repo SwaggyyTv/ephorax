@@ -23,4 +23,9 @@ if [ "$step" = install ] || [ "$step" = all ]; then
   adb root && adb wait-for-device
   # localizzazione accesa (Timbra, R-22): la posizione arriva dal GPS dell'emulatore impostato da /place
   adb shell cmd location set-location-enabled true || adb shell settings put secure location_mode 3 || true
+  # "Precisione della posizione" di Google attiva: senza, i servizi Google rifiutano le richieste ad alta precisione
+  # ("unsatisfied device settings") anche con il GPS acceso (D-51)
+  adb shell settings put global network_location_opt_in 1 || true
+  adb shell settings put secure location_providers_allowed +network || true
+  adb shell settings put global assisted_gps_enabled 1 || true
 fi
