@@ -62,6 +62,21 @@ function totp(secret, at = Date.now()) {
   return String((h.readUInt32BE(o) & 0x7fffffff) % 1_000_000).padStart(6, '0');
 }
 const secrets = new Map();
+// Dopo pg_terminate_backend le connessioni chiuse restano nel pool di PostgREST: la prima chiamata dell'app fallirebbe
+// con 57P01. Qui si chiama PostgREST finché risponde senza 57P01, così l'app trova connessioni nuove (con il nuovo app.now).
+async function warmRest() {
+  const st = status();
+  for (let i = 0; i < 20; i++) {
+    const r = await fetch(`${st.API_URL}/rest/v1/rpc/app_now`, {
+      method: 'POST',
+      headers: { apikey: st.ANON_KEY, authorization: `Bearer ${st.ANON_KEY}`, 'content-type': 'application/json' },
+      body: '{}',
+    }).catch(() => null);
+    const text = r ? await r.text() : '';
+    if (r && !text.includes('57P01')) return;
+  }
+}
+
 async function auth(path, token, body) {
   const st = status();
   const r = await fetch(`${st.API_URL}/auth/v1/${path}`, {
@@ -92,11 +107,12 @@ const routes = {
     secrets.clear(); // il reset cancella i fattori MFA
     return { ok: true };
   },
-  'POST /now': (q) => {
+  'POST /now': async (q) => {
     const at = setPhoneClock(q.get('at') ?? '2026-11-26 07:40');
     psql(`alter database postgres set app.test_mode = 'on'`);
     psql(`alter database postgres set app.now = '${at.toISOString()}'`);
     psql(`select pg_terminate_backend(pid) from pg_stat_activity where usename = 'authenticator'`);
+    await warmRest();
     return { ok: true, at: at.toISOString() };
   },
   'GET /place': (q) => {
