@@ -30,19 +30,21 @@ const native: Geo = {
       timestamp: l.timestamp,
       mocked: l.mocked ?? false,
     });
+    // mayShowUserSettingsDialog false: senza il provider di rete expo-location chiederebbe "precisione migliorata" e,
+    // se non si può, rifiuta la lettura; per sapere se si è in zona (R-22) basta il GPS (D-51)
     // Android non manda subito una prima posizione a watchPositionAsync: prima l'ultima nota e una lettura, poi i cambi
     void Location.getLastKnownPositionAsync()
       .then((l) => l && on(toFix(l)))
       .catch(() => undefined);
-    void Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High })
+    void Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High, mayShowUserSettingsDialog: false })
       .then((l) => on(toFix(l)))
       .catch((e: unknown) => console.warn('[geo] getCurrentPosition', String(e)));
-    const sub = await Location.watchPositionAsync({ accuracy: Location.Accuracy.High, distanceInterval: 5 }, (l) => on(toFix(l)));
+    const sub = await Location.watchPositionAsync({ accuracy: Location.Accuracy.High, mayShowUserSettingsDialog: false, distanceInterval: 5 }, (l) => on(toFix(l)));
     return { stop: () => sub.remove() };
   },
   current: (timeoutMs) =>
     Promise.race([
-      Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }).then((l) => ({
+      Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High, mayShowUserSettingsDialog: false }).then((l) => ({
         lat: l.coords.latitude,
         lng: l.coords.longitude,
         accuracy: l.coords.accuracy ?? 0,
