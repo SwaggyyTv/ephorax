@@ -1,7 +1,5 @@
-# Posizione del telefono a M metri a nord del punto del progetto PROJECT.
+# Posizione del telefono a M metri a nord del punto del progetto PROJECT. La imposta /place sul GPS dell'emulatore
+# (adb emu geo fix): setLocation di Maestro usa un mock provider e Android segnerebbe la posizione come simulata (R-22, D-51).
 appId: ${MAESTRO_APP_ID}
 ---
 - runScript: { file: ctl.js, env: { CTL: "${MAESTRO_CTL}", P: "/place?project=${PROJECT}&m=${M}", METHOD: GET } }
-- setLocation:
-    latitude: ${output.ctl.lat}
-    longitude: ${output.ctl.lng}

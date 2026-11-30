@@ -286,7 +286,8 @@ export default function Timbra() {
       {working ? (
         <View style={{ gap: 12 }}>
           {entry?.out_of_zone ? (
-            <View testID={TID.outOfZoneBox} style={{ backgroundColor: c['warn-soft'], borderRadius: radius.card, padding: 14 }}>
+            // accessible: un solo elemento con il testo (TalkBack lo legge intero; Maestro trova testo e id insieme)
+            <View testID={TID.outOfZoneBox} accessible accessibilityLabel={t('timbra.ozBox')} style={{ backgroundColor: c['warn-soft'], borderRadius: radius.card, padding: 14 }}>
               <T v="footnote" color={c.warn}>
                 {t('timbra.ozBox')}
               </T>

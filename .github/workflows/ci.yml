@@ -109,6 +109,8 @@ jobs:
         with:
           api-level: 34
           arch: x86_64
+          # Google Play Services come sui telefoni veri: expo-location legge la posizione da lì (D-51)
+          target: google_apis
           disk-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics
           script: pnpm --filter @ephorax/mobile android:e2e:install && { node scripts/test-gate.mjs --layer maestro || bash scripts/maestro-diag.sh; }
