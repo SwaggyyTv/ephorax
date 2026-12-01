@@ -1,10 +1,11 @@
 # Progresso
 
 **Parte:** D · Il codice (B chiusa il 28/11, C chiusa il 28/11)
-**Ticket:** T-01…T-08, T-10, T-11, T-13, T-16 fatti; T-12, T-14, T-15 nel codice, in `fatti` dopo T-26 (D-44, D-46); T-17 nel codice, in `fatti` dopo T-30 e T-33 (D-49); prossimo T-18
+**Ticket:** T-01…T-08, T-10, T-11, T-13, T-16, T-18 fatti; T-12, T-14, T-15 nel codice, in `fatti` dopo T-26 (D-44, D-46); T-17 nel codice, in `fatti` dopo T-30 e T-33 (D-49); T-19, T-20, T-21 sui rami, T-22 in corso
 **Aggiornato:** 2026-12-01
 
 ## Ultimo passo fatto
+- T-18 (01/12): fine turno e conferma del TL (`0009_end.sql`, M-07, M-09 parziale), reset veloce del DB per gli e2e (0,7 s invece di 135 s). CI verde con Maestro (TC-61 con l'orologio alle 07:50:30, D-52). CI più veloce: Maestro in parallelo al gate, APK in cache.
 - T-17 (30/11): coda offline (`0008_offline.sql` con regola 8b, outbox IndexedDB/SQLite, Timbra ottimistica, PWA offline con cache dei file). Unit 22, e2e PWA 3, t17-queue 36 controlli verdi in locale; TC-324 aspetta `send_sos` (T-33) e `add_expense` (T-30). Scelte in D-49.
 - T-16 (29/11): `0007_punch.sql` (punch_in, pause, request_end base, R-26, client_ops, Realtime), Timbra M-05 e foglio M-06, posizione (TC-322). Passano t16-punch, t16-breaks, t16-zone, t16-location, e2e t16-timbra. Scelte in D-48. Maestro verde (6/6) dopo D-50 e D-51 (emulatore google_apis, GPS con geo fix, /now aspetta PostgREST).
 - T-15 (29/11): telefono I miei turni, scheda turno, Pianifica con editor. Passano TC-308, TC-310, TC-311; TC-309 aspetta la Cronologia (T-26).
@@ -19,12 +20,11 @@
 - T-02 fatto (28/11): `0001_schema.sql` (SQL di docs/04 copiato + `app_now`, `app_today`, trigger di integrità; guard/audit con T-10, archive_on_approve con T-31b). 92 pgTAP e TC-207 verdi in CI. `db:types` formatta con Prettier (la CLI 3 non lo fa).
 - Controllare il risultato dei job (`gh run view --json jobs`), non l'uscita di `gh run watch`.
 - T-01 fatto (28/11): `packages/config` (ESLint, tsconfig, Prettier), pannello Next.js 16 con `output: 'export'`, app Expo SDK 58 con Expo Router (`web.output: single`, pacchetto `it.k9pro.ephorax`). TC-201, 202, 254 verdi in CI; lint, typecheck e audit ok.
-- Parte B: run di CI del 28/11 letto. Ogni strato fallisce per il motivo giusto (non implementato, tabelle, file o app mancanti). Corretti due problemi dei test: permesso su `app.test_mode` (`pnpm db:test-mode`) e server finto delle push lasciato aperto (T-24). Merge "Parte B: test".
-- Parte C: `sviluppo/PIANO.md` generato da `node scripts/piano.mjs` (docs/14 + catalogo + `sviluppo/piano-dati.mjs` per dipendenze e rischi); 33 ticket, 350 test, ognuno in un solo ticket. `piano.mjs check` nel gate.
+- Parti B e C (28/11): test scritti e letti in CI; `sviluppo/PIANO.md` da `node scripts/piano.mjs` (33 ticket, 350 test).
 - CI: Maestro solo su `main` e a mano (minuti).
 
 ## Prossimo passo
-T-18 su un ramo `t-18`: fine turno e conferma del TL (request_end completo, cancel_end_request, confirm_end, deny_end, M-07, M-09).
+CI di T-19 (ramo `t-19`, servizio del TL, D-53, CSP della PWA con stili inline). Poi T-20 (`t-20`, ferie, D-54), T-21 (`t-21`, cambio turno, D-55), T-22 (ore e chiusura mese). Regola di Andrea del 01/12: mai aspettare test o CI, si prosegue col ticket dopo.
 
 ## Ambiente (provato il 2026-11-27, PC Windows 11 di Andrea, F:\Ephorax)
 | Cosa | Esito |
