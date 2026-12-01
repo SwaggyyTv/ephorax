@@ -75,8 +75,9 @@ jobs:
           node scripts/backup/files.mjs counts "$W/counts.json" # conteggi per la prova di ripristino
           pnpm exec supabase db dump --db-url "$SUPABASE_DB_URL" --role-only -f "$W/roles.sql"
           pnpm exec supabase db dump --db-url "$SUPABASE_DB_URL" -f "$W/schema.sql"
-          # tabelle interne di Storage, vuote e non scrivibili da `postgres` in un progetto nuovo (15)
-          X=storage.buckets_vectors,storage.vector_indexes,storage.iceberg_namespaces,storage.iceberg_tables,storage.buckets_analytics,storage.bucket_lifecycle_states,storage.lifecycle_abandoned_artifacts
+          # tabelle interne di Storage, vuote e non scrivibili da `postgres` in un progetto nuovo (15); auth.custom_oauth_providers:
+          # interna di Auth, vuota (niente OAuth, solo email e password), assente nelle versioni meno recenti dello stack (TC-281)
+          X=auth.custom_oauth_providers,storage.buckets_vectors,storage.vector_indexes,storage.iceberg_namespaces,storage.iceberg_tables,storage.buckets_analytics,storage.bucket_lifecycle_states,storage.lifecycle_abandoned_artifacts
           pnpm exec supabase db dump --db-url "$SUPABASE_DB_URL" --data-only --use-copy -x "$X" -f "$W/data.sql"
           ls -l "$W"
       - name: Compressione, cifratura e caricamento su R2
