@@ -47,5 +47,10 @@
     "packages/*",
     "supabase"
   ],
-  "prettier": "@ephorax/config/prettier"
+  "prettier": "@ephorax/config/prettier",
+  "pnpm": {
+    "overrides": {
+      "cross-spawn@>=7.0.0 <7.1.0": "^7.1.0"
+    }
+  }
 }
