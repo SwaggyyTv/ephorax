@@ -20,6 +20,7 @@ import { supabase } from '../src/supabase';
 import { timbraKey, timbraQuery, type TimbraData } from '../src/timbra/data';
 import { useFix } from '../src/timbra/geo';
 import { useTheme } from '../src/theme';
+import { PushOffBox } from '../src/notifiche/PushOff';
 import { useServiceEnd } from '../src/servizio/ServiceEnd';
 import { Button, Card, Screen, Sheet, T, Toast, typeStyle } from '../src/ui';
 
@@ -253,6 +254,7 @@ export default function Timbra() {
 
   return (
     <Screen title={t('tabs.timbra')}>
+      <PushOffBox />
       {header}
       {data && !shift ? (
         <Card>
@@ -459,7 +461,11 @@ export default function Timbra() {
                 <Button
                   label={t('timbra.end')}
                   disabled={busy || (iAmTl && !online)}
-                  onPress={() => (iAmTl && (data?.othersInService ?? 0) > 0 ? svcEnd.start(data?.othersInService ?? 0) : setEndSheet(true))}
+                  onPress={() =>
+                    iAmTl && (data?.othersInService ?? 0) > 0
+                      ? svcEnd.start(data?.othersInService ?? 0)
+                      : setEndSheet(true)
+                  }
                 />
               )}
             </View>

@@ -1,5 +1,7 @@
 // Stub della Parte B: firme usate dai test di T-10, T-13, T-24, T-26, T-30 (contratto in sviluppo/DECISIONI.md).
 // Ogni funzione lancia "non implementato" finché il suo ticket non la scrive.
+import it from '../../i18n/it.json';
+import { notificationContentWith, type NotificationTexts } from './notify';
 import { notImplemented } from '../rules/notimpl';
 
 export type CertStatus = 'none' | 'valid' | 'expiring' | 'expired';
@@ -15,28 +17,31 @@ export function certStatus(expiresOn: string | null, today: string): CertStatus 
 export const CERT_EXPIRING_DAYS = 30;
 
 /** R-12: cane preselezionato quando si aggiunge una persona al turno. */
-export function defaultDogFor(person: { id: string; personalDogId: string | null }, shift: { requiresK9: boolean }): string | null {
+export function defaultDogFor(
+  person: { id: string; personalDogId: string | null },
+  shift: { requiresK9: boolean },
+): string | null {
   // il suo cane personale, solo se il turno richiede il K9; si può togliere
   return shift.requiresK9 ? person.personalDogId : null;
 }
 
 export type PushPlatform = 'android' | 'web';
-/** 11: titolo, testo e link di una notifica. `appUrl` è l'indirizzo della PWA (solo web). */
+
+/** 11: titolo, testo e link di una notifica. `appUrl` è l'indirizzo della PWA (solo web). T-24, TC-365. */
 export function notificationContent(
-  _kind: string,
-  _payload: Record<string, unknown>,
-  _platform: PushPlatform,
-  _appUrl?: string,
+  kind: string,
+  payload: Record<string, unknown>,
+  platform: PushPlatform,
+  appUrl?: string,
 ): { title: string; body: string; url: string | null } {
-  return notImplemented('notificationContent');
+  return notificationContentWith(it.notifications as NotificationTexts, kind, payload, platform, appUrl);
 }
 
 /** R-90: testo di una riga del registro. `params` sono i segnaposto della tabella. */
-export function auditText(_row: {
-  action: string;
-  params: Record<string, string | number>;
-  selfDecision?: boolean;
-}): { text: string; selfDecision: boolean } {
+export function auditText(_row: { action: string; params: Record<string, string | number>; selfDecision?: boolean }): {
+  text: string;
+  selfDecision: boolean;
+} {
   return notImplemented('auditText');
 }
 

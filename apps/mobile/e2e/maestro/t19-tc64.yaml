@@ -7,6 +7,6 @@ tags: [T-19]
 - assertVisible: { id: "tab-servizio", text: ".*1.*" }
 - tapOn: { id: "tab-servizio" }
 - assertVisible: { id: "oz-card-Luca Testa" }
-- tapOn: { text: "Era sul punto", childOf: { id: "oz-card-Luca Testa" } }
+- tapOn: { text: "Era sul punto", below: { text: "Luca Testa fuori zona" } } # su Android la card è appiattita: il pulsante non è suo figlio nella gerarchia
 - assertNotVisible: { id: "oz-card-Luca Testa" }
 - assertVisible: { id: "to-handle-badge", text: "0" }

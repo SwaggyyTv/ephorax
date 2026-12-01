@@ -56,6 +56,8 @@ jobs:
         env:
           VAPID_PUBLIC_KEY: ${{ secrets.STAGING_VAPID_PUBLIC_KEY }}
           VAPID_PRIVATE_KEY: ${{ secrets.STAGING_VAPID_PRIVATE_KEY }}
+          PUSH_WEBHOOK_SECRET: ${{ secrets.STAGING_PUSH_WEBHOOK_SECRET }}
+          EXPO_ACCESS_TOKEN: ${{ secrets.EXPO_ACCESS_TOKEN }}
         run: |
           REF=$(node -e 'console.log(new URL(process.env.SB_URL).hostname.split(".")[0])')
           pnpm exec supabase link --project-ref "$REF"
@@ -63,6 +65,9 @@ jobs:
           # i prototipi di T-08 (t08-*) solo qui: niente JWT (la pagina di prova non ha sessione), chiavi VAPID di staging
           for d in supabase/functions/*/; do n=$(basename "$d"); case "$n" in _*) ;; t08-*) pnpm exec supabase functions deploy "$n" --no-verify-jwt --yes;; *) pnpm exec supabase functions deploy "$n" --yes;; esac; done
           if [ -n "$VAPID_PUBLIC_KEY" ]; then pnpm exec supabase secrets set --yes VAPID_PUBLIC_KEY="$VAPID_PUBLIC_KEY" VAPID_PRIVATE_KEY="$VAPID_PRIVATE_KEY" T08_PROBE=on > /dev/null; fi
+          # T-24: segreto del webhook notifications → push (D-29) e indirizzo della PWA per data.url (11); il database lo legge da Vault (PER-ANDREA)
+          if [ -n "$PUSH_WEBHOOK_SECRET" ]; then pnpm exec supabase secrets set --yes PUSH_WEBHOOK_SECRET="$PUSH_WEBHOOK_SECRET" APP_URL="$APP_STAGING" VAPID_SUBJECT="mailto:noreply@k9pro.it" > /dev/null; fi
+          if [ -n "$EXPO_ACCESS_TOKEN" ]; then pnpm exec supabase secrets set --yes EXPO_ACCESS_TOKEN="$EXPO_ACCESS_TOKEN" > /dev/null; fi
       - name: Pannello → ephorax-admin-staging
         if: steps.ok.outputs.go == 'true'
         env:
@@ -80,6 +85,7 @@ jobs:
           EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_STAGING_ANON_KEY }}
           EXPO_PUBLIC_APP_URL: ${{ env.APP_STAGING }}
           EXPO_PUBLIC_APK_URL: ${{ vars.APK_STAGING_URL }}
+          EXPO_PUBLIC_VAPID_PUBLIC_KEY: ${{ secrets.STAGING_VAPID_PUBLIC_KEY }}
         run: |
           pnpm --filter @ephorax/mobile web:build
           # pagina di prova delle push di T-08 (TC-277), solo su staging
@@ -145,11 +151,20 @@ jobs:
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - name: Migrazioni ed Edge Functions in produzione
+        env:
+          PUSH_WEBHOOK_SECRET: ${{ secrets.PROD_PUSH_WEBHOOK_SECRET }}
+          VAPID_PUBLIC_KEY: ${{ secrets.PROD_VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.PROD_VAPID_PRIVATE_KEY }}
+          EXPO_ACCESS_TOKEN: ${{ secrets.EXPO_ACCESS_TOKEN }}
         run: |
           REF=$(node -e 'console.log(new URL(process.env.SB_URL).hostname.split(".")[0])')
           pnpm exec supabase link --project-ref "$REF"
           pnpm exec supabase db push --remote --yes --password "$SB_DB_PASSWORD"
           for d in supabase/functions/*/; do n=$(basename "$d"); case "$n" in _*|t08-*) ;; *) pnpm exec supabase functions deploy "$n" --yes;; esac; done
+          # T-24 (PER-ANDREA, notifiche push vere)
+          if [ -n "$PUSH_WEBHOOK_SECRET" ]; then pnpm exec supabase secrets set --yes PUSH_WEBHOOK_SECRET="$PUSH_WEBHOOK_SECRET" APP_URL="$APP_PROD" VAPID_SUBJECT="mailto:noreply@k9pro.it" > /dev/null; fi
+          if [ -n "$VAPID_PUBLIC_KEY" ]; then pnpm exec supabase secrets set --yes VAPID_PUBLIC_KEY="$VAPID_PUBLIC_KEY" VAPID_PRIVATE_KEY="$VAPID_PRIVATE_KEY" > /dev/null; fi
+          if [ -n "$EXPO_ACCESS_TOKEN" ]; then pnpm exec supabase secrets set --yes EXPO_ACCESS_TOKEN="$EXPO_ACCESS_TOKEN" > /dev/null; fi
       - name: Pannello → ephorax-admin
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_PROD_URL }}
@@ -165,6 +180,7 @@ jobs:
           EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_PROD_ANON_KEY }}
           EXPO_PUBLIC_APP_URL: ${{ env.APP_PROD }}
           EXPO_PUBLIC_APK_URL: ${{ vars.APK_PROD_URL }}
+          EXPO_PUBLIC_VAPID_PUBLIC_KEY: ${{ secrets.PROD_VAPID_PUBLIC_KEY }}
         run: |
           pnpm --filter @ephorax/mobile web:build
           pnpm --filter @ephorax/mobile exec wrangler deploy

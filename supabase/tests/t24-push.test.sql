@@ -2,7 +2,7 @@
 -- TC-103 TC-367 TC-368 TC-369 TC-370
 begin;
 \ir _tt.psql
-select no_plan();
+select plan(21);
 select tt.at('2026-11-26 07:40');
 
 -- ---------- TC-103 / TC-367 [T-24] register_push_token ----------
@@ -56,20 +56,20 @@ select tt.close_open_s3();
 select tt.at('2026-11-27 07:00');
 delete from notifications;
 select tt.login('Giulia Bianchi');
-select tt.err('select ' || tt.punch_sql('s4', 0, '2026-11-27 07:00'));
+select null from (select tt.err('select ' || tt.punch_sql('s4', 0, '2026-11-27 07:00')) as r) _prep where r is null; -- preparazione: niente "ok" che pg_prove conterebbe come test
 reset role;
 select tt.login('Luca Testa');
-select tt.err('select ' || tt.punch_sql('s4', 480, '2026-11-27 07:01', p_confirm => true));
+select null from (select tt.err('select ' || tt.punch_sql('s4', 480, '2026-11-27 07:01', p_confirm => true)) as r) _prep where r is null; -- preparazione: niente "ok" che pg_prove conterebbe come test
 reset role;
 select tt.login('Marco Polo');
-select tt.err('select ' || tt.punch_sql('s4', 0, '2026-11-27 07:02'));
-select tt.err('select ' || tt.op_sql('request_end', 's4', '2026-11-27 07:03'));
+select null from (select tt.err('select ' || tt.punch_sql('s4', 0, '2026-11-27 07:02')) as r) _prep where r is null; -- preparazione: niente "ok" che pg_prove conterebbe come test
+select null from (select tt.err('select ' || tt.op_sql('request_end', 's4', '2026-11-27 07:03')) as r) _prep where r is null; -- preparazione: niente "ok" che pg_prove conterebbe come test
 reset role;
 select tt.login('Giulia Bianchi');
-select tt.err(format('select confirm_end(p_time_entry_id => %L)', tt.entry(tt.s('s4'), 'Marco Polo')));
+select null from (select tt.err(format('select confirm_end(p_time_entry_id => %L)', tt.entry(tt.s('s4'), 'Marco Polo'))) as r) _prep where r is null; -- preparazione: niente "ok" che pg_prove conterebbe come test
 reset role;
 select tt.login('Massimiliano', 'aal2');
-select tt.err(tt.save_sql(tt.draft('VIP-B', '2026-12-05 08:00', '2026-12-05 12:00', array['Massimiliano', 'Luca Testa']), true));
+select null from (select tt.err(tt.save_sql(tt.draft('VIP-B', '2026-12-05 08:00', '2026-12-05 12:00', array['Massimiliano', 'Luca Testa']), true)) as r) _prep where r is null; -- preparazione: niente "ok" che pg_prove conterebbe come test
 reset role;
 select ok((select count(*) from notifications) >= 5, 'TC-370 [T-24] lo scenario ha prodotto notifiche');
 select is(tt.notifs('service_opened', 'Giulia Bianchi') + tt.notifs('out_of_zone', 'Luca Testa') + tt.notifs('end_requested', 'Marco Polo')

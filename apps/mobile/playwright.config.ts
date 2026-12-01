@@ -6,8 +6,18 @@ import { defineConfig, devices } from '@playwright/test';
 
 function supabaseEnv(): Record<string, string> {
   try {
-    const st = JSON.parse(execSync('pnpm exec supabase status -o json', { cwd: '../..', encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })) as Record<string, string>;
-    return { EXPO_PUBLIC_SUPABASE_URL: st.API_URL ?? '', EXPO_PUBLIC_SUPABASE_ANON_KEY: st.ANON_KEY ?? '', EXPO_PUBLIC_APP_URL: 'http://localhost:8081' };
+    const st = JSON.parse(
+      execSync('pnpm exec supabase status -o json', {
+        cwd: '../..',
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+      }),
+    ) as Record<string, string>;
+    return {
+      EXPO_PUBLIC_SUPABASE_URL: st.API_URL ?? '',
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: st.ANON_KEY ?? '',
+      EXPO_PUBLIC_APP_URL: 'http://localhost:8081',
+    };
   } catch {
     return {};
   }
@@ -30,8 +40,18 @@ export default defineConfig({
     permissions: ['geolocation'],
     trace: 'retain-on-failure',
   },
-  projects: [{ name: 'webkit-iphone', use: { browserName: 'webkit' } }],
+  projects: [
+    { name: 'webkit-iphone', use: { browserName: 'webkit' } },
+    // T-24 (TC-372): Playwright espone i service worker e le push solo in Chromium; solo per il file del service worker
+    { name: 'chromium-sw', testMatch: '**/t24-sw.spec.ts', use: { browserName: 'chromium', channel: 'chromium' } }, // nuovo headless: quello vecchio nega le notifiche al service worker
+  ],
   webServer: process.env.PWA_BASE_URL
     ? undefined
-    : { command: 'pnpm run build:web && pnpm run preview', port: 8081, reuseExistingServer: !process.env.CI, timeout: 300_000, env: supabaseEnv() },
+    : {
+        command: 'pnpm run build:web && pnpm run preview',
+        port: 8081,
+        reuseExistingServer: !process.env.CI,
+        timeout: 300_000,
+        env: supabaseEnv(),
+      },
 });

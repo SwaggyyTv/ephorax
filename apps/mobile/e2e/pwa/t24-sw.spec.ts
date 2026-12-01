@@ -9,7 +9,10 @@ import { openApp, resetDb, setNow, SEED_NOW, shiftId } from './_pwa';
 
 test.beforeAll(() => resetDb());
 
-test('TC-372 [T-24] apertura diretta di /turni/{id} e /sos/{id}: nessun 404 (fallback SPA)', async ({ page, baseURL }) => {
+test('TC-372 [T-24] apertura diretta di /turni/{id} e /sos/{id}: nessun 404 (fallback SPA)', async ({
+  page,
+  baseURL,
+}) => {
   const s4 = shiftId('VIP-A', '2026-11-27');
   for (const p of [`/turni/${s4}`, '/sos/00000000-0000-0000-0000-000000000000']) {
     const r = await page.request.get(new URL(p, baseURL).toString());
@@ -19,9 +22,19 @@ test('TC-372 [T-24] apertura diretta di /turni/{id} e /sos/{id}: nessun 404 (fal
 });
 
 test.describe('push nel service worker (Chromium)', () => {
-  test.use({ browserName: 'chromium', permissions: ['notifications', 'geolocation'] });
+  // browserName non si può scegliere dentro un describe: il progetto chromium-sw (playwright.config) lo fa girare in Chromium
+  test.use({ permissions: ['notifications', 'geolocation'] });
+  test.skip(({ browserName }) => browserName !== 'chromium', 'push nel service worker solo in Chromium');
+  // Chromium vuole il permesso legato all'origine perché il service worker possa mostrare notifiche
+  test.beforeEach(async ({ context, baseURL }) => {
+    await context.grantPermissions(['notifications', 'geolocation'], { origin: new URL(baseURL!).origin });
+  });
 
-  test('TC-372 [T-24] push simulata: la notifica è mostrata sempre; il clic apre data.url', async ({ page, context, baseURL }) => {
+  test('TC-372 [T-24] push simulata: la notifica è mostrata sempre; il clic apre data.url', async ({
+    page,
+    context,
+    baseURL,
+  }) => {
     await setNow(SEED_NOW, page);
     await openApp(page, 'Luca Testa');
     const sw = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'));
@@ -52,4 +65,3 @@ test.describe('push nel service worker (Chromium)', () => {
     await expect.poll(() => context.pages().map((p) => p.url())).toContain(url);
   });
 });
-
