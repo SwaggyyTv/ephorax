@@ -58,15 +58,10 @@ async function xlsx(lines: Line[], month: string, link: (l: Line) => string): Pr
   wb.title = `${TXT.title} ${monthLabel(month)}`;
   for (const g of groups(lines)) {
     const ws = wb.addWorksheet(g.title);
-    ws.columns = [
-      { header: TXT.operator, width: 24 },
-      { header: TXT.day, width: 12 },
-      { header: TXT.project, width: 14 },
-      { header: TXT.category, width: 14 },
-      { header: TXT.amount, width: 12 },
-      { header: TXT.code, width: 16 },
-      { header: TXT.link, width: 40 },
-    ];
+    // riga 1: titolo della sezione (anche nel nome del foglio); riga 2: intestazioni (TC-394)
+    ws.columns = [24, 12, 14, 14, 12, 16, 40].map((width) => ({ width }));
+    ws.addRow([`${g.title} · ${monthLabel(month)}`]).font = { bold: true, size: 14 };
+    ws.addRow([TXT.operator, TXT.day, TXT.project, TXT.category, TXT.amount, TXT.code, TXT.link]).font = { bold: true };
     for (const l of g.lines) {
       const r = ws.addRow([l.person?.full_name ?? '', dmy(l.spent_on), l.project?.code_name ?? '', TXT.cat[l.category] ?? l.category, l.amount_cents / 100, code(l.id), null]);
       r.getCell(5).numFmt = '#,##0.00 "€"';
@@ -75,7 +70,6 @@ async function xlsx(lines: Line[], month: string, link: (l: Line) => string): Pr
     const tot = ws.addRow([TXT.total, '', '', '', g.total / 100]);
     tot.getCell(5).numFmt = '#,##0.00 "€"';
     tot.font = { bold: true };
-    ws.getRow(1).font = { bold: true };
   }
   return new Uint8Array(await wb.xlsx.writeBuffer());
 }
