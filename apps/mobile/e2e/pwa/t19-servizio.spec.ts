@@ -78,6 +78,13 @@ test('TC-65 [T-19] Chiudi per tutti tranne Luca → Chiudi turno per 2 → repor
 });
 
 test('TC-345 [T-19] M-08: Report del servizio e Il mio report', async ({ page }) => {
+  // preparazione (D-53): nel seed nessuna spesa è collegata a s3 (TC-341); qui una spesa Pasti di Giulia sul servizio
+  exec(`insert into expense_reports (id, profile_id, period_month) values ('00000000-0000-4000-f000-0000000000a1', '${uid('Giulia Bianchi')}', '2026-11-01') on conflict do nothing`);
+  exec(
+    `insert into expenses (report_id, profile_id, project_id, shift_id, category, amount_cents, spent_on, vip_advance, receipt_path)
+     select r.id, r.profile_id, s.project_id, s.id, 'meals', 3800, '2026-11-26', true, r.profile_id || '/2026-11/t19.jpg'
+     from expense_reports r, shifts s where r.profile_id = '${uid('Giulia Bianchi')}' and r.period_month = '2026-11-01' and s.id = '${s3()}'`,
+  );
   await giulia(page);
   await page.getByRole('button', { name: t('Termina servizio') }).click();
   await page.getByRole('dialog').getByRole('button', { name: t('Chiudi per tutti') }).click();
