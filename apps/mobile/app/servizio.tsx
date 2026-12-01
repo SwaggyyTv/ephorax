@@ -6,7 +6,7 @@ import { radius } from '@ephorax/tokens';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native'; // Android: View accessibile = testo dei figli nell'elemento con l'id (Maestro, TC-64)
 import { useAuth } from '../src/auth';
 import { useCurrent } from '../src/current';
 import { loadService, serviceKey, type MemberState, type OzCase } from '../src/servizio/data';
@@ -82,7 +82,7 @@ export default function Servizio() {
       {d ? (
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <View style={{ flex: 1, backgroundColor: c.surface, borderRadius: radius.card, padding: 14 }}>
-            <View testID={TID.serviceCount}>
+            <View testID={TID.serviceCount} accessible={Platform.OS !== 'web'}>
               <T v="title">{`${d.inService}/${d.clocked}`}</T>
             </View>
             <T v="footnote" muted>
@@ -90,7 +90,7 @@ export default function Servizio() {
             </T>
           </View>
           <View style={{ flex: 1, backgroundColor: c.surface, borderRadius: radius.card, padding: 14 }}>
-            <View testID={TID.toHandleBadge} {...({ dataSet: { tone: d.toHandle ? 'warn' : 'none' } } as object)}>
+            <View testID={TID.toHandleBadge} accessible={Platform.OS !== 'web'} {...({ dataSet: { tone: d.toHandle ? 'warn' : 'none' } } as object)}>
               <T v="title" color={d.toHandle ? c.warn : c.ink}>
                 {String(d.toHandle)}
               </T>
