@@ -105,7 +105,7 @@ jobs:
           R="$RUNNER_TEMP/restore"; mkdir -p "$R/db" "$R/files"
           umask 077; printf '%s\n' "$AGE_IDENTITY" > "$RUNNER_TEMP/age.key"
           get() { pnpm --filter @ephorax/admin exec wrangler r2 object get "$R2_BACKUP_BUCKET/$1" --file "$2" --remote > /dev/null; }
-          open() { get "$1" "$2.age"; age -d -i "$RUNNER_TEMP/age.key" -o "$2" "$2.age"; rm -f "$2.age"; }
+          open() { get "$1.age" "$2.age"; age -d -i "$RUNNER_TEMP/age.key" -o "$2" "$2.age"; rm -f "$2.age"; }
           for f in roles.sql schema.sql data.sql counts.json; do open "db/daily/$DAY/$f.gz" "$R/db/$f.gz"; gunzip -f "$R/db/$f.gz"; done
           mv "$R/db/counts.json" "$R/counts.json"
           AGE_IDENTITY_FILE="$RUNNER_TEMP/age.key" node supabase/scripts/restore-storage.ts --to-dir "$R/files"
