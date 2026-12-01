@@ -9,7 +9,7 @@ import { AppState, Platform } from 'react-native';
 import { useAuth } from '../auth';
 import { newOpId } from '../ids';
 import { requestPersistentStorage } from './idb-store';
-import { callQueued, offlineStore } from './shared';
+import { callQueued, offlineStore, uploadQueued } from './shared';
 import { createSync } from './sync';
 import type { FailedOp, OutboxRow, QueuedRpc, RpcOutcome } from './types';
 
@@ -18,7 +18,14 @@ interface OfflineValue {
   queued: OutboxRow[];
   failed: FailedOp[];
   /** Scrive l'azione in coda e prova subito a inviarla (regola 1). */
-  enqueue(rpc: QueuedRpc, shiftId: string | null, params: Record<string, unknown>, deviceAt?: Date): Promise<RpcOutcome | null>;
+  enqueue(
+    rpc: QueuedRpc,
+    shiftId: string | null,
+    params: Record<string, unknown>,
+    deviceAt?: Date,
+    /** add_expense: lo scontrino da caricare prima della RPC (12 regola 6). */
+    file?: { bytes?: ArrayBuffer; base64?: string },
+  ): Promise<RpcOutcome | null>;
   /** "Ho capito" sul riquadro rosso. */
   ack(): Promise<void>;
   /** Finestra R-20 del turno, per ritentare SERVICE_NOT_OPEN solo finché ha senso (R-21). */
@@ -54,6 +61,7 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
       createSync({
         store,
         rpc: callQueued,
+        upload: uploadQueued,
         profileId: () => meRef.current,
         now: () => Date.now(),
         inPunchWindow: (shiftId) => {
@@ -75,6 +83,7 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
     if (before || delay !== null) {
       void qc.invalidateQueries({ queryKey: ['timbra'] });
       void qc.invalidateQueries({ queryKey: ['current'] });
+      void qc.invalidateQueries({ queryKey: ['spese'] });
     }
     if (delay !== null) timer.current = setTimeout(() => void run(), delay);
   }, [sync, refresh, qc, queued.length]);
@@ -137,7 +146,7 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
       online,
       queued,
       failed,
-      async enqueue(rpc, shiftId, params, deviceAt = new Date()) {
+      async enqueue(rpc, shiftId, params, deviceAt = new Date(), file) {
         if (!me) return null;
         const id = newOpId();
         const at = deviceAt.getTime();
@@ -147,7 +156,8 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
           shift_id: shiftId,
           rpc,
           params: { p_client_op_id: id, ...(shiftId ? { p_shift_id: shiftId } : {}), p_device_at: deviceAt.toISOString(), ...params },
-          file_uri: null,
+          file_uri: file?.base64 ? `data:image/jpeg;base64,${file.base64}` : null,
+          file_bytes: file?.bytes ?? null,
           created_at: Math.max(at, ...queued.map((q) => q.created_at + 1)),
         };
         // offline si scrive soltanto: il sincronizzatore invia al ritorno della rete. Lo stato della rete si legge
