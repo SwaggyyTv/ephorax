@@ -13,7 +13,8 @@ import { mapsUrl } from '../../src/maps';
 import { deleteShift, loadShiftDetail, RpcError } from '../../src/turni/data';
 import { conflictsOf, draftOf, ShiftEditor } from '../../src/turni/Editor';
 import { useTheme } from '../../src/theme';
-import { Block, Button, Card, Chip, Screen, T } from '../../src/ui';
+import { SwapSheet } from '../../src/turni/Swap';
+import { Block, Button, Card, Chip, Screen, T, Toast } from '../../src/ui';
 
 const hm = (iso: string) => formatRome(new Date(iso), 'HH:mm');
 const initials = (n: string) =>
@@ -35,6 +36,8 @@ export default function SchedaTurno() {
   const [editing, setEditing] = useState(false);
   const [removing, setRemoving] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [swapping, setSwapping] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
   const back = <Button kind="link" label={t('turni.back')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/turni'))} />;
 
   if (!q.data) {
@@ -174,8 +177,20 @@ export default function SchedaTurno() {
             </T>
           ))}
       </Block>
-      {/* M-04 (foglio cambio turno) arriva con T-21 */}
-      {mine && !started ? <Button label={t('turni.swap')} /> : null}
+      {/* M-04 foglio cambio turno (T-21) */}
+      {mine && !started ? <Button label={t('turni.swap')} onPress={() => setSwapping(true)} /> : null}
+      <SwapSheet
+        visible={swapping}
+        shiftId={s.id}
+        title={t('swap.subtitle', { progetto: p?.code_name ?? '', giorno: formatWeekdayNum(new Date(s.starts_at)), ora: hm(s.starts_at) })}
+        k9={s.requires_k9 || !!mine?.dog_id}
+        onClose={() => setSwapping(false)}
+        onSent={(nome) => {
+          setSwapping(false);
+          setToast(t('swap.sent', { nome }));
+        }}
+      />
+      <Toast text={toast} onHide={() => setToast(null)} />
       {admin ? (
         <Card>
           <T>{t('turni.manage.admin')}</T>
