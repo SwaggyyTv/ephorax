@@ -54,7 +54,7 @@ jobs:
       - run: node scripts/test-gate.mjs --layer unit
       - run: node scripts/test-gate.mjs --layer build
       - if: steps.need.outputs.db == 'true' || steps.need.outputs.edge == 'true' || steps.need.outputs.e2e == 'true'
-        run: pnpm exec supabase start -x studio,imgproxy,vector,logflare && pnpm db:test-mode && { [ ! -f supabase/scripts/seed-passwords.mjs ] || pnpm db:seed-passwords; }
+        run: pnpm exec supabase start -x studio,imgproxy,vector,logflare && pnpm db:test-mode && { [ ! -f supabase/scripts/seed-passwords.mjs ] || pnpm db:seed-passwords; } && node scripts/db-fast-reset.mjs --snapshot
       - if: steps.need.outputs.db == 'true'
         run: node scripts/test-gate.mjs --layer db
       - if: steps.need.outputs.edge == 'true'
@@ -102,7 +102,7 @@ jobs:
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> $GITHUB_PATH
       - if: steps.need.outputs.maestro == 'true'
-        run: pnpm exec supabase start -x studio,imgproxy,vector,logflare && pnpm db:test-mode && { [ ! -f supabase/scripts/seed-passwords.mjs ] || pnpm db:seed-passwords; }
+        run: pnpm exec supabase start -x studio,imgproxy,vector,logflare && pnpm db:test-mode && { [ ! -f supabase/scripts/seed-passwords.mjs ] || pnpm db:seed-passwords; } && node scripts/db-fast-reset.mjs --snapshot
       # APK già costruito con gli stessi sorgenti dell'app: si riusa (la build costa ~19 minuti). Le modifiche solo a
       # test, SQL o pannello non lo ricostruiscono; la chiave cambia con codice, pacchetti, configurazione e script.
       - if: steps.need.outputs.maestro == 'true'
@@ -160,7 +160,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - uses: denoland/setup-deno@v2
         with: { deno-version: v2.x }
-      - run: pnpm exec supabase start -x studio,imgproxy,vector,logflare && pnpm db:test-mode && { [ ! -f supabase/scripts/seed-passwords.mjs ] || pnpm db:seed-passwords; } || true
+      - run: pnpm exec supabase start -x studio,imgproxy,vector,logflare && pnpm db:test-mode && { [ ! -f supabase/scripts/seed-passwords.mjs ] || pnpm db:seed-passwords; } && node scripts/db-fast-reset.mjs --snapshot || true
       - run: pnpm exec playwright install --with-deps chromium webkit || true
       - run: |
           node scripts/edge-env-test.mjs

@@ -1,6 +1,6 @@
 // Server di controllo dei flussi Maestro (solo CI e prove locali, mai in staging o produzione).
 // I flussi lo chiamano con runScript, che Maestro esegue sulla macchina dei test (non nell'emulatore): http://127.0.0.1:8788.
-//   POST /reset            supabase db reset + password del seed
+//   POST /reset            dati del seed (scripts/db-fast-reset.mjs: reset completo solo la prima volta)
 //   POST /now?at=YYYY-MM-DD HH:MM   orologio del database (app.now, test_mode) e del telefono (adb, ora di Roma)
 //   GET  /place?project=VIP-A&m=0    coordinate del progetto spostate di m metri a nord, impostate sul GPS dell'emulatore
 //   POST /fixture?name=...           dati di partenza nominati (elenco in FIXTURES)
@@ -103,7 +103,7 @@ const routes = {
     return { code: totp(secrets.get(name)) };
   },
   'POST /reset': () => {
-    execSync('pnpm exec supabase db reset && pnpm db:test-mode && pnpm db:seed-passwords', { cwd: ROOT, stdio: 'pipe' });
+    execSync('node scripts/db-fast-reset.mjs', { cwd: ROOT, stdio: 'pipe' }); // veloce dopo il primo reset completo
     secrets.clear(); // il reset cancella i fattori MFA
     return { ok: true };
   },

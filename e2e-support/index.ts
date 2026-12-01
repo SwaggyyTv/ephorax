@@ -57,7 +57,9 @@ export function exec(cmd: string): void {
 }
 /** Torna al seed pulito (supabase db reset + password). Lento: una volta per file. */
 export function resetDb(): void {
-  execSync('pnpm exec supabase db reset && pnpm db:test-mode && pnpm db:seed-passwords', { cwd: ROOT, stdio: 'pipe' });
+  // ripristino veloce ai dati del seed (scripts/db-fast-reset.mjs): reset completo solo la prima volta o se cambiano
+  // migrazioni e seed; poi meno di un secondo invece di più di un minuto
+  execSync('node scripts/db-fast-reset.mjs', { cwd: ROOT, stdio: 'pipe' });
   // il reset cancella i fattori MFA: i segreti TOTP in memoria non valgono più
   totpSecrets.clear();
 }
