@@ -10,6 +10,7 @@ import { Install, isStandalone } from '../src/screens/Install';
 import { Login } from '../src/screens/Login';
 import { Mfa } from '../src/screens/Mfa';
 import { Shell } from '../src/Shell';
+import { UpdateGate } from '../src/UpdateGate';
 import { useTheme } from '../src/theme';
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 30_000 } } });
@@ -37,6 +38,7 @@ function Root() {
   return (
     <OfflineProvider>
       <Shell />
+      <UpdateGate />
     </OfflineProvider>
   );
 }

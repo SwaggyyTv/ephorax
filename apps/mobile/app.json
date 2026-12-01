@@ -3,11 +3,21 @@
     "name": "Ephorax",
     "slug": "ephorax",
     "scheme": "ephorax",
-    "version": "0.0.0",
+    "version": "1.0.0",
     "orientation": "default",
     "userInterfaceStyle": "automatic",
     "android": {
-      "package": "it.k9pro.ephorax"
+      "package": "it.k9pro.ephorax",
+      "googleServicesFile": "./google-services.json",
+      "permissions": [
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.CAMERA",
+        "android.permission.VIBRATE"
+      ],
+      "blockedPermissions": [
+        "android.permission.ACCESS_BACKGROUND_LOCATION"
+      ]
     },
     "web": {
       "output": "single",
@@ -16,8 +26,20 @@
     "plugins": [
       "expo-router",
       "expo-sqlite",
-      "expo-location",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Ephorax usa la posizione solo quando timbri o invii un SOS, per verificare che tu sia sul punto di servizio. Non ti segue mai.",
+          "isAndroidBackgroundLocationEnabled": false,
+          "isIosBackgroundLocationEnabled": false
+        }
+      ],
       "expo-image-picker"
-    ]
+    ],
+    "ios": {
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Ephorax usa la posizione solo quando timbri o invii un SOS, per verificare che tu sia sul punto di servizio. Non ti segue mai."
+      }
+    }
   }
 }

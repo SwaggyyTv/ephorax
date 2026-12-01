@@ -13,6 +13,10 @@ if [ "$step" = build ] || [ "$step" = all ]; then
   export EXPO_PUBLIC_SUPABASE_URL=http://10.0.2.2:54321
   export EXPO_PUBLIC_APP_URL=http://10.0.2.2:8081
   export NODE_ENV=production
+  # app.json chiede google-services.json (FCM, T-36): per l'APK dei test un file finto ben formato (le push non servono qui)
+  [ -f google-services.json ] || cat > google-services.json <<'JSON'
+{"project_info":{"project_number":"000000000000","project_id":"ephorax-e2e","storage_bucket":"ephorax-e2e.appspot.com"},"client":[{"client_info":{"mobilesdk_app_id":"1:000000000000:android:0000000000000000","android_client_info":{"package_name":"it.k9pro.ephorax"}},"oauth_client":[],"api_key":[{"current_key":"e2e-placeholder"}],"services":{"appinvite_service":{"other_platform_oauth_client":[]}}}],"configuration_version":"1"}
+JSON
   pnpm exec expo prebuild --platform android --no-install --clean
   sed -i 's#<application #<application android:usesCleartextTraffic="true" #' android/app/src/main/AndroidManifest.xml
   (cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon -q)

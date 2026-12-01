@@ -5,6 +5,7 @@
 **Aggiornato:** 2026-12-01
 
 ## Ultimo passo fatto
+- T-36 parte locale (01/12, ramo `t-36` da `t-35`): TC-418, TC-421 verdi; TC-420 (aggiornamento APK) con unit e flow Maestro in CI. Il resto aspetta Andrea (PER-ANDREA: produzione, EAS, Firebase, tag). D-67.
 - T-35 (01/12, ramo `t-35` da `t-34`): export dei dati di una persona (TC-416) verde; conservazione già verde (t35-retention). Merge in main fatto il 01/12 per t-20…t-31b (CI di main avviata, run 46725512187).
 - T-34 (01/12, ramo `t-34` da `t-33`): verdi in locale TC-413 (×3), TC-414 (×3), TC-415 (×2) e di nuovo t15, t21, t31-approva, t32, t33. La lista manuale di 13 è in PER-ANDREA (serve Andrea con i telefoni). D-66.
 - T-33 (01/12, ramo `t-33` da `t-32`): SOS. Verdi in locale: t33-sos DB (TC-117, TC-410, TC-411), e2e TC-69, TC-71, TC-412, e di nuovo t06, t16, t17 (card SOS su Timbra e Altro). D-65.
@@ -24,7 +25,7 @@
 - Controllare il risultato dei job (`gh run view --json jobs`), non l'uscita di `gh run watch`.
 
 ## Prossimo passo
-CI: Maestro rilanciato su t-31 (46707701669) e t-31b (46712055762); t-32 (46718466079); t-33. Se verdi: merge in main di t-32, t-33, t-34, t-35 e ticket-fatti (t-20…t-31b già in main). Se TC-61 cade ancora: guardarlo. Poi T-36 (distribuzione: serve Andrea per i progetti e gli accessi di produzione).
+CI: Maestro rilanciato su t-31 (46707701669) e t-31b (46712055762); t-32 (46718466079); t-33. Se verdi: merge in main di t-33, t-34, t-35, t-36 e ticket-fatti (t-20…t-32 già in main). Se TC-61 cade ancora: guardarlo. Poi: tutti i ticket del piano sono nel codice; restano T-36 con Andrea (accessi e sì al rilascio) e le conferme D-40…D-67.
 
 ## Ambiente (provato il 2026-11-27, PC Windows 11 di Andrea, F:\Ephorax)
 | Cosa | Esito |

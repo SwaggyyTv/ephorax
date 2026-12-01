@@ -104,7 +104,7 @@ Scrivimi "R2 fatto": lancio il backup di staging con il ripristino di prova.
 
 ### D. Push su Android (TC-278)
 1. Crea un account su expo.dev, poi **Account settings → Access tokens → Create token**: salvalo come secret `EXPO_TOKEN`.
-2. console.firebase.google.com → **Aggiungi progetto** `ephorax` (Analytics non serve) → aggiungi un'app **Android** con package `it.k9pro.ephorax` → scarica `google-services.json` → aprilo, copia tutto il testo e salvalo come secret `GOOGLE_SERVICES_JSON`.
+2. console.firebase.google.com → **Aggiungi progetto** `ephorax` (Analytics non serve) → aggiungi un'app **Android** con package `it.k9pro.ephorax` → scarica `google-services.json` → caricalo su expo.dev → progetto Ephorax → **Environment variables** → `GOOGLE_SERVICES_JSON`, tipo **File**, ambienti *preview* e *production* (l'APK si costruisce sui server di EAS, che non vedono i secret di GitHub; dal T-36 lo legge `apps/mobile/scripts/google-services.mjs`).
 3. Firebase → Impostazioni progetto → **Account di servizio** → **Genera nuova chiave privata** (file JSON) → caricalo su expo.dev → progetto Ephorax → **Credentials → Android → FCM V1 service account key**.
 Poi preparo io l'APK di prova con EAS e ti mando il link.
 

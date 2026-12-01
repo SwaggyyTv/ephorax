@@ -12,7 +12,8 @@
     "preview": "wrangler dev --port 8081 --ip 127.0.0.1",
     "android:e2e": "bash scripts/android-e2e.sh",
     "android:e2e:build": "bash scripts/android-e2e.sh build",
-    "android:e2e:install": "bash scripts/android-e2e.sh install"
+    "android:e2e:install": "bash scripts/android-e2e.sh install",
+    "eas-build-pre-install": "node scripts/google-services.mjs"
   },
   "dependencies": {
     "@ephorax/shared": "workspace:*",
