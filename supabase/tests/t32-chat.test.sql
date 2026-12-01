@@ -16,7 +16,7 @@ select is((select last_read_at from chat_members where channel_id = tt.ch('VIP-A
 select is((select last_seen_at from chat_members where channel_id = tt.ch('VIP-A · Team') and profile_id = tt.uid('Luca Testa')), app_now(), 'TC-406 [T-32] last_seen_at con p_seen');
 select tt.at('2026-11-26 10:05');
 select tt.login('Luca Testa');
-select tt.err(format('select mark_channel_read(p_channel_id => %L, p_seen => false)', tt.ch('VIP-A · Team')));
+select tt.err(format('select mark_channel_read(p_channel_id => %L, p_seen => false)', tt.ch('VIP-A · Team'))) as _setup \gset
 reset role;
 select is((select last_seen_at from chat_members where channel_id = tt.ch('VIP-A · Team') and profile_id = tt.uid('Luca Testa')), tt.utc('2026-11-26 10:00'),
   'TC-406 [T-32] senza p_seen last_seen_at non cambia');

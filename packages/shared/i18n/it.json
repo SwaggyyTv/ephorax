@@ -213,6 +213,18 @@
     "approva": "Approva",
     "ore": "Ore"
   },
+  "chat": {
+    "readOnly": "Solo lettura",
+    "back": "‹ Chat",
+    "placeholder": "Scrivi un messaggio",
+    "send": "Invia",
+    "adminOnly": "Solo gli admin scrivono negli annunci.",
+    "offline": "Sei offline",
+    "last": "{{author}}: {{text}}",
+    "unread": "Non letto",
+    "empty": "Nessun messaggio.",
+    "notFound": "Canale non trovato."
+  },
   "install": {
     "title": "Installa Ephorax",
     "why": "Serve per ricevere notifiche, SOS e conferme del team leader.",
