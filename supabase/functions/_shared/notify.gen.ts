@@ -83,11 +83,12 @@ export function notificationContentWith(
     body = t(rejected ? 'body_rejected' : 'body_approved', v);
   }
   // SOS e chat: solo nomi e nome in codice, mai luoghi o coordinate (11 Regole)
-  if (kind === 'sos' && payload.delayed === true && payload.time) body = t('body_late', v);
-  if (kind === 'sos_resolved' && payload.self === true) body = t('body_self', v);
+  // 11: il testo di sos ha le due varianti in una riga; nella push va solo quella giusta
+  if (kind === 'sos') body = t(payload.delayed === true && payload.time ? 'body_late' : 'body_now', v);
+  if (kind === 'sos_resolved') body = t(payload.self === true ? 'body_self' : 'body_other', v);
   if (kind === 'chat_message') {
     const text = String(payload.text ?? '');
-    body = t('body', { ...v, text: text.length > CHAT_MAX ? `${text.slice(0, CHAT_MAX)}…` : text });
+    body = t('body_text', { ...v, text: text.length > CHAT_MAX ? `${text.slice(0, CHAT_MAX)}…` : text });
   }
   const path = notificationPath(kind, payload);
   const url =
@@ -204,12 +205,14 @@ export const TEXTS: NotificationTexts = {
   },
   "sos": {
     "title": "SOS",
-    "body": "{{name}} ha chiesto aiuto. Tocca per la posizione",
+    "body": "{{name}} ha chiesto aiuto. Tocca per la posizione (in ritardo: \"inviato alle {{time}}\")",
+    "body_now": "{{name}} ha chiesto aiuto. Tocca per la posizione",
     "body_late": "{{name}} ha chiesto aiuto, inviato alle {{time}}. Tocca per la posizione"
   },
   "sos_resolved": {
     "title": "SOS gestito",
-    "body": "{{actor}} si sta occupando dell'SOS di {{name}}",
+    "body": "{{actor}} si sta occupando dell'SOS di {{name}} (a chi l'ha mandato: \"{{actor}} si sta occupando del tuo SOS\")",
+    "body_other": "{{actor}} si sta occupando dell'SOS di {{name}}",
     "body_self": "{{actor}} si sta occupando del tuo SOS"
   },
   "storage_low": {
@@ -226,7 +229,8 @@ export const TEXTS: NotificationTexts = {
   },
   "chat_message": {
     "title": "{{channel}}",
-    "body": "{{author}}: {{text}}"
+    "body": "{{author}}: {{text}} (max 100 caratteri)",
+    "body_text": "{{author}}: {{text}}"
   },
   "swap_declined": {
     "title": "Cambio rifiutato",
