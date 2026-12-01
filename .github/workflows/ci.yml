@@ -1,6 +1,8 @@
 # CI di Ephorax (PROMPT Parte B punto 4; docs/02 Rilascio; docs/15 Controlli in CI).
 # Minuti limitati su repository privato: a ogni push lint, typecheck, unit e build; i test del ticket (db, edge, e2e)
-# solo a mano (workflow_dispatch, alla chiusura del ticket: durante il lavoro girano in locale con Docker);
+# solo a mano (workflow_dispatch, alla chiusura del ticket: durante il lavoro girano in locale con Docker).
+# Prima di una run a mano si fa il push con [skip ci] nel messaggio: il push e la run a mano sono nello stesso gruppo e la
+# seconda annullerebbe la prima;
 # test:all solo su main e a mano con all=true. Scelta di Andrea del 29/11/2026.
 name: ci
 on:
@@ -75,8 +77,8 @@ jobs:
         run: bash supabase/scripts/restore-check.sh
 
   maestro:
-    needs: gate
-    # PIANO.md, CI: l'emulatore consuma molti minuti; solo su main e a mano
+    # PIANO.md, CI: l'emulatore consuma molti minuti; solo su main e a mano. In parallelo al gate (non dopo):
+    # la run dura quanto il job più lungo invece della somma (01/12/2026, richiesta di Andrea: meno tempo morto)
     if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -101,8 +103,25 @@ jobs:
           echo "$HOME/.maestro/bin" >> $GITHUB_PATH
       - if: steps.need.outputs.maestro == 'true'
         run: pnpm exec supabase start -x studio,imgproxy,vector,logflare && pnpm db:test-mode && { [ ! -f supabase/scripts/seed-passwords.mjs ] || pnpm db:seed-passwords; }
-      # APK prima dell'emulatore: build ed emulatore insieme saturano il runner
+      # APK già costruito con gli stessi sorgenti dell'app: si riusa (la build costa ~19 minuti). Le modifiche solo a
+      # test, SQL o pannello non lo ricostruiscono; la chiave cambia con codice, pacchetti, configurazione e script.
       - if: steps.need.outputs.maestro == 'true'
+        id: apk
+        uses: actions/cache@v4
+        with:
+          path: apps/mobile/android/app/build/outputs/apk/release/app-release.apk
+          key: apk-e2e-${{ hashFiles('apps/mobile/app/**', 'apps/mobile/src/**', 'apps/mobile/assets/**', 'apps/mobile/app.json', 'apps/mobile/package.json', 'apps/mobile/scripts/android-e2e.sh', 'packages/shared/**', 'packages/tokens/**', 'pnpm-lock.yaml') }}
+      # cache di Gradle (dipendenze e build) per quando l'APK va ricostruito
+      - if: steps.need.outputs.maestro == 'true' && steps.apk.outputs.cache-hit != 'true'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('pnpm-lock.yaml', 'apps/mobile/app.json') }}
+          restore-keys: gradle-
+      # APK prima dell'emulatore: build ed emulatore insieme saturano il runner
+      - if: steps.need.outputs.maestro == 'true' && steps.apk.outputs.cache-hit != 'true'
         run: pnpm --filter @ephorax/mobile android:e2e:build
       - if: steps.need.outputs.maestro == 'true'
         uses: reactivecircus/android-emulator-runner@v2
