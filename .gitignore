@@ -21,3 +21,4 @@ apps/mobile/ios/
 
 # Firebase (FCM): solo come variabile di EAS, mai nel repository (T-36)
 apps/mobile/google-services.json
+.maestro-run/

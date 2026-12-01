@@ -3,7 +3,7 @@
 //   node scripts/test-all.mjs  [--layer X]  → tutto
 // Strati: unit, build, db, integ, edge, e2e-admin, pwa, maestro. Senza --layer: tutti quelli eseguibili qui.
 // Selezione per file (prefisso tNN- del ticket), mai con .skip.
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
 import { tests, tickets } from '../sviluppo/catalogo-test.mjs';
 import { maestroEnv } from './e2e-control.mjs';
@@ -113,7 +113,12 @@ export function run(mode) {
       // si parte solo quando il server di controllo risponde (altrimenti il primo /reset dei flussi fallisce)
       spawnSync(process.execPath, ['-e', WAIT_CTL], { stdio: 'inherit' });
       // log e schermate dei passi in .maestro-out (la CI li stampa se un flusso fallisce)
-      sh('maestro', ['test', '--debug-output', '.maestro-out', ...present]);
+      // Maestro gira sulla cartella dei flussi (così _lib/, con scontrino.jpg per addMedia, fa parte del workspace;
+      // con un elenco di file il workspace sono solo quei file). Quali flussi: una config temporanea con `flows`.
+      const dir = 'apps/mobile/e2e/maestro';
+      mkdirSync('.maestro-run', { recursive: true });
+      writeFileSync('.maestro-run/config.yaml', `flows:\n${present.map((f) => `  - "${f.slice(dir.length + 1)}"`).join('\n')}\n`);
+      sh('maestro', ['test', '--debug-output', '.maestro-out', '--config', '.maestro-run/config.yaml', dir]);
       ctl.kill();
     }
   }
