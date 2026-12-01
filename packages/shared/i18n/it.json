@@ -492,6 +492,34 @@
         "someone": "un altro admin",
         "openHint": "La fine indicata è la durata presunta."
       }
+    },
+    "ferie": {
+      "operator": "Operatore",
+      "period": "Periodo",
+      "note": "Nota",
+      "shifts": "Turni in quei giorni",
+      "status": "Stato",
+      "filter": {
+        "pending": "In attesa",
+        "approved": "Approvate",
+        "all": "Tutte"
+      },
+      "st": {
+        "pending": "In attesa",
+        "approved": "Approvata",
+        "rejected": "Rifiutata",
+        "cancelled": "Annullata"
+      },
+      "cancelledBy": "{{admin}}: {{motivo}}",
+      "approve": "Approva",
+      "reject": "Rifiuta",
+      "needOther": "Serve un altro admin",
+      "revoke": "Annulla",
+      "revokeTitle": "Annulla ferie",
+      "revokeText": "Annullare le ferie di {{nome}} dal {{dal}} al {{al}}? Viene avvisato con il motivo.",
+      "reason": "Motivo",
+      "revokeGo": "Annulla le ferie",
+      "none": "Nessuna richiesta."
     }
   },
   "dogSkills": {
@@ -723,5 +751,54 @@
     "save": "Salva e chiudi",
     "savedService": "Report del servizio salvato",
     "saved": "Report salvato"
+  },
+  "leave": {
+    "title": "Chiedi ferie",
+    "back": "‹ Altro",
+    "from": "Dal",
+    "to": "Al",
+    "note": "Nota",
+    "dateHint": "AAAA-MM-GG",
+    "send": "Invia richiesta",
+    "hint": "La richiesta va al coordinatore. Non ci sono saldi da gestire.",
+    "mine": "Le mie richieste",
+    "none": "Nessuna richiesta.",
+    "period": "{{dal}} - {{al}}",
+    "st": {
+      "pending": "In attesa",
+      "approved": "Approvate",
+      "rejected": "Rifiutate",
+      "cancelled": "Annullate"
+    },
+    "cancel": "Annulla",
+    "askCoordinator": "Per annullarle chiedi al coordinatore.",
+    "sent": "Richiesta inviata",
+    "approveTitle": "Da approvare",
+    "card": "Ferie · {{nome}}",
+    "shifts": "Ha {{n}} turni in quei giorni",
+    "approve": "Approva",
+    "reject": "Rifiuta",
+    "allDone": "Tutto approvato"
+  },
+  "swap": {
+    "title": "Con chi cambi?",
+    "close": "Chiudi",
+    "subtitle": "{{progetto}} · {{giorno}} {{ora}}",
+    "k9": "Questo turno richiede un binomio K9.",
+    "k9chip": "K9",
+    "blocked": "Bloccato: {{motivi}}",
+    "warn": "Attenzione: {{avvisi}}",
+    "ok": "Idoneo",
+    "choose": "Scegli",
+    "sent": "Richiesta inviata a {{nome}}",
+    "none": "Nessun collega disponibile.",
+    "pending": "Cambio in attesa. Hai chiesto a {{nome}} di prendere {{progetto}}, {{giorno}}.",
+    "cancel": "Annulla richiesta",
+    "incoming": "{{nome}} ti chiede di prendere {{progetto}}, {{giorno}} {{ora}}.",
+    "accept": "Accetta",
+    "decline": "Rifiuta",
+    "accepted": "Cambio fatto: il turno è tuo",
+    "declined": "Cambio rifiutato",
+    "blockedNow": "Il cambio non è possibile: {{motivi}}"
   }
 }

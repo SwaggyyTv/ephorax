@@ -60,7 +60,7 @@ export function TabBar({ tabs, active, onSelect, badges = {} }: { tabs: Tab[]; a
         const color = on ? c.ink : c.muted;
         const n = badges[tab] ?? 0;
         return (
-          <Pressable key={tab} role="tab" aria-selected={on} aria-label={Platform.OS === 'web' ? t(`tabs.${tab}`) : n > 0 ? `${t(`tabs.${tab}`)} ${n}` : undefined} testID={TID.tab(tab)} onPress={() => onSelect(tab)} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: android ? 4 : 1 }}>
+          <Pressable key={tab} role="tab" aria-selected={on} aria-label={Platform.OS !== 'web' && n > 0 ? `${t(`tabs.${tab}`)} ${n}` : undefined} testID={TID.tab(tab)} onPress={() => onSelect(tab)} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: android ? 4 : 1 }}>
             <View style={android ? { width: 64, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c['surface-2'] : 'transparent' } : undefined}>
               <Icon tab={tab} color={color} on={on} />
             </View>
