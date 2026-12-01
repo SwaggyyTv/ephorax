@@ -1,7 +1,9 @@
 // Stub della Parte B: firme usate dai test di T-10, T-13, T-24, T-26, T-30 (contratto in sviluppo/DECISIONI.md).
 // Ogni funzione lancia "non implementato" finché il suo ticket non la scrive.
 import it from '../../i18n/it.json';
+import { auditTextWith, type AuditTexts } from './audit';
 import { notificationContentWith, type NotificationTexts } from './notify';
+export { auditTemplate, fillAudit, type AuditTexts } from './audit';
 import { notImplemented } from '../rules/notimpl';
 
 export type CertStatus = 'none' | 'valid' | 'expiring' | 'expired';
@@ -38,11 +40,11 @@ export function notificationContent(
 }
 
 /** R-90: testo di una riga del registro. `params` sono i segnaposto della tabella. */
-export function auditText(_row: { action: string; params: Record<string, string | number>; selfDecision?: boolean }): {
+export function auditText(row: { action: string; params: Record<string, string | number>; selfDecision?: boolean }): {
   text: string;
   selfDecision: boolean;
 } {
-  return notImplemented('auditText');
+  return auditTextWith(it.audit.text as AuditTexts, row);
 }
 
 /** R-76: totali di una nota spese, in centesimi. */

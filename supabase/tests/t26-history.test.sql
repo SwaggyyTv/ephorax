@@ -5,13 +5,13 @@ select no_plan();
 select tt.at('2026-11-26 12:00');
 -- azioni su s3 e su un altro turno
 select tt.login('Marco Polo');
-select tt.err('select ' || tt.op_sql('request_end', 's3', '2026-11-26 12:00'));
+select null from (select tt.err('select ' || tt.op_sql('request_end', 's3', '2026-11-26 12:00')) as r) _prep where r is null;  -- preparazione: non stampa "ok" (pg_prove)
 reset role;
 select tt.login('Giulia Bianchi');
-select tt.err(format('select deny_end(p_time_entry_id => %L)', tt.entry(tt.s('s3'), 'Marco Polo')));
+select null from (select tt.err(format('select deny_end(p_time_entry_id => %L)', tt.entry(tt.s('s3'), 'Marco Polo'))) as r) _prep where r is null;  -- preparazione: non stampa "ok" (pg_prove)
 reset role;
 select tt.login('Massimiliano', 'aal2');
-select tt.err(tt.save_sql(jsonb_set(tt.draft_of(tt.s('s5')), '{notes}', '"nuove note"'), true));
+select null from (select tt.err(tt.save_sql(jsonb_set(tt.draft_of(tt.s('s5')), '{notes}', '"nuove note"'), true)) as r) _prep where r is null;  -- preparazione: non stampa "ok" (pg_prove)
 reset role;
 
 select tt.login('Giulia Bianchi');

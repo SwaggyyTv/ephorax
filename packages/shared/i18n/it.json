@@ -587,6 +587,19 @@
       "none": "Nessuna ora nel periodo.",
       "totalTile": "Totale",
       "exporting": "Preparo il file…"
+    },
+    "registro": {
+      "action": "Tipo di azione",
+      "allActions": "Tutte le azioni",
+      "person": "Persona",
+      "everyone": "Tutti",
+      "from": "Dal",
+      "to": "Al",
+      "reset": "Azzera filtri",
+      "empty": "Nessuna riga con questi filtri.",
+      "self": "Su sé stesso",
+      "count": "{{n}} righe",
+      "limit": "Mostrate le ultime {{n}} righe: restringi i filtri per vedere le altre."
     }
   },
   "dogSkills": {
@@ -915,5 +928,137 @@
     "text": "Notifiche spente: non riceverai SOS e conferme del team leader",
     "enable": "Attiva",
     "blocked": "Le notifiche sono bloccate: attivale dalle impostazioni del telefono."
+  },
+  "audit": {
+    "text": {
+      "shift": {
+        "created": "Turno creato da {{attore}}",
+        "tl_changed": "Team leader cambiato da {{a}} a {{b}} ({{attore}})",
+        "updated": {
+          "times": "Orari modificati: {{prima}} → {{dopo}}",
+          "added": "Aggiunto {{nome}}",
+          "removed": "Rimosso {{nome}}",
+          "other": "Turno modificato ({{attore}})"
+        },
+        "forced": "Salvato forzando {{n}} avvisi ({{attore}})",
+        "deleted": "Turno rimosso ({{attore}})"
+      },
+      "service": {
+        "opened": "Servizio aperto da {{attore}}",
+        "closed_for": "Turno chiuso per {{n}} operatori da {{attore}}",
+        "closed": "Servizio chiuso da {{attore}}",
+        "report_saved": "Report del servizio salvato da {{attore}}"
+      },
+      "tl": {
+        "transferred": "Ruolo di team leader trasferito da {{a}} a {{b}}"
+      },
+      "end": {
+        "requested": "{{nome}} ha chiesto di terminare il turno",
+        "confirmed": "{{attore}} ha confermato la fine turno di {{nome}}",
+        "denied": "{{attore}} ha chiesto a {{nome}} di restare in servizio",
+        "cancelled": "{{nome}} ha annullato la richiesta di fine turno"
+      },
+      "punch": {
+        "in": {
+          "plain": "Entrata di {{nome}} alle {{ora}}",
+          "flags": "Entrata di {{nome}} alle {{ora}} ({{note}})"
+        },
+        "rejected": "Timbratura di {{nome}} non accettata: {{motivo}}"
+      },
+      "oz": {
+        "confirmed": "Fuori zona confermato per {{nome}}: era sul punto",
+        "arrival_corrected": "Arrivo di {{nome}} corretto alle {{ora}} da {{attore}}"
+      },
+      "time_entry": {
+        "corrected": "Correzione di {{nome}} ({{progetto}}): {{motivo}}. Fatta da {{attore}}"
+      },
+      "swap": {
+        "requested": "Cambio chiesto da {{a}} a {{b}}",
+        "declined": "Cambio da {{a}} a {{b}} rifiutato",
+        "blocked": "Cambio da {{a}} a {{b}} non possibile: {{motivi}}",
+        "cancelled": "Cambio da {{a}} a {{b}} annullato",
+        "applied": "Cambio concordato: {{a}} → {{b}}"
+      },
+      "month": {
+        "closed": "{{mese}} chiuso da {{attore}}",
+        "reopened": "{{mese}} riaperto da {{attore}} ({{motivo}})"
+      },
+      "leave": {
+        "requested": "{{nome}} ha chiesto le ferie {{dal}} - {{al}}",
+        "cancelled": "{{nome}} ha annullato le ferie {{dal}} - {{al}}",
+        "decided": {
+          "approved": "Ferie approvate a {{nome}}",
+          "rejected": "Ferie rifiutate a {{nome}}"
+        },
+        "revoked": "Ferie {{dal}} - {{al}} di {{nome}} annullate da {{attore}}: {{motivo}}"
+      },
+      "expense_report": {
+        "decided": {
+          "approved": "Nota spese di {{nome}} approvata",
+          "rejected": "Nota spese di {{nome}} rifiutata: {{motivo}}"
+        },
+        "sent": "Nota spese di {{nome}} inviata",
+        "reopened": "Nota spese di {{nome}} riaperta per correzione"
+      },
+      "expense": {
+        "nudge": {
+          "one": "Sollecito nota spese a {{nome}}",
+          "all": "Sollecito nota spese a {{n}} operatori"
+        },
+        "archive_purged": "Scontrini di {{mese}} cancellati dopo l'archivio ({{n}} note, {{m}} file) da {{attore}}"
+      },
+      "hours": {
+        "exported": "Ore di {{mese}} esportate da {{attore}} ({{formato}})"
+      },
+      "retention": {
+        "purged": "Dati di {{mese}} cancellati dopo 18 mesi: {{n}} timbrature, {{m}} messaggi, {{k}} SOS"
+      },
+      "dog": {
+        "status": "{{cane}}: {{prima}} → {{dopo}}"
+      },
+      "sos": {
+        "sent": "SOS di {{nome}}",
+        "resolved": "SOS di {{nome}} gestito da {{attore}}"
+      },
+      "user": {
+        "created": "Utente {{nome}} creato da {{attore}}",
+        "deactivated": "Utente {{nome}} disattivato da {{attore}}",
+        "reactivated": "Utente {{nome}} riattivato da {{attore}}",
+        "mfa_reset": "Autenticazione a due fattori di {{nome}} azzerata da {{attore}}"
+      },
+      "master": {
+        "updated": {
+          "changed": "{{tabella}} di {{nome}}: {{campi}} modificati da {{attore}}",
+          "created": "{{tabella}} {{nome}} creato da {{attore}}",
+          "deleted": "{{tabella}} {{nome}} eliminato da {{attore}}"
+        }
+      },
+      "settings": {
+        "updated": "Parametro {{chiave}}: {{prima}} → {{dopo}} ({{attore}})"
+      }
+    },
+    "labels": {
+      "system": "Sistema",
+      "punch": {
+        "out_of_zone": "fuori zona",
+        "offline": "dalla coda",
+        "skew": "orario anomalo"
+      },
+      "format": {
+        "xlsx": "Excel",
+        "pdf": "PDF"
+      },
+      "tables": {
+        "profiles": "Profilo",
+        "operator_certifications": "Certificazione",
+        "dogs": "Cane",
+        "dog_handlers": "Conduttore",
+        "projects": "Progetto",
+        "project_types": "Tipo di progetto",
+        "project_type_requirements": "Requisito del tipo di progetto",
+        "certification_types": "Tipo di certificazione",
+        "settings": "Parametro"
+      }
+    }
   }
 }
