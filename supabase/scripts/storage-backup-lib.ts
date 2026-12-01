@@ -1,6 +1,6 @@
 // T-31b: logica di backup-storage.ts e restore-storage.ts (02 Rilascio, Backup dei file; 15 Backup e Ripristino).
 // Le dipendenze esterne (Storage con service role, R2 via wrangler, cifratura age, database) arrivano da fuori:
-// gli script veri le collegano, i test le sostituiscono con versioni finte. Stub della Parte B.
+// gli script veri le collegano, i test le sostituiscono con versioni finte. T-31b, TC-402.
 
 export interface StorageObject {
   bucket: 'receipts' | 'archives';
@@ -26,12 +26,34 @@ export interface BackupDeps {
 }
 
 /** Chiave su R2 di un file: `files/{bucket}/{path}.age`. */
-export function r2Key(_o: { bucket: string; path: string }): string {
-  throw new Error('non implementato: r2Key');
+export function r2Key(o: { bucket: string; path: string }): string {
+  return `files/${o.bucket}/${o.path}.age`;
 }
 
-export function backupStorage(_deps: BackupDeps, _recipient: string): Promise<{ uploaded: number }> {
-  throw new Error('non implementato: backupStorage');
+/** Inverso di r2Key: `files/{bucket}/{path}.age` → bucket e percorso; null per le chiavi che non sono file. */
+export function fromR2Key(key: string): { bucket: string; path: string } | null {
+  const m = /^files\/([^/]+)\/(.+)\.age$/.exec(key);
+  return m ? { bucket: m[1]!, path: m[2]! } : null;
+}
+
+/**
+ * Backup incrementale: i file creati dopo l'ultimo backup riuscito, cifrati con age, su R2. Solo se tutti gli upload
+ * riescono si segnano i PDF (archive_backed_up_at) e la riga `backup` in job_runs: un errore lascia tutto com'era e il
+ * prossimo giro riprova dagli stessi file (R-78: niente purge senza copia su R2).
+ */
+export async function backupStorage(deps: BackupDeps, recipient: string): Promise<{ uploaded: number }> {
+  const at = deps.now();
+  const since = await deps.lastSuccess();
+  const list = await deps.listNew(since);
+  const pdfs: string[] = [];
+  for (const o of list) {
+    const data = await deps.download(o);
+    await deps.put(r2Key(o), await deps.encrypt(data, recipient));
+    if (o.bucket === 'archives') pdfs.push(o.path);
+  }
+  if (pdfs.length) await deps.markArchivesBackedUp(pdfs);
+  await deps.recordRun(at);
+  return { uploaded: list.length };
 }
 
 export interface RestoreDeps {
@@ -44,6 +66,14 @@ export interface RestoreDeps {
   upload(bucket: string, path: string, data: Uint8Array): Promise<void>;
 }
 
-export function restoreStorage(_deps: RestoreDeps, _identity: string): Promise<{ restored: number }> {
-  throw new Error('non implementato: restoreStorage');
+/** Ripristino (15): decifra ogni file di R2 e lo ricarica nello stesso bucket e percorso. */
+export async function restoreStorage(deps: RestoreDeps, identity: string): Promise<{ restored: number }> {
+  let restored = 0;
+  for (const key of await deps.listR2()) {
+    const o = fromR2Key(key);
+    if (!o) continue;
+    await deps.upload(o.bucket, o.path, await deps.decrypt(await deps.get(key), identity));
+    restored += 1;
+  }
+  return { restored };
 }

@@ -911,7 +911,36 @@
       "count": "Spese",
       "total": "Totale",
       "none": "Nessuna nota spese nel mese."
+    },
+    "archive": {
+      "tabNotes": "Note",
+      "tab": "Archivio",
+      "month": "{{mese}}",
+      "operator": "Operatore",
+      "state": "Archivio",
+      "st": {
+        "none": "Da generare",
+        "ready": "Pronto",
+        "downloaded": "Scaricato",
+        "backedUp": "Con backup",
+        "purged": "Spazio liberato"
+      },
+      "generate": "Genera",
+      "download": "Scarica PDF",
+      "zip": "Scarica tutti i PDF (ZIP)",
+      "free": "Ho salvato l'archivio, libera lo spazio",
+      "waitBackup": "In attesa del backup di stanotte",
+      "confirm": "Le foto originali di {{n}} note di {{mese}} verranno cancellate. Restano nei PDF che hai salvato e nella copia di backup. Continuare?",
+      "confirmGo": "Libera lo spazio",
+      "freed": "Spazio liberato: {{n}} file, {{mb}} MB",
+      "space": "Spazio occupato dalle foto: {{mb}} MB di {{limit}} MB",
+      "none": "Nessuna nota approvata da archiviare."
     }
+  },
+  "storage": {
+    "banner": "Spazio scontrini: circa {{n}} giorni rimasti. Scarica gli archivi delle note approvate e libera lo spazio.",
+    "bannerDb": "Database quasi pieno: valuta il passaggio a Supabase Pro",
+    "goArchive": "Vai agli archivi"
   },
   "report": {
     "titleShift": "Fine turno · {{progetto}}",

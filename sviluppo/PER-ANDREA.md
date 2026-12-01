@@ -8,7 +8,7 @@ Le password e le chiavi non vanno mai in chat: salvale come secret su GitHub (Se
 | Ticket | Cosa | Secret (nome) | Test che lo usano |
 |---|---|---|---|
 | T-07, T-08 | Cloudflare: token per pubblicare i Worker di staging e di prova | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | TC-273, TC-279 |
-| T-07 | Supabase di staging | `SUPABASE_STAGING_URL`, `SUPABASE_STAGING_ANON_KEY`, `SUPABASE_STAGING_SERVICE_ROLE_KEY`, `SUPABASE_STAGING_DB_PASSWORD`, `SUPABASE_ACCESS_TOKEN` | TC-273, TC-281, TC-405 |
+| T-07 | Supabase di staging | `SUPABASE_STAGING_URL`, `SUPABASE_STAGING_ANON_KEY`, `SUPABASE_STAGING_SERVICE_ROLE_KEY`, `SUPABASE_STAGING_DB_PASSWORD`, `SUPABASE_ACCESS_TOKEN`; dal T-31b anche `SUPABASE_STAGING_DB_URL` (stringa del Session pooler, Project Settings → Database → Connect → Session pooler, con la password) e per la produzione `SUPABASE_PROD_DB_URL` (D-63) | TC-273, TC-281, TC-405 |
 | T-07 | Un admin di prova su staging (email tua o che mi dai tu) | `STAGING_ADMIN_EMAIL`, `STAGING_ADMIN_PASSWORD`, `STAGING_ADMIN_TOTP` (il segreto del QR, non il codice) | TC-273 |
 | T-08 | ~~Indirizzo del Worker di prova del pannello~~: si usa quello di staging, niente da fare | — | TC-279 |
 | T-08 | SMTP Aruba | `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` | TC-280, MAN-07 |

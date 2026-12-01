@@ -118,7 +118,7 @@ async function fnError(error: unknown): Promise<string> {
   return 'INTERNAL';
 }
 
-export async function callFn<T = unknown>(name: 'invite-user' | 'set-user-active' | 'reset-mfa', body: Record<string, unknown>): Promise<T> {
+export async function callFn<T = unknown>(name: 'invite-user' | 'set-user-active' | 'reset-mfa' | 'archive-expense-report' | 'purge-receipts', body: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase().functions.invoke(name, { body });
   if (error) throw new Error(await fnError(error));
   return (data as { data: T }).data;
