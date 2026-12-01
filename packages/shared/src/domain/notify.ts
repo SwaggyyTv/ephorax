@@ -82,11 +82,12 @@ export function notificationContentWith(
     body = t(rejected ? 'body_rejected' : 'body_approved', v);
   }
   // SOS e chat: solo nomi e nome in codice, mai luoghi o coordinate (11 Regole)
-  if (kind === 'sos' && payload.delayed === true && payload.time) body = t('body_late', v);
-  if (kind === 'sos_resolved' && payload.self === true) body = t('body_self', v);
+  // 11: il testo di sos ha le due varianti in una riga; nella push va solo quella giusta
+  if (kind === 'sos') body = t(payload.delayed === true && payload.time ? 'body_late' : 'body_now', v);
+  if (kind === 'sos_resolved') body = t(payload.self === true ? 'body_self' : 'body_other', v);
   if (kind === 'chat_message') {
     const text = String(payload.text ?? '');
-    body = t('body', { ...v, text: text.length > CHAT_MAX ? `${text.slice(0, CHAT_MAX)}…` : text });
+    body = t('body_text', { ...v, text: text.length > CHAT_MAX ? `${text.slice(0, CHAT_MAX)}…` : text });
   }
   const path = notificationPath(kind, payload);
   const url =
