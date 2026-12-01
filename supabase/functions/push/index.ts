@@ -3,6 +3,8 @@
 // Legge i token del destinatario e manda: Expo Push per Android (APK), Web Push con VAPID per la PWA (`data.url`).
 // Titolo, testo e link da notify.gen.ts (copia di packages/shared/src/domain/notify.ts e dei testi di it.json).
 // Imposta pushed_at; cancella i token che i servizi dicono non più validi.
+// T-32 (11 chat_message): il trigger chat_messages_push manda `{ type: 'CHAT', chat: { recipients, payload } }` senza
+// righe in notifications; stessa consegna a tutti i destinatari, nessun pushed_at.
 import { notificationContentWith, TEXTS } from '../_shared/notify.gen.ts';
 import { sendWebPush } from '../_shared/webpush.ts';
 import { serviceClient } from '../_shared/admin.ts';
@@ -46,46 +48,23 @@ function sameSecret(a: string, b: string): boolean {
   return d === 0;
 }
 
-Deno.serve(async (req) => {
-  if (req.method !== 'POST') return json({ ok: false, error: { code: 'VALIDATION' } }, 405);
-  if (!sameSecret(req.headers.get('x-webhook-secret') ?? '', Deno.env.get('PUSH_WEBHOOK_SECRET') ?? ''))
-    return json({ ok: false, error: { code: 'NOT_AUTHENTICATED' } }, 401);
-  const body = (await req.json().catch(() => ({}))) as { record?: Notification };
-  const n = body.record;
-  if (!n?.id || !n.profile_id || !n.kind) return json({ ok: false, error: { code: 'VALIDATION' } }, 400);
-
-  const db = serviceClient();
-  const [{ data: tokens }, { data: prof }] = await Promise.all([
-    db.from('push_tokens').select('token, platform, web_keys').eq('profile_id', n.profile_id),
-    db.from('profiles').select('system_role').eq('id', n.profile_id).maybeSingle(),
-  ]);
-  const payload: Record<string, unknown> = { ...(n.payload ?? {}) };
-  if (ADMIN_LINK.has(n.kind) && prof?.system_role === 'admin') payload.to_admin = true;
-  if (n.kind === 'overtime_reminder' && payload.shift_id) {
-    const { data: a } = await db
-      .from('shift_assignments')
-      .select('is_team_leader')
-      .eq('shift_id', String(payload.shift_id))
-      .eq('profile_id', n.profile_id)
-      .maybeSingle();
-    payload.is_tl = a?.is_team_leader === true;
-  }
-  const high = HIGH.has(n.kind);
+async function deliver(tokens: Token[], kind: string, payload: Record<string, unknown>, notificationId: string | null) {
+  const high = HIGH.has(kind);
   const dead: string[] = [];
   let sent = 0;
 
   // ---------- Android: Expo Push (D-02) ----------
-  const expo = ((tokens ?? []) as Token[]).filter((t) => t.platform !== 'web');
+  const expo = tokens.filter((t) => t.platform !== 'web');
   if (expo.length) {
-    const c = notificationContentWith(TEXTS, n.kind, payload, 'android');
+    const c = notificationContentWith(TEXTS, kind, payload, 'android');
     const messages = expo.map((t) => ({
       to: t.token,
       title: c.title,
       body: c.body,
       priority: high ? 'high' : 'default',
       sound: 'default',
-      channelId: n.kind === 'sos' ? 'sos' : high ? 'high' : 'default',
-      data: { url: c.url, kind: n.kind, notification_id: n.id },
+      channelId: kind === 'sos' ? 'sos' : high ? 'high' : 'default',
+      data: { url: c.url, kind: kind, notification_id: notificationId },
     }));
     const auth = Deno.env.get('EXPO_ACCESS_TOKEN');
     const res = await fetch(Deno.env.get('EXPO_PUSH_URL') ?? 'https://exp.host/--/api/v2/push/send', {
@@ -105,10 +84,10 @@ Deno.serve(async (req) => {
   }
 
   // ---------- PWA: Web Push con VAPID; ogni push mostra una notifica (11: niente push silenziose) ----------
-  const web = ((tokens ?? []) as Token[]).filter((t) => t.platform === 'web' && t.web_keys);
+  const web = tokens.filter((t) => t.platform === 'web' && t.web_keys);
   if (web.length) {
     const appUrl = Deno.env.get('APP_URL') ?? Deno.env.get('NEXT_PUBLIC_APP_URL') ?? '';
-    const c = notificationContentWith(TEXTS, n.kind, payload, 'web', appUrl);
+    const c = notificationContentWith(TEXTS, kind, payload, 'web', appUrl);
     const vapid = {
       publicKey: Deno.env.get('VAPID_PUBLIC_KEY') ?? '',
       privateKey: Deno.env.get('VAPID_PRIVATE_KEY') ?? '',
@@ -118,7 +97,7 @@ Deno.serve(async (req) => {
       title: c.title,
       body: c.body,
       url: c.url,
-      data: { url: c.url, kind: n.kind, notification_id: n.id },
+      data: { url: c.url, kind: kind, notification_id: notificationId },
     });
     for (const t of web) {
       const res = await sendWebPush({ endpoint: t.token, keys: t.web_keys! }, msg, vapid, {
@@ -130,6 +109,48 @@ Deno.serve(async (req) => {
     }
   }
 
+  return { sent, dead };
+}
+
+Deno.serve(async (req) => {
+  if (req.method !== 'POST') return json({ ok: false, error: { code: 'VALIDATION' } }, 405);
+  if (!sameSecret(req.headers.get('x-webhook-secret') ?? '', Deno.env.get('PUSH_WEBHOOK_SECRET') ?? ''))
+    return json({ ok: false, error: { code: 'NOT_AUTHENTICATED' } }, 401);
+  const body = (await req.json().catch(() => ({}))) as {
+    record?: Notification;
+    chat?: { message_id: string; recipients: string[]; payload: Record<string, unknown> };
+  };
+  if (body.chat) {
+    const c = body.chat;
+    if (!Array.isArray(c.recipients) || !c.payload) return json({ ok: false, error: { code: 'VALIDATION' } }, 400);
+    const db = serviceClient();
+    const { data: tokens } = c.recipients.length
+      ? await db.from('push_tokens').select('token, platform, web_keys').in('profile_id', c.recipients)
+      : { data: [] };
+    const r = await deliver((tokens ?? []) as Token[], 'chat_message', c.payload, null);
+    if (r.dead.length) await db.from('push_tokens').delete().in('token', r.dead);
+    return json({ ok: true, data: { sent: r.sent, removed: r.dead.length } });
+  }
+  const n = body.record;
+  if (!n?.id || !n.profile_id || !n.kind) return json({ ok: false, error: { code: 'VALIDATION' } }, 400);
+
+  const db = serviceClient();
+  const [{ data: tokens }, { data: prof }] = await Promise.all([
+    db.from('push_tokens').select('token, platform, web_keys').eq('profile_id', n.profile_id),
+    db.from('profiles').select('system_role').eq('id', n.profile_id).maybeSingle(),
+  ]);
+  const payload: Record<string, unknown> = { ...(n.payload ?? {}) };
+  if (ADMIN_LINK.has(n.kind) && prof?.system_role === 'admin') payload.to_admin = true;
+  if (n.kind === 'overtime_reminder' && payload.shift_id) {
+    const { data: a } = await db
+      .from('shift_assignments')
+      .select('is_team_leader')
+      .eq('shift_id', String(payload.shift_id))
+      .eq('profile_id', n.profile_id)
+      .maybeSingle();
+    payload.is_tl = a?.is_team_leader === true;
+  }
+  const { sent, dead } = await deliver((tokens ?? []) as Token[], n.kind, payload, n.id);
   if (dead.length) await db.from('push_tokens').delete().in('token', dead);
   await db.from('notifications').update({ pushed_at: new Date().toISOString() }).eq('id', n.id);
   return json({ ok: true, data: { sent, removed: dead.length } });

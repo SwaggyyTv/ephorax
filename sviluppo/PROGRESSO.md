@@ -19,7 +19,7 @@
 - Controllare il risultato dei job (`gh run view --json jobs`), non l'uscita di `gh run watch`.
 
 ## Prossimo passo
-CI di t-20 e t-31 → merge in ordine t-20…t-26, t-30, t-31, t-31b. Poi T-32 (Chat).
+T-32 in corso (ramo `t-32` da `t-31b`): fatti `0021_chat.sql` (mark_channel_read, chat_push, ora da app_now), ramo chat nella funzione `push`; t32-chat DB verde. Da fare: M-16 `app/chat/index.tsx` e M-17 `app/chat/[id].tsx` (Realtime, Annunci sola lettura, offline; nomi da profile_directory), testi `chat.*` in it.json, e2e TC-409, D-64. Prima degli e2e `db-fast-reset --full` (nuova migrazione). Poi CI t-20, t-31, t-31b (46712055762) → merge in ordine.
 
 ## Ambiente (provato il 2026-11-27, PC Windows 11 di Andrea, F:\Ephorax)
 | Cosa | Esito |
