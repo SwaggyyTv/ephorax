@@ -1,16 +1,18 @@
 // M-02 I miei turni (08): turni da oggi a 30 giorni ordinati per inizio, card con progetto, giorno, orario, team leader,
-// colleghi, chip (cane, training, TL) e "Dettagli ›" → M-03; card ferie. Riquadri dei cambi (T-21) e campanella
-// (M-21) arrivano con i loro ticket. T-15, TC-309.
+// colleghi, chip (cane, training, TL) e "Dettagli ›" → M-03; card ferie; riquadri dei cambi (T-21). La campanella
+// (M-21) arriva con il suo ticket. T-15, TC-309, T-21, TC-356.
 import { addLocalDays, formatLocalDate, formatRome, formatWeekdayNum, shiftDay, TID } from '@ephorax/shared';
 import { projectColors, radius } from '@ephorax/tokens';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import { useAuth } from '../../src/auth';
 import { loadUpcoming, type Shift, type ShiftData } from '../../src/turni/data';
+import { SwapBoxes } from '../../src/turni/Swap';
 import { useTheme } from '../../src/theme';
-import { Card, Chip, Screen, T } from '../../src/ui';
+import { Card, Chip, Screen, T, Toast } from '../../src/ui';
 
 const hm = (iso: string) => formatRome(new Date(iso), 'HH:mm');
 const first = (name: string) => name.split(' ')[0] ?? name;
@@ -66,8 +68,10 @@ export default function Turni() {
   const limit = Date.parse(`${addLocalDays(today, 31)}T00:00:00Z`);
   const mine = (data?.shifts ?? []).filter((s) => s.assignments.some((a) => a.profile_id === me) && Date.parse(s.ends_at) > now && Date.parse(s.starts_at) < limit);
   const leaves = (data?.leaves ?? []).filter((l) => l.profile_id === me && l.end_date >= today && l.status !== 'cancelled');
+  const [toast, setToast] = useState<string | null>(null);
   return (
     <Screen title={t('screens.turni.title')}>
+      <SwapBoxes me={me} onToast={setToast} />
       {data && !mine.length && !leaves.length ? <T muted>{t('turni.empty')}</T> : null}
       {data
         ? mine.map((s) => <ShiftCard key={s.id} s={s} data={data} me={me} onPress={() => router.push(`/turni/${s.id}`)} />)
@@ -83,6 +87,7 @@ export default function Turni() {
           <T muted>{l.start_date === l.end_date ? formatLocalDate(l.start_date) : `${formatLocalDate(l.start_date)} - ${formatLocalDate(l.end_date)}`}</T>
         </Card>
       ))}
+      <Toast text={toast} onHide={() => setToast(null)} />
     </Screen>
   );
 }
