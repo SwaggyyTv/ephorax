@@ -1,7 +1,7 @@
 // Server di controllo dei flussi Maestro (solo CI e prove locali, mai in staging o produzione).
 // I flussi lo chiamano con runScript, che Maestro esegue sulla macchina dei test (non nell'emulatore): http://127.0.0.1:8788.
 //   POST /reset            dati del seed (scripts/db-fast-reset.mjs: reset completo solo la prima volta)
-//   POST /now?at=YYYY-MM-DD HH:MM   orologio del database (app.now, test_mode) e del telefono (adb, ora di Roma)
+//   POST /now?at=YYYY-MM-DD HH:MM[:SS] orologio del database (app.now, test_mode) e del telefono (adb, ora di Roma)
 //   GET  /place?project=VIP-A&m=0    coordinate del progetto spostate di m metri a nord, impostate sul GPS dell'emulatore
 //   POST /fixture?name=...           dati di partenza nominati (elenco in FIXTURES)
 //   GET  /totp?name=Massimiliano     codice TOTP di prova dell'admin (crea e verifica il fattore la prima volta)
@@ -37,9 +37,9 @@ const FIXTURES = {
 
 function setPhoneClock(local) {
   // Europe/Rome a novembre e dicembre = UTC+1
-  const d = new Date(`${local.replace(' ', 'T')}:00+01:00`);
+  const d = new Date(`${local.replace(' ', 'T')}${/\d:\d\d:\d\d$/.test(local) ? '' : ':00'}+01:00`);
   const p = (n) => String(n).padStart(2, '0');
-  const stamp = `${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}${p(d.getUTCHours())}${p(d.getUTCMinutes())}${d.getUTCFullYear()}.00`;
+  const stamp = `${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}${p(d.getUTCHours())}${p(d.getUTCMinutes())}${d.getUTCFullYear()}.${p(d.getUTCSeconds())}`;
   try {
     // adb root si fa una volta prima di Maestro (android-e2e.sh install): qui riavvierebbe adbd e staccherebbe Maestro
     execSync('adb shell settings put global auto_time 0', { stdio: 'ignore' });
