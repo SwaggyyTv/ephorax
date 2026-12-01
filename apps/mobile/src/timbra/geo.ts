@@ -138,3 +138,20 @@ export function useFix(enabled: boolean) {
     });
   return { fix, denied, forPunch };
 }
+
+/** R-85: posizione per l'SOS, la più precisa entro 5 s in tutto (va bene una lettura di meno di 15 s fa); permesso
+ * negato o nessuna lettura → null (si manda lo stesso). Sulla PWA una sola richiesta, senza il giro del permesso. T-33. */
+export function sosPosition(): Promise<Fix | null> {
+  const read =
+    Platform.OS === 'web'
+      ? once({ enableHighAccuracy: true, maximumAge: 15_000 }).catch(() => null)
+      : (async () => {
+          try {
+            if ((await geo.permission()) !== 'granted') return null;
+            return await geo.current(5000);
+          } catch {
+            return null;
+          }
+        })();
+  return Promise.race([read, new Promise<null>((done) => setTimeout(() => done(null), 5000))]);
+}
