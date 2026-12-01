@@ -13,7 +13,12 @@ import { useTheme } from '../src/theme';
 import { supabase } from '../src/supabase';
 import { Block, Button, Chip, Field, Screen, T, Toast } from '../src/ui';
 
-const TONE: Record<Leave['status'], 'warn' | 'ok' | 'bad' | undefined> = { pending: 'warn', approved: 'ok', rejected: 'bad', cancelled: undefined };
+const TONE: Record<Leave['status'], 'warn' | 'ok' | 'bad' | undefined> = {
+  pending: 'warn',
+  approved: 'ok',
+  rejected: 'bad',
+  cancelled: undefined,
+};
 
 export default function Ferie() {
   const { t } = useTranslation();
@@ -93,7 +98,12 @@ export default function Ferie() {
                 ) : null}
                 {l.status === 'pending' ? (
                   <View style={{ alignSelf: 'flex-start' }}>
-                    <Button kind="link" label={t('leave.cancel')} disabled={busy} onPress={() => void rpc('cancel_leave', { p_leave_id: l.id })} />
+                    <Button
+                      kind="link"
+                      label={t('leave.cancel')}
+                      disabled={busy}
+                      onPress={() => void rpc('cancel_leave', { p_leave_id: l.id })}
+                    />
                   </View>
                 ) : null}
               </View>

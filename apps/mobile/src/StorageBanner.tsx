@@ -33,7 +33,15 @@ export function StorageBanner() {
   return (
     <View
       testID={TID.storageBanner}
-      style={{ backgroundColor: c['warn-soft'], paddingTop: insets.top + 8, paddingBottom: 8, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 8 }}
+      style={{
+        backgroundColor: c['warn-soft'],
+        paddingTop: insets.top + 8,
+        paddingBottom: 8,
+        paddingHorizontal: 16,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+      }}
     >
       <View style={{ flex: 1, gap: 4 }}>
         <T v="footnote" color={c.warn}>
@@ -41,7 +49,11 @@ export function StorageBanner() {
         </T>
         {d.database ? null : (
           <View style={{ alignSelf: 'flex-start' }}>
-            <Button kind="link" label={t('storage.goArchive')} onPress={() => admin && void Linking.openURL(`${admin.replace(/\/$/, '')}/spese/?tab=archivio`)} />
+            <Button
+              kind="link"
+              label={t('storage.goArchive')}
+              onPress={() => admin && void Linking.openURL(`${admin.replace(/\/$/, '')}/spese/?tab=archivio`)}
+            />
           </View>
         )}
       </View>

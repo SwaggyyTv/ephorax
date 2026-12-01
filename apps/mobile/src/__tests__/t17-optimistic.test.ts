@@ -32,7 +32,7 @@ describe('T-17 stato ottimistico', () => {
     expect(s.workedMs).toBe((14 * 60 - (7 * 60 + 30) - 30) * 60_000);
   });
 
-  test('TC-327 [T-17] entrata solo in coda → in servizio dall\'orario della pressione', () => {
+  test("TC-327 [T-17] entrata solo in coda → in servizio dall'orario della pressione", () => {
     const s = timbraState(null, [q('a', 'punch_in', 7, 31)], at(8, 1));
     expect(s.status).toBe('in_service');
     expect(s.workedMs).toBe(30 * 60_000);

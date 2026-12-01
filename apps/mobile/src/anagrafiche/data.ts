@@ -30,7 +30,8 @@ export interface Person {
 
 export const todayRome = () => formatRome(new Date(), 'yyyy-MM-dd');
 
-const PERSON = 'id, full_name, phone, system_role, is_k9, active, certs:operator_certifications(cert_code, expires_on, type:certification_types(label_it))';
+const PERSON =
+  'id, full_name, phone, system_role, is_k9, active, certs:operator_certifications(cert_code, expires_on, type:certification_types(label_it))';
 
 export async function loadPeople(): Promise<Person[]> {
   const { data, error } = await supabase.from('profiles').select(PERSON).order('full_name');
@@ -59,7 +60,11 @@ export async function savePerson(id: string, patch: Partial<Pick<Person, 'full_n
 }
 
 export async function saveCertExpiry(profileId: string, code: string, expiresOn: string) {
-  const { error } = await supabase.from('operator_certifications').update({ expires_on: expiresOn }).eq('profile_id', profileId).eq('cert_code', code);
+  const { error } = await supabase
+    .from('operator_certifications')
+    .update({ expires_on: expiresOn })
+    .eq('profile_id', profileId)
+    .eq('cert_code', code);
   if (error) throw error;
 }
 

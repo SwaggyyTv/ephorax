@@ -54,13 +54,20 @@ function Handling() {
     // ripiego se Realtime non arriva: finché l'ultimo SOS è aperto
     refetchInterval: (query) => (query.state.data && !query.state.data.resolved_at ? 15_000 : false),
   });
-  const names = useQuery({ queryKey: namesKey, enabled: !!q.data?.resolved_by, queryFn: loadNames, staleTime: 5 * 60_000 });
+  const names = useQuery({
+    queryKey: namesKey,
+    enabled: !!q.data?.resolved_by,
+    queryFn: loadNames,
+    staleTime: 5 * 60_000,
+  });
   useEffect(() => {
     if (!me) return;
     const ch = supabase
       .channel(`sos-mine-${me}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'sos_events', filter: `profile_id=eq.${me}` }, () =>
-        void qc.invalidateQueries({ queryKey: mineKey }),
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'sos_events', filter: `profile_id=eq.${me}` },
+        () => void qc.invalidateQueries({ queryKey: mineKey }),
       )
       .subscribe();
     return () => {
@@ -98,7 +105,12 @@ export function SosCard() {
     setSheet(offline ? 'queued' : 'sent');
     const fix = await (pos.current ?? sosPosition());
     pos.current = null;
-    await enqueue('send_sos', null, { p_lat: fix?.lat ?? null, p_lng: fix?.lng ?? null, p_accuracy_m: fix ? Math.round(fix.accuracy) : null }, pressedAt);
+    await enqueue(
+      'send_sos',
+      null,
+      { p_lat: fix?.lat ?? null, p_lng: fix?.lng ?? null, p_accuracy_m: fix ? Math.round(fix.accuracy) : null },
+      pressedAt,
+    );
     void qc.invalidateQueries({ queryKey: mineKey });
   }
 
@@ -126,9 +138,8 @@ export function SosCard() {
             {t('more.sosTitle')}
           </T>
           <T v="footnote">{t('more.sosText')}</T>
-          <T v="footnote" muted>
-            {t('sos.hold')}
-          </T>
+          {/* sul fondo rosso chiaro il grigio non ha contrasto sufficiente (axe, TC-413): testo pieno */}
+          <T v="footnote">{t('sos.hold')}</T>
         </View>
         <Pressable
           testID={TID.sosButton}
@@ -138,12 +149,28 @@ export function SosCard() {
           onPressOut={() => {
             if (start.current !== null) stop(); // rilasciato prima dei 2 s: niente
           }}
-          style={{ width: SIZE, height: SIZE, borderRadius: SIZE / 2, backgroundColor: c.bad, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}
+          style={{
+            width: SIZE,
+            height: SIZE,
+            borderRadius: SIZE / 2,
+            backgroundColor: c.bad,
+            alignItems: 'center',
+            justifyContent: 'center',
+            overflow: 'hidden',
+          }}
         >
           {/* anello che si riempie: un riempimento dal basso dentro il cerchio */}
           <View
             pointerEvents="none"
-            style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: SIZE * progress, backgroundColor: c['bad-soft'], opacity: 0.45 }}
+            style={{
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: SIZE * progress,
+              backgroundColor: c['bad-soft'],
+              opacity: 0.45,
+            }}
           />
           <Text style={[typeStyle('headline'), { color: c['on-ink'] }]}>{t('sos.button')}</Text>
         </Pressable>

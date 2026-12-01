@@ -64,7 +64,9 @@ export async function loadMonth(me: string, month: string): Promise<{ report: Re
   if (!report) return { report: null, expenses: [] };
   const e = await supabase
     .from('expenses')
-    .select('id, category, amount_cents, spent_on, vip_advance, status, receipt_path, note, project:projects(code_name)')
+    .select(
+      'id, category, amount_cents, spent_on, vip_advance, status, receipt_path, note, project:projects(code_name)',
+    )
     .eq('report_id', report.id)
     .order('spent_on', { ascending: false })
     .order('created_at', { ascending: false });
@@ -117,9 +119,12 @@ export async function loadExpenseContext(me: string, now: Date): Promise<Expense
   if (a.error) throw a.error;
   type A = { shift: { project: { id: string; code_name: string } | null } };
   const seen = new Map<string, string>();
-  for (const r of a.data as unknown as A[]) if (r.shift.project) seen.set(r.shift.project.id, r.shift.project.code_name);
+  for (const r of a.data as unknown as A[])
+    if (r.shift.project) seen.set(r.shift.project.id, r.shift.project.code_name);
   return {
     active: o ? { shiftId: o.shift_id, project: o.shift.project?.code_name ?? '' } : null,
-    projects: [...seen].map(([id, code_name]) => ({ id, code_name })).sort((x, y) => x.code_name.localeCompare(y.code_name)),
+    projects: [...seen]
+      .map(([id, code_name]) => ({ id, code_name }))
+      .sort((x, y) => x.code_name.localeCompare(y.code_name)),
   };
 }

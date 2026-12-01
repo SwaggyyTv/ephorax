@@ -32,14 +32,40 @@ export function Login() {
   return (
     <Screen>
       <View style={{ alignItems: 'center', gap: 12, paddingVertical: 32 }}>
-        <View style={{ width: 64, height: 64, borderRadius: 16, backgroundColor: c.ink, alignItems: 'center', justifyContent: 'center' }}>
-          <T v="title" color={c['on-ink']}>E</T>
+        <View
+          style={{
+            width: 64,
+            height: 64,
+            borderRadius: 16,
+            backgroundColor: c.ink,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <T v="title" color={c['on-ink']}>
+            E
+          </T>
         </View>
         <T v="title">{t('common.appName')}</T>
       </View>
       {notice ? <T muted>{t('login.inactive', { days: notice.days })}</T> : null}
-      <Field label={t('login.email')} value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" inputMode="email" />
-      <Field label={t('login.password')} value={password} onChangeText={setPassword} secureTextEntry autoComplete="current-password" onSubmitEditing={submit} />
+      <Field
+        label={t('login.email')}
+        value={email}
+        onChangeText={setEmail}
+        autoCapitalize="none"
+        autoComplete="email"
+        keyboardType="email-address"
+        inputMode="email"
+      />
+      <Field
+        label={t('login.password')}
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry
+        autoComplete="current-password"
+        onSubmitEditing={submit}
+      />
       {error ? <T color={c.bad}>{error}</T> : null}
       <Button label={t('login.submit')} onPress={submit} disabled={busy} />
       <Button kind="link" label={t('login.forgot')} onPress={forgot} />

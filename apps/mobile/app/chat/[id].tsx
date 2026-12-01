@@ -36,12 +36,16 @@ export default function ChatChannel() {
     if (!id || !me) return;
     const ch = supabase
       .channel(`chat-${id}`)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages', filter: `channel_id=eq.${id}` }, (p) => {
-        const m = p.new as Message;
-        qc.setQueryData(channelKey(id), (old: Awaited<ReturnType<typeof loadChannel>> | undefined) =>
-          old && !old.messages.some((x) => x.id === m.id) ? { ...old, messages: [...old.messages, m] } : old,
-        );
-      })
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'chat_messages', filter: `channel_id=eq.${id}` },
+        (p) => {
+          const m = p.new as Message;
+          qc.setQueryData(channelKey(id), (old: Awaited<ReturnType<typeof loadChannel>> | undefined) =>
+            old && !old.messages.some((x) => x.id === m.id) ? { ...old, messages: [...old.messages, m] } : old,
+          );
+        },
+      )
       .subscribe();
     return () => {
       void supabase.removeChannel(ch);
@@ -83,7 +87,11 @@ export default function ChatChannel() {
   return (
     <Screen>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Button kind="link" label={t('chat.back')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/chat'))} />
+        <Button
+          kind="link"
+          label={t('chat.back')}
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/chat'))}
+        />
         {channel ? (
           <T v="headline" style={{ flex: 1 }}>
             {channel.name}
@@ -99,7 +107,14 @@ export default function ChatChannel() {
             <T v="footnote" color={c.muted} style={{ textAlign: mine ? 'right' : 'left' }}>
               {`${mine ? '' : `${firstName(names.data?.[m.author_id])} · `}${formatTime(new Date(m.created_at))}`}
             </T>
-            <View style={{ backgroundColor: mine ? c.ink : c['surface-2'], borderRadius: radius.card, paddingHorizontal: 14, paddingVertical: 10 }}>
+            <View
+              style={{
+                backgroundColor: mine ? c.ink : c['surface-2'],
+                borderRadius: radius.card,
+                paddingHorizontal: 14,
+                paddingVertical: 10,
+              }}
+            >
               <T color={mine ? c['on-ink'] : c.ink}>{m.body}</T>
             </View>
           </View>
@@ -110,7 +125,11 @@ export default function ChatChannel() {
           {err}
         </T>
       ) : null}
-      {channel && !canWrite ? <T v="footnote" muted>{t('chat.adminOnly')}</T> : null}
+      {channel && !canWrite ? (
+        <T v="footnote" muted>
+          {t('chat.adminOnly')}
+        </T>
+      ) : null}
       {canWrite ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <TextInput
@@ -123,7 +142,17 @@ export default function ChatChannel() {
             onChangeText={setText}
             onSubmitEditing={() => void send()}
             maxLength={2000}
-            style={[typeStyle('body'), { flex: 1, height: 50, borderRadius: radius.field, backgroundColor: c['surface-2'], color: c.ink, paddingHorizontal: 14 }]}
+            style={[
+              typeStyle('body'),
+              {
+                flex: 1,
+                height: 50,
+                borderRadius: radius.field,
+                backgroundColor: c['surface-2'],
+                color: c.ink,
+                paddingHorizontal: 14,
+              },
+            ]}
           />
           <Button label={t('chat.send')} disabled={!online || busy || !text.trim()} onPress={() => void send()} />
         </View>

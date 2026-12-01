@@ -9,7 +9,13 @@ const LUCA = 'lt';
 const S3 = 's3';
 const T0 = Date.UTC(2026, 10, 26, 10, 0);
 
-const row = (id: string, profile: string, rpc: QueuedRpc, at: number, shift: string | null = S3): Omit<OutboxRow, 'attempts' | 'last_error'> => ({
+const row = (
+  id: string,
+  profile: string,
+  rpc: QueuedRpc,
+  at: number,
+  shift: string | null = S3,
+): Omit<OutboxRow, 'attempts' | 'last_error'> => ({
   client_op_id: id,
   profile_id: profile,
   shift_id: shift,

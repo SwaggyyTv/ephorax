@@ -24,9 +24,14 @@ export function timbraState(
   let clockIn = cache ? Date.parse(cache.clockInAt) : null;
   const clockOut = cache?.clockOutAt ? Date.parse(cache.clockOutAt) : null;
   let endReq = cache?.endRequestedAt ? Date.parse(cache.endRequestedAt) : null;
-  const breaks = (cache?.breaks ?? []).map((b) => ({ s: Date.parse(b.startedAt), e: b.endedAt ? Date.parse(b.endedAt) : null }));
+  const breaks = (cache?.breaks ?? []).map((b) => ({
+    s: Date.parse(b.startedAt),
+    e: b.endedAt ? Date.parse(b.endedAt) : null,
+  }));
   // le azioni in coda di questo turno (o tutte, se il turno non è ancora noto dalla cache), in ordine
-  const mine = queued.filter((r) => !cache || r.shift_id === cache.shiftId || r.shift_id === null).sort((a, b) => a.created_at - b.created_at);
+  const mine = queued
+    .filter((r) => !cache || r.shift_id === cache.shiftId || r.shift_id === null)
+    .sort((a, b) => a.created_at - b.created_at);
   for (const r of mine) {
     const t = atOf(r);
     if (r.rpc === 'punch_in' && clockIn === null) clockIn = t;
@@ -46,6 +51,13 @@ export function timbraState(
   const end = clockOut ?? now;
   const paused = breaks.reduce((sum, b) => sum + Math.max(0, Math.min(b.e ?? end, end) - Math.min(b.s, end)), 0);
   const workedMs = Math.max(0, end - clockIn - paused);
-  const status: TimbraStatus = clockOut !== null ? 'done' : endReq !== null ? 'end_requested' : breaks.some((b) => b.e === null) ? 'on_break' : 'in_service';
+  const status: TimbraStatus =
+    clockOut !== null
+      ? 'done'
+      : endReq !== null
+        ? 'end_requested'
+        : breaks.some((b) => b.e === null)
+          ? 'on_break'
+          : 'in_service';
   return { status, workedMs, pausedMs: paused, queuedCount, endRequestedAt: endReq };
 }

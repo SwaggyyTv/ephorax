@@ -52,6 +52,8 @@ Scrivimi solo i nomi dei secret che hai creato. Io lancio il deploy di staging, 
 
 ## Prove sui dispositivi
 
+**T-34 (lista manuale di `docs/13`, "Prima del rilascio").** Le prove automatiche (axe, 44×44, testo al 200%, tema scuro, tablet) sono verdi. Restano da fare a mano, con i telefoni veri e su staging, i punti di quella lista: iPhone SE / notch / Dynamic Island / Android con foro; testo di sistema al massimo su Timbra, Servizio, Nuova spesa; VoiceOver e TalkBack su Timbra; pannello su Chrome, Edge, Safari a 1280 e 1920 px; inviti e reset su Gmail e Outlook; notifiche toccate con l'app chiusa; `curl -I` delle intestazioni. Quando le fai, segnami cosa non va.
+
 Ognuna con: cosa preparo io, cosa fai tu, cosa deve succedere. Le faccio partire io quando il ticket è pronto e ti scrivo quando tocca a te.
 
 | Caso | Ticket | Dispositivo | Cosa fai | Cosa deve succedere |

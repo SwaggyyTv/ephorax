@@ -58,7 +58,11 @@ export function createSync(deps: SyncDeps): {
       }
     }
     try {
-      outcome ??= await deps.rpc(row.rpc, { ...row.params, p_device_now: new Date(deps.now()).toISOString(), p_offline: offline });
+      outcome ??= await deps.rpc(row.rpc, {
+        ...row.params,
+        p_device_now: new Date(deps.now()).toISOString(),
+        p_offline: offline,
+      });
     } catch {
       outcome = { kind: 'network' };
     }
@@ -76,14 +80,28 @@ export function createSync(deps: SyncDeps): {
     }
     if (v === 'retry') {
       const attempts = row.attempts + 1;
-      await store.update(row.client_op_id, { attempts, last_error: outcome.kind === 'business' ? outcome.code : outcome.kind });
+      await store.update(row.client_op_id, {
+        attempts,
+        last_error: outcome.kind === 'business' ? outcome.code : outcome.kind,
+      });
       return retryDelayMs(attempts);
     }
     // rifiuto definitivo: la riga e le successive dello stesso turno (dipendono da lei) vanno in failed_ops (regola 5)
     const all = await store.list(row.profile_id);
-    const drop = all.filter((r) => r.client_op_id === row.client_op_id || (row.shift_id !== null && r.shift_id === row.shift_id && r.created_at >= row.created_at));
+    const drop = all.filter(
+      (r) =>
+        r.client_op_id === row.client_op_id ||
+        (row.shift_id !== null && r.shift_id === row.shift_id && r.created_at >= row.created_at),
+    );
     for (const r of drop) {
-      await store.addFailed({ client_op_id: r.client_op_id, rpc: r.rpc, params: r.params, error_code: v.failed, failed_at: deps.now(), seen: false });
+      await store.addFailed({
+        client_op_id: r.client_op_id,
+        rpc: r.rpc,
+        params: r.params,
+        error_code: v.failed,
+        failed_at: deps.now(),
+        seen: false,
+      });
       await store.remove(r.client_op_id);
     }
     return null;
@@ -109,7 +127,9 @@ export function createSync(deps: SyncDeps): {
       await store.put(full);
       await running?.catch(() => null);
       // primo tentativo immediato: p_offline = false (07 regola 8b, D-28); se non va, ci pensa il sincronizzatore
-      const before = (await store.list(row.profile_id)).filter((r) => r.created_at < row.created_at && r.client_op_id !== row.client_op_id);
+      const before = (await store.list(row.profile_id)).filter(
+        (r) => r.created_at < row.created_at && r.client_op_id !== row.client_op_id,
+      );
       let first: RpcOutcome | null = null;
       if (before.length === 0) await send(full, false, (o) => (first = o));
       return first;

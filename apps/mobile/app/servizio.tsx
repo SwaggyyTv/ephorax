@@ -99,7 +99,11 @@ export default function Servizio() {
       {d ? (
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <View style={{ flex: 1, backgroundColor: c.surface, borderRadius: radius.card, padding: 14 }}>
-            <View testID={TID.serviceCount} accessible={Platform.OS !== 'web'} accessibilityLabel={Platform.OS !== 'web' ? `${d.inService}/${d.clocked}` : undefined}>
+            <View
+              testID={TID.serviceCount}
+              accessible={Platform.OS !== 'web'}
+              accessibilityLabel={Platform.OS !== 'web' ? `${d.inService}/${d.clocked}` : undefined}
+            >
               <T v="title">{`${d.inService}/${d.clocked}`}</T>
             </View>
             <T v="footnote" muted>
@@ -107,7 +111,12 @@ export default function Servizio() {
             </T>
           </View>
           <View style={{ flex: 1, backgroundColor: c.surface, borderRadius: radius.card, padding: 14 }}>
-            <View testID={TID.toHandleBadge} accessible={Platform.OS !== 'web'} accessibilityLabel={Platform.OS !== 'web' ? String(d.toHandle) : undefined} {...({ dataSet: { tone: d.toHandle ? 'warn' : 'none' } } as object)}>
+            <View
+              testID={TID.toHandleBadge}
+              accessible={Platform.OS !== 'web'}
+              accessibilityLabel={Platform.OS !== 'web' ? String(d.toHandle) : undefined}
+              {...({ dataSet: { tone: d.toHandle ? 'warn' : 'none' } } as object)}
+            >
               <T v="title" color={d.toHandle ? c.warn : c.ink}>
                 {String(d.toHandle)}
               </T>

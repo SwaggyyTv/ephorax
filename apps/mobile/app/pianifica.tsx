@@ -30,7 +30,18 @@ export default function Pianifica() {
   const de = romeToUtc(addLocalDays(day, 1), '00:00').getTime();
   const shifts = (data?.shifts ?? []).filter((s) => Date.parse(s.starts_at) < de && Date.parse(s.ends_at) > ds);
   // turno nuovo senza ora: 08:00-16:00 come nel pannello (D-46)
-  const blank = (): Draft => ({ id: null, updated_at: null, project_id: data?.projects.find((p) => p.active)?.id ?? '', day, start: '08:00', end: '16:00', open: false, k9: false, notes: '', people: [] });
+  const blank = (): Draft => ({
+    id: null,
+    updated_at: null,
+    project_id: data?.projects.find((p) => p.active)?.id ?? '',
+    day,
+    start: '08:00',
+    end: '16:00',
+    open: false,
+    k9: false,
+    notes: '',
+    people: [],
+  });
 
   return (
     <Screen title={t('tabs.pianifica')}>
@@ -45,12 +56,28 @@ export default function Pianifica() {
               aria-label={label.charAt(0).toUpperCase() + label.slice(1)}
               aria-pressed={on}
               onPress={() => setDay(d)}
-              style={{ alignItems: 'center', gap: 4, paddingVertical: 6, paddingHorizontal: 8, borderRadius: radius.field, backgroundColor: on ? c.surface : 'transparent' }}
+              style={{
+                alignItems: 'center',
+                gap: 4,
+                paddingVertical: 6,
+                paddingHorizontal: 8,
+                borderRadius: radius.field,
+                backgroundColor: on ? c.surface : 'transparent',
+              }}
             >
               <T v="footnote" muted>
                 {formatRome(romeToUtc(d, '12:00'), 'EEE')}
               </T>
-              <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: d === today ? c.ink : 'transparent' }}>
+              <View
+                style={{
+                  width: 32,
+                  height: 32,
+                  borderRadius: 16,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: d === today ? c.ink : 'transparent',
+                }}
+              >
                 <T v="headline" color={d === today ? c['on-ink'] : c.ink}>
                   {Number(d.slice(8))}
                 </T>
@@ -65,18 +92,36 @@ export default function Pianifica() {
         ? shifts.map((s) => {
             const p = data.projects.find((x) => x.id === s.project_id);
             const n = countConflicts(conflictsOf(draftOf(s), data));
-            const names = s.assignments.map((a) => first(data.people.find((x) => x.id === a.profile_id)?.full_name ?? '')).join(', ');
-            const dogs = s.assignments.flatMap((a) => (a.dog_id ? [data.dogs.find((g) => g.id === a.dog_id)?.name ?? ''] : [])).join(', ');
+            const names = s.assignments
+              .map((a) => first(data.people.find((x) => x.id === a.profile_id)?.full_name ?? ''))
+              .join(', ');
+            const dogs = s.assignments
+              .flatMap((a) => (a.dog_id ? [data.dogs.find((g) => g.id === a.dog_id)?.name ?? ''] : []))
+              .join(', ');
             return (
-              <Pressable key={s.id} role="button" onPress={() => router.push(`/turni/${s.id}`)} style={{ backgroundColor: c.surface, borderRadius: radius.card, padding: 16, gap: 6 }}>
+              <Pressable
+                key={s.id}
+                role="button"
+                onPress={() => router.push(`/turni/${s.id}`)}
+                style={{ backgroundColor: c.surface, borderRadius: radius.card, padding: 16, gap: 6 }}
+              >
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                  <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: projectColors[p?.color ?? 'blue']?.solid }} />
+                  <View
+                    style={{
+                      width: 10,
+                      height: 10,
+                      borderRadius: 5,
+                      backgroundColor: projectColors[p?.color ?? 'blue']?.solid,
+                    }}
+                  />
                   <T v="headline" style={{ flex: 1 }}>
                     {p?.code_name ?? ''}
                   </T>
                   {n ? <Chip tone="warn" label={t('pianifica.warnings', { n })} /> : null}
                 </View>
-                <T>{t('turni.time', { start: hm(s.starts_at), end: s.is_open_ended ? t('turni.open') : hm(s.ends_at) })}</T>
+                <T>
+                  {t('turni.time', { start: hm(s.starts_at), end: s.is_open_ended ? t('turni.open') : hm(s.ends_at) })}
+                </T>
                 <T v="footnote" muted>
                   {dogs ? t('pianifica.dogs', { names, dogs }) : t('pianifica.people', { names })}
                 </T>

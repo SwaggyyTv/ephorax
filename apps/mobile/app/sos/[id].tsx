@@ -33,7 +33,9 @@ interface Sos {
 async function loadSos(id: string) {
   const { data, error } = await supabase
     .from('sos_events')
-    .select('id, profile_id, shift_id, lat, lng, accuracy_m, device_at, delayed, resolved_by, resolved_at, shift:shifts(project:projects(code_name))')
+    .select(
+      'id, profile_id, shift_id, lat, lng, accuracy_m, device_at, delayed, resolved_by, resolved_at, shift:shifts(project:projects(code_name))',
+    )
     .eq('id', id)
     .maybeSingle();
   if (error) throw error;
@@ -41,7 +43,12 @@ async function loadSos(id: string) {
   if (!s) return null;
   const [tl, ph] = await Promise.all([
     s.shift_id
-      ? supabase.from('shift_assignments').select('profile_id').eq('shift_id', s.shift_id).eq('is_team_leader', true).maybeSingle()
+      ? supabase
+          .from('shift_assignments')
+          .select('profile_id')
+          .eq('shift_id', s.shift_id)
+          .eq('is_team_leader', true)
+          .maybeSingle()
       : Promise.resolve({ data: null }),
     supabase.from('profiles').select('phone').eq('id', s.profile_id).maybeSingle(),
   ]);
@@ -70,7 +77,11 @@ export default function SosScreen() {
     if (!id || !me) return;
     const ch = supabase
       .channel(`sos-${id}`)
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'sos_events', filter: `id=eq.${id}` }, () => void qc.invalidateQueries({ queryKey: key }))
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'sos_events', filter: `id=eq.${id}` },
+        () => void qc.invalidateQueries({ queryKey: key }),
+      )
       .subscribe();
     return () => {
       void supabase.removeChannel(ch);
@@ -110,22 +121,45 @@ export default function SosScreen() {
         </View>
         {s.shift?.project ? <T>{s.shift.project.code_name}</T> : null}
         {d.tl ? <T muted>{t('sos.tl', { nome: names.data?.[d.tl] ?? '' })}</T> : null}
-        <T>{hasPos && s.accuracy_m !== null ? t('sos.accuracy', { n: Math.round(s.accuracy_m) }) : hasPos ? '' : t('sos.noPosition')}</T>
+        <T>
+          {hasPos && s.accuracy_m !== null
+            ? t('sos.accuracy', { n: Math.round(s.accuracy_m) })
+            : hasPos
+              ? ''
+              : t('sos.noPosition')}
+        </T>
       </Card>
       {hasPos ? (
         <Button
           label={t('sos.maps')}
-          onPress={() => void Linking.openURL(mapsUrl({ lat: s.lat!, lng: s.lng! }, Platform.OS === 'android' ? 'android' : Platform.OS === 'ios' ? 'ios' : 'web'))}
+          onPress={() =>
+            void Linking.openURL(
+              mapsUrl(
+                { lat: s.lat!, lng: s.lng! },
+                Platform.OS === 'android' ? 'android' : Platform.OS === 'ios' ? 'ios' : 'web',
+              ),
+            )
+          }
         />
       ) : null}
-      {d.phone ? <Button kind="secondary" label={t('sos.call', { nome: name })} onPress={() => void Linking.openURL(`tel:${d.phone}`)} /> : null}
+      {d.phone ? (
+        <Button
+          kind="secondary"
+          label={t('sos.call', { nome: name })}
+          onPress={() => void Linking.openURL(`tel:${d.phone}`)}
+        />
+      ) : null}
       <Button kind="danger" label={t('sos.call112')} onPress={() => void Linking.openURL('tel:112')} />
       {s.resolved_by && s.resolved_at ? (
         <Card>
-          <T muted>{t('sos.resolvedBy', { nome: names.data?.[s.resolved_by] ?? '', ora: formatTime(new Date(s.resolved_at)) })}</T>
+          <T muted>
+            {t('sos.resolvedBy', { nome: names.data?.[s.resolved_by] ?? '', ora: formatTime(new Date(s.resolved_at)) })}
+          </T>
         </Card>
       ) : null}
-      {canResolve ? <Button kind="secondary" label={t('sos.resolve')} disabled={busy} onPress={() => setAsking(true)} /> : null}
+      {canResolve ? (
+        <Button kind="secondary" label={t('sos.resolve')} disabled={busy} onPress={() => setAsking(true)} />
+      ) : null}
       {err ? <T color={c.bad}>{err}</T> : null}
       <Sheet visible={asking} title={t('sos.button')} cancelLabel={t('common.cancel')} onClose={() => setAsking(false)}>
         <T>{t('sos.confirm')}</T>

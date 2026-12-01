@@ -101,97 +101,121 @@ export function NewExpense({
         onClose();
       }}
     >
-      <ScrollView style={{ maxHeight: height * 0.8 }} contentContainerStyle={{ gap: 12 }} keyboardShouldPersistTaps="handled">
-      <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'baseline' }}>
-        <TextInput
-          aria-label={t('spese.new.amount')}
-          placeholder={t('spese.new.amountPlaceholder')}
-          placeholderTextColor={c.muted}
-          inputMode="decimal"
-          keyboardType="decimal-pad"
-          value={cents ? formatMoney(cents).replace(/\s?€$/, '') : ''}
-          onChangeText={(s) => setCents(centsFromInput(s))}
-          style={{ fontSize: 56, fontWeight: '300', color: c.ink, textAlign: 'center', minWidth: 160 }}
-        />
-        {cents ? <Text style={{ fontSize: 56, fontWeight: '300', color: c.ink }}> €</Text> : null}
-      </View>
-
-      {ctx?.active ? (
-        <T v="footnote" muted style={{ textAlign: 'center' }}>
-          {t('spese.new.linked', { progetto: ctx.active.project })}
-        </T>
-      ) : projects.length ? (
-        <Select
-          label={t('spese.new.project')}
-          value={chosen ?? ''}
-          options={projects.map((p) => ({ value: p.id, label: p.code_name }))}
-          onChange={setProject}
-        />
-      ) : (
-        <T v="footnote" color={c.warn}>
-          {t('spese.new.noProject')}
-        </T>
-      )}
-
-      <View role="radiogroup" aria-label={t('spese.new.category')} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {CATEGORIES.map((k) => {
-          const on = k === category;
-          return (
-            <Pressable
-              key={k}
-              role="button"
-              aria-pressed={on}
-              onPress={() => setCategory(k)}
-              style={{ height: 34, borderRadius: radius.chip, paddingHorizontal: 14, justifyContent: 'center', backgroundColor: on ? c.ink : c['surface-2'] }}
-            >
-              <Text style={[typeStyle('footnote'), { fontWeight: '600', color: on ? c['on-ink'] : c.ink }]}>{t(`expenseCategory.${k}`)}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
-
-      {receipt ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Image source={{ uri: receipt.uri }} style={{ width: 64, height: 64, borderRadius: radius.field }} />
-          <Button kind="link" label={t('spese.new.retake')} onPress={() => picker.open(false)} />
+      <ScrollView
+        style={{ maxHeight: height * 0.8 }}
+        contentContainerStyle={{ gap: 12 }}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'baseline' }}>
+          <TextInput
+            aria-label={t('spese.new.amount')}
+            placeholder={t('spese.new.amountPlaceholder')}
+            placeholderTextColor={c.muted}
+            inputMode="decimal"
+            keyboardType="decimal-pad"
+            value={cents ? formatMoney(cents).replace(/\s?€$/, '') : ''}
+            onChangeText={(s) => setCents(centsFromInput(s))}
+            style={{ fontSize: 56, fontWeight: '300', color: c.ink, textAlign: 'center', minWidth: 160 }}
+          />
+          {cents ? <Text style={{ fontSize: 56, fontWeight: '300', color: c.ink }}> €</Text> : null}
         </View>
-      ) : (
-        <Pressable
-          role="button"
-          onPress={() => picker.open(false)}
-          onLongPress={() => picker.open(true)}
-          style={{ borderRadius: radius.card, borderWidth: 1, borderStyle: 'dashed', borderColor: c.line, padding: 20, alignItems: 'center', gap: 4 }}
+
+        {ctx?.active ? (
+          <T v="footnote" muted style={{ textAlign: 'center' }}>
+            {t('spese.new.linked', { progetto: ctx.active.project })}
+          </T>
+        ) : projects.length ? (
+          <Select
+            label={t('spese.new.project')}
+            value={chosen ?? ''}
+            options={projects.map((p) => ({ value: p.id, label: p.code_name }))}
+            onChange={setProject}
+          />
+        ) : (
+          <T v="footnote" color={c.warn}>
+            {t('spese.new.noProject')}
+          </T>
+        )}
+
+        <View
+          role="radiogroup"
+          aria-label={t('spese.new.category')}
+          style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}
         >
-          <Text style={[typeStyle('headline'), { color: c.ink }]}>{t('spese.new.photo')}</Text>
-          <Text style={[typeStyle('footnote'), { color: c.muted }]}>{t('spese.new.photoRequired')}</Text>
-        </Pressable>
-      )}
-      {picker.input}
-
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <View style={{ flex: 1 }}>
-          <T>{t('spese.new.vip')}</T>
-          <T v="footnote" muted>
-            {t('spese.new.vipHint')}
-          </T>
+          {CATEGORIES.map((k) => {
+            const on = k === category;
+            return (
+              <Pressable
+                key={k}
+                role="button"
+                aria-pressed={on}
+                onPress={() => setCategory(k)}
+                style={{
+                  height: 44, // 10 Tocco minimo (TC-413)
+                  borderRadius: radius.chip,
+                  paddingHorizontal: 14,
+                  justifyContent: 'center',
+                  backgroundColor: on ? c.ink : c['surface-2'],
+                }}
+              >
+                <Text style={[typeStyle('footnote'), { fontWeight: '600', color: on ? c['on-ink'] : c.ink }]}>
+                  {t(`expenseCategory.${k}`)}
+                </Text>
+              </Pressable>
+            );
+          })}
         </View>
-        <Switch aria-label={t('spese.new.vip')} value={vip} onValueChange={setVip} />
-      </View>
-      <Field label={t('spese.new.note')} value={note} onChangeText={setNote} maxLength={200} />
 
-      {err ? (
-        <View role="alert">
-          <T v="footnote" color={c.bad}>
-            {err}
-          </T>
+        {receipt ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <Image source={{ uri: receipt.uri }} style={{ width: 64, height: 64, borderRadius: radius.field }} />
+            <Button kind="link" label={t('spese.new.retake')} onPress={() => picker.open(false)} />
+          </View>
+        ) : (
+          <Pressable
+            role="button"
+            onPress={() => picker.open(false)}
+            onLongPress={() => picker.open(true)}
+            style={{
+              borderRadius: radius.card,
+              borderWidth: 1,
+              borderStyle: 'dashed',
+              borderColor: c.line,
+              padding: 20,
+              alignItems: 'center',
+              gap: 4,
+            }}
+          >
+            <Text style={[typeStyle('headline'), { color: c.ink }]}>{t('spese.new.photo')}</Text>
+            <Text style={[typeStyle('footnote'), { color: c.muted }]}>{t('spese.new.photoRequired')}</Text>
+          </Pressable>
+        )}
+        {picker.input}
+
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ flex: 1 }}>
+            <T>{t('spese.new.vip')}</T>
+            <T v="footnote" muted>
+              {t('spese.new.vipHint')}
+            </T>
+          </View>
+          <Switch aria-label={t('spese.new.vip')} value={vip} onValueChange={setVip} />
         </View>
-      ) : null}
-      <Button label={t('spese.new.submit', { mese: monthLabel })} disabled={!ready} onPress={() => void submit()} />
-      {!receipt ? (
-        <T v="footnote" muted style={{ textAlign: 'center' }}>
-          {t('spese.new.needPhoto')}
-        </T>
-      ) : null}
+        <Field label={t('spese.new.note')} value={note} onChangeText={setNote} maxLength={200} />
+
+        {err ? (
+          <View role="alert">
+            <T v="footnote" color={c.bad}>
+              {err}
+            </T>
+          </View>
+        ) : null}
+        <Button label={t('spese.new.submit', { mese: monthLabel })} disabled={!ready} onPress={() => void submit()} />
+        {!receipt ? (
+          <T v="footnote" muted style={{ textAlign: 'center' }}>
+            {t('spese.new.needPhoto')}
+          </T>
+        ) : null}
       </ScrollView>
     </Sheet>
   );

@@ -13,12 +13,17 @@ async function compress(file: File): Promise<Receipt> {
   canvas.height = s.height;
   canvas.getContext('2d')!.drawImage(bmp, 0, 0, s.width, s.height);
   bmp.close();
-  const blob = await new Promise<Blob>((ok, ko) => canvas.toBlob((b) => (b ? ok(b) : ko(new Error('jpeg'))), 'image/jpeg', s.quality));
+  const blob = await new Promise<Blob>((ok, ko) =>
+    canvas.toBlob((b) => (b ? ok(b) : ko(new Error('jpeg'))), 'image/jpeg', s.quality),
+  );
   return { uri: URL.createObjectURL(blob), blob };
 }
 
 /** Riquadro "Fotografa lo scontrino": l'input vero è nascosto e lo apre il tocco sul riquadro. */
-export function useReceiptPicker(onPicked: (r: Receipt) => void): { open(gallery?: boolean): void; input: ReactElement } {
+export function useReceiptPicker(onPicked: (r: Receipt) => void): {
+  open(gallery?: boolean): void;
+  input: ReactElement;
+} {
   const ref = useRef<HTMLInputElement | null>(null);
   const input = createElement('input', {
     ref,

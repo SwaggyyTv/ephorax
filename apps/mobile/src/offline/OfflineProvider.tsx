@@ -155,7 +155,12 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
           profile_id: me,
           shift_id: shiftId,
           rpc,
-          params: { p_client_op_id: id, ...(shiftId ? { p_shift_id: shiftId } : {}), p_device_at: deviceAt.toISOString(), ...params },
+          params: {
+            p_client_op_id: id,
+            ...(shiftId ? { p_shift_id: shiftId } : {}),
+            p_device_at: deviceAt.toISOString(),
+            ...params,
+          },
           file_uri: file?.base64 ? `data:image/jpeg;base64,${file.base64}` : null,
           file_bytes: file?.bytes ?? null,
           created_at: Math.max(at, ...queued.map((q) => q.created_at + 1)),
@@ -163,10 +168,18 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
         // offline si scrive soltanto: il sincronizzatore invia al ritorno della rete. Lo stato della rete si legge
         // adesso, non dall'ultimo evento di NetInfo (che può arrivare dopo la pressione)
         const nowOnline =
-          Platform.OS === 'web' && typeof navigator !== 'undefined' ? navigator.onLine !== false : (await NetInfo.fetch().catch(() => null))?.isConnected !== false;
-        const first = nowOnline ? await sync.enqueue(row) : (await store.put({ ...row, attempts: 0, last_error: null }), null);
+          Platform.OS === 'web' && typeof navigator !== 'undefined'
+            ? navigator.onLine !== false
+            : (await NetInfo.fetch().catch(() => null))?.isConnected !== false;
+        const first = nowOnline
+          ? await sync.enqueue(row)
+          : (await store.put({ ...row, attempts: 0, last_error: null }), null);
         await refresh();
-        if (nowOnline && (first === null || (first.kind !== 'ok' && !(first.kind === 'business' && first.code === 'VALIDATION')))) void runRef.current();
+        if (
+          nowOnline &&
+          (first === null || (first.kind !== 'ok' && !(first.kind === 'business' && first.code === 'VALIDATION')))
+        )
+          void runRef.current();
         else if (!nowOnline) {
           if (timer.current) clearTimeout(timer.current);
           timer.current = setTimeout(() => void runRef.current(), 5000);

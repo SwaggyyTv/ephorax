@@ -38,14 +38,30 @@ export function Mfa() {
       {hasFactor ? (
         <>
           <T v="headline">{t('mfa.prompt')}</T>
-          <Field label={t('mfa.prompt')} value={code} onChangeText={onChange} keyboardType="number-pad" inputMode="numeric" autoComplete="one-time-code" maxLength={6} onSubmitEditing={() => void submit()} autoFocus />
+          <Field
+            label={t('mfa.prompt')}
+            value={code}
+            onChangeText={onChange}
+            keyboardType="number-pad"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={6}
+            onSubmitEditing={() => void submit()}
+            autoFocus
+          />
           {error ? <T color={c.bad}>{error}</T> : null}
-          <T v="footnote" muted>{t('mfa.lost')}</T>
+          <T v="footnote" muted>
+            {t('mfa.lost')}
+          </T>
         </>
       ) : (
         <T v="headline">{t('mfa.setupFirst')}</T>
       )}
-      {works ? <Button kind="secondary" label={t('common.close')} onPress={dismissMfa} /> : <Button kind="secondary" label={t('common.logout')} onPress={() => void signOut()} />}
+      {works ? (
+        <Button kind="secondary" label={t('common.close')} onPress={dismissMfa} />
+      ) : (
+        <Button kind="secondary" label={t('common.logout')} onPress={() => void signOut()} />
+      )}
     </Screen>
   );
 }

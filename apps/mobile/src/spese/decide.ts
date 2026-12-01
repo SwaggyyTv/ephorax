@@ -35,11 +35,17 @@ const shape = (r: Raw): QueueReport => ({
   count: r.expenses.length,
   total: r.expenses.reduce((s, e) => s + e.amount_cents, 0),
 });
-const SELECT = 'id, profile_id, period_month, status, sent_at, person:profiles!expense_reports_profile_id_fkey(full_name), expenses(amount_cents)';
+const SELECT =
+  'id, profile_id, period_month, status, sent_at, person:profiles!expense_reports_profile_id_fkey(full_name), expenses(amount_cents)';
 
 /** M-25: note inviate (da decidere) e note in bozza con righe dei mesi fino a quello corrente (R-77), non le proprie. */
 export async function loadExpenseQueue(me: string, now: Date): Promise<{ sent: QueueReport[]; drafts: QueueReport[] }> {
-  const { data, error } = await supabase.from('expense_reports').select(SELECT).in('status', ['sent', 'draft']).lte('period_month', monthOf(now)).order('period_month');
+  const { data, error } = await supabase
+    .from('expense_reports')
+    .select(SELECT)
+    .in('status', ['sent', 'draft'])
+    .lte('period_month', monthOf(now))
+    .order('period_month');
   if (error) throw error;
   const all = (data as unknown as Raw[]).map(shape);
   return {
@@ -66,7 +72,9 @@ export async function loadDecision(id: string): Promise<{ report: QueueReport; r
   if (r.error) throw r.error;
   const e = await supabase
     .from('expenses')
-    .select('id, category, amount_cents, spent_on, vip_advance, status, receipt_path, receipt_deleted_at, project:projects(code_name)')
+    .select(
+      'id, category, amount_cents, spent_on, vip_advance, status, receipt_path, receipt_deleted_at, project:projects(code_name)',
+    )
     .eq('report_id', id)
     .order('spent_on')
     .order('created_at');
