@@ -179,3 +179,13 @@ button { font: inherit; }
 .calendar-main .page-head { flex-wrap: wrap; align-items: flex-start; }
 .calendar-main .page-head-text { flex: 1 1 200px; }
 .calendar-main .page-actions { min-width: 0; }
+
+/* T-22: Ore (09 A-09) — barra con chip del mese e filtri, riquadri, chip rossa del mese chiuso */
+.chip-bad { background: var(--bad-soft); color: var(--bad); }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; }
+.toolbar .field-inline { display: flex; font-size: 14px; color: var(--muted); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.tile { background: var(--surface); border-radius: var(--radius-card-admin); padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.tile-label { font-size: 13px; color: var(--muted); }
+.tile-value { font-size: 22px; color: var(--ink); }
+td .chip + .chip { margin-left: 4px; }
