@@ -1,26 +1,45 @@
 // M-25 Approva (08): titolo "Da approvare"; card ferie "Ferie · {nome}" con date, nota, "Ha {n} turni in quei giorni" e
-// Approva / Rifiuta (decide_leave, R-51; mai le proprie, D-17). Le card delle note spese arrivano con il loro ticket.
-// Vuoto: card verde "Tutto approvato". T-20, TC-351.
-import { errorText } from '@ephorax/shared';
+// Approva / Rifiuta (decide_leave, R-51; mai le proprie, D-17). Card note inviate "Nota spese · {nome}" con totale,
+// "{mese} · {n} spese · inviata {data}" e "Apri e decidi ›" → M-26 (app/nota-spese.tsx); card "Nota non inviata · {nome}"
+// con "{n} spese in bozza" e Sollecita invio (nudge_expense_report, R-77). Vuoto: card verde "Tutto approvato".
+// T-20, TC-351; T-31, TC-395.
+import { errorText, formatMoney } from '@ephorax/shared';
 import { radius } from '@ephorax/tokens';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { useAuth } from '../src/auth';
 import { dm, loadPendingLeaves } from '../src/ferie/data';
+import { monthName } from '../src/spese/data';
+import { loadExpenseQueue, sentDay } from '../src/spese/decide';
 import { supabase } from '../src/supabase';
 import { useTheme } from '../src/theme';
-import { Button, Card, Screen, T } from '../src/ui';
+import { Button, Card, Screen, T, Toast } from '../src/ui';
 
 export default function Approva() {
   const { t } = useTranslation();
   const { c } = useTheme();
   const qc = useQueryClient();
   const { profile } = useAuth();
+  const router = useRouter();
+  const me = profile?.id ?? '';
   const q = useQuery({ queryKey: ['approve-leaves'], queryFn: loadPendingLeaves });
+  const ex = useQuery({ queryKey: ['approve-expenses', me], enabled: !!me, queryFn: () => loadExpenseQueue(me, new Date()) });
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+
+  async function nudge(id: string) {
+    setBusy(id);
+    setErr(null);
+    const { error } = await supabase.rpc('nudge_expense_report', { p_report_id: id, p_all: false });
+    setBusy(null);
+    if (error) setErr(errorText(error.message));
+    else setToast(t('spese.decide.nudgedOne'));
+    void qc.invalidateQueries({ queryKey: ['approve-expenses'] });
+  }
 
   async function decide(id: string, approve: boolean) {
     setBusy(id);
@@ -32,6 +51,9 @@ export default function Approva() {
   }
 
   const leaves = q.data ?? [];
+  const sent = ex.data?.sent ?? [];
+  const drafts = ex.data?.drafts ?? [];
+  const empty = q.isSuccess && ex.isSuccess && !leaves.length && !sent.length && !drafts.length;
   return (
     <Screen title={t('leave.approveTitle')}>
       {leaves.map((l) => {
@@ -68,7 +90,34 @@ export default function Approva() {
           </View>
         );
       })}
-      {q.isSuccess && !leaves.length ? (
+      {sent.map((r) => (
+        <View key={r.id} role="article" aria-label={t('spese.decide.card', { nome: r.name })} style={{ backgroundColor: c.surface, borderRadius: radius.card, padding: 16, gap: 6 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
+            <T v="headline" style={{ flex: 1 }}>
+              {t('spese.decide.card', { nome: r.name })}
+            </T>
+            <T v="headline">{formatMoney(r.total)}</T>
+          </View>
+          <T v="footnote" muted>
+            {t('spese.decide.cardMeta', { mese: monthName(r.period_month), n: r.count, data: sentDay(r.sent_at) })}
+          </T>
+          <View style={{ alignSelf: 'flex-start' }}>
+            <Button kind="link" label={t('spese.decide.open')} onPress={() => router.push(`/nota-spese?id=${r.id}`)} />
+          </View>
+        </View>
+      ))}
+      {drafts.map((r) => (
+        <View key={r.id} role="article" aria-label={t('spese.decide.notSent', { nome: r.name })} style={{ backgroundColor: c.surface, borderRadius: radius.card, padding: 16, gap: 6 }}>
+          <T v="headline">{t('spese.decide.notSent', { nome: r.name })}</T>
+          <T v="footnote" muted>
+            {t('spese.decide.draftCount', { n: r.count })}
+          </T>
+          <View style={{ alignSelf: 'flex-start' }}>
+            <Button kind="secondary" label={t('spese.decide.nudge')} disabled={busy === r.id} onPress={() => void nudge(r.id)} />
+          </View>
+        </View>
+      ))}
+      {empty ? (
         <Card tone="ok">
           <T color={c.ok}>{t('leave.allDone')}</T>
         </Card>
@@ -80,6 +129,7 @@ export default function Approva() {
           </T>
         </View>
       ) : null}
+      <Toast text={toast} onHide={() => setToast(null)} />
     </Screen>
   );
 }
