@@ -12,7 +12,9 @@ insert into notifications (profile_id, kind, payload) values (tt.uid('Luca Testa
 insert into shift_swaps (shift_id, from_profile, to_profile) values (tt.s('s4'), tt.uid('Luca Testa'), tt.uid('Sara Marini'));
 
 select tt.uid('Luca Testa') as person \gset
-\ir ../scripts/export_person.sql
+-- copia di supabase/scripts/export_person.sql: il container dei test monta solo supabase/tests
+-- (uguaglianza controllata da scripts/checks/t35-export-person-copy.test.ts)
+\ir _export_person.psql
 create function tt.ex() returns jsonb language sql as $$ select doc from export_person_result limit 1 $$;
 
 select ok(tt.ex() ?& array['profile','certifications','time_entries','breaks','leave_requests','shift_swaps','expenses','expense_reports','chat_messages','sos_events','notifications'],
