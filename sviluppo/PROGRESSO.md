@@ -5,6 +5,7 @@
 **Aggiornato:** 2026-12-01
 
 ## Ultimo passo fatto
+- T-26 (01/12): Registro e cronologia (it.json `audit.text` → `0016_audit_texts.sql` generato, `0017_history.sql`, `auditText`, pagina Registro). Verdi in locale: t26-history, TC-380 (unit), TC-381 (e2e admin), t11, t12, t35-retention. **Da rifare** dopo un `db-fast-reset --full` (il giro si è fermato per memoria bassa del PC): tutti i test DB, t14-calendario (TC-82 con la nuova preparazione), t14-editor, t15-turni, t15-pianifica. D-60.
 - T-25 (01/12): `0015_jobs.sql` (job_overtime, job_end_request_reminder, job_cert_expiry, job_expense_reminder, job_backup_check, job_cleanup_ops, job_retention, job_storage_usage + pg_cron, spento nel DB di test), riquadro R-33 in Timbra e Servizio. t25-jobs e t35-retention verdi, e2e t25-promemoria 2/2. TC-375 corretto nel soggetto (Sara è admin): D-59, da confermare.
 - T-24 (01/12): push (0014_push.sql, funzione `push`, Expo e Web Push, M-21, campanella, Notifiche spente). Passi per le push vere in `PER-ANDREA.md`. D-58.
 - T-20…T-23 (30/11–01/12): ferie, cambi turno, ore e chiusura mese, report ed export ore. D-54…D-57.
@@ -13,7 +14,7 @@
 - Controllare il risultato dei job (`gh run view --json jobs`), non l'uscita di `gh run watch`.
 
 ## Prossimo passo
-CI di T-19 → merge; poi CI e merge di T-20…T-25 in ordine (ogni ramo prende main prima della CI, `in_corso` di ticket-fatti al suo ticket). Intanto T-26 (Registro e cronologia) su `t-26`.
+CI di T-19 → merge; poi CI e merge di T-20…T-25 in ordine (ogni ramo prende main prima della CI, `in_corso` di ticket-fatti al suo ticket). T-26 sul ramo `t-26`: prima il giro di test rimasto in sospeso (vedi sopra), poi T-30.
 
 ## Ambiente (provato il 2026-11-27, PC Windows 11 di Andrea, F:\Ephorax)
 | Cosa | Esito |

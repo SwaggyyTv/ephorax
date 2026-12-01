@@ -1,8 +1,12 @@
 // TC-381 [T-26] A-12 Registro (09 A-12, A-03; R-90, R-91): elenco cronologico filtrato; Transizioni nel pannello del turno.
 import { expect, test } from '@playwright/test';
-import { login, resetDb, setNow, SEED_NOW, shiftId, t, TID } from '../../../e2e-support';
+import { login, resetDb, seedAuditHistory, setNow, SEED_NOW, shiftId, t, TID } from '../../../e2e-support';
 
-test.beforeAll(() => resetDb());
+// preparazione: il seed parte con il registro vuoto; le righe dei servizi e delle entrate del seed (e2e-support)
+test.beforeAll(() => {
+  resetDb();
+  seedAuditHistory();
+});
 test.beforeEach(async ({ page }) => {
   await setNow(SEED_NOW, page);
   await login(page, 'Massimiliano', { mfa: true });
@@ -20,7 +24,7 @@ test('TC-381 [T-26] elenco cronologico con filtri per azione, persona, periodo',
   await page.getByLabel(t('Persona')).selectOption({ label: 'Giulia Bianchi' });
   for (const txt of await items.allTextContents()) expect(txt).toContain('Giulia Bianchi');
   await page.getByLabel(t('Dal')).fill('2026-11-26');
-  await page.getByLabel(t('Al')).fill('2026-11-26');
+  await page.getByLabel(t('Al'), { exact: true }).fill('2026-11-26'); // esatto: "Al" è anche dentro "Dal"
   await expect(items).toHaveCount(1);
   await expect(page.getByRole('button', { name: /Modifica|Elimina/ })).toHaveCount(0); // sola lettura
 });

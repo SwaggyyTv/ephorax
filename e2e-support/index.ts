@@ -24,10 +24,19 @@ const flat = (o: unknown): string[] =>
 export function t(text: string, vars: Record<string, string | number> = {}): string {
   IT ??= flat(JSON.parse(readFileSync(resolve(ROOT, 'packages/shared/i18n/it.json'), 'utf8')));
   const template = text.replace(/\{\{?(\w+)\}?\}/g, '{{$1}}');
-  const filled = Object.entries(vars).reduce((s, [k, v]) => s.replaceAll(`{{${k}}}`, String(v)).replaceAll(`{${k}}`, String(v)), text);
+  const filled = Object.entries(vars).reduce(
+    (s, [k, v]) => s.replaceAll(`{{${k}}}`, String(v)).replaceAll(`{${k}}`, String(v)),
+    text,
+  );
   // vale anche il testo già compilato ("Max diventerà un cane del pool…") contro il modello di it.json ("{{cane}} diventerà…")
   const asRegex = (s: string) =>
-    new RegExp(`^${s.split(/\{\{?\w+\}?\}/).map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+?')}$`, 's');
+    new RegExp(
+      `^${s
+        .split(/\{\{?\w+\}?\}/)
+        .map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+        .join('.+?')}$`,
+      's',
+    );
   const found = IT.some(
     (s) =>
       s === text ||
@@ -42,14 +51,21 @@ export function t(text: string, vars: Record<string, string | number> = {}): str
 // ---------- stack locale ----------
 let st: Record<string, string> | null = null;
 export function stack(): Record<string, string> {
-  st ??= JSON.parse(execSync('pnpm exec supabase status -o json', { cwd: ROOT, encoding: 'utf8' })) as Record<string, string>;
+  st ??= JSON.parse(execSync('pnpm exec supabase status -o json', { cwd: ROOT, encoding: 'utf8' })) as Record<
+    string,
+    string
+  >;
   return st;
 }
 const dbUrl = () => stack().DB_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
 
 /** SQL come superuser; ritorna le righe. */
 export function sql<T = Record<string, unknown>>(query: string): T[] {
-  const out = psql(dbUrl(), ['-At', '-v', 'ON_ERROR_STOP=1', '-c', `select coalesce(json_agg(t), '[]') from (${query}) t`], { encoding: 'utf8' });
+  const out = psql(
+    dbUrl(),
+    ['-At', '-v', 'ON_ERROR_STOP=1', '-c', `select coalesce(json_agg(t), '[]') from (${query}) t`],
+    { encoding: 'utf8' },
+  );
   return JSON.parse(out.trim() || '[]') as T[];
 }
 export function exec(cmd: string): void {
@@ -63,12 +79,38 @@ export function resetDb(): void {
   // il reset cancella i fattori MFA: i segreti TOTP in memoria non valgono più
   totpSecrets.clear();
 }
-export const uid = (name: string) => sql<{ id: string }>(`select id from profiles where full_name = '${name.replace(/'/g, "''")}'`)[0]!.id;
+/**
+ * Il seed lascia vuoto audit_log (i test DB contano le righe delle RPC). Per i test che leggono il Registro (T-26)
+ * ricostruisce le righe che le RPC avrebbero scritto per i dati del seed: servizi aperti e chiusi, entrate, richieste di fine.
+ */
+export function seedAuditHistory(): void {
+  exec(`
+    insert into audit_log (at, actor_id, action, entity, entity_id, after)
+    select s.service_opened_at, coalesce((select a.profile_id from shift_assignments a where a.shift_id = s.id and a.is_team_leader), s.created_by),
+           'service.opened', 'shifts', s.id::text, jsonb_build_object('shift_id', s.id, 'at', s.service_opened_at)
+    from shifts s where s.service_opened_at is not null;
+    insert into audit_log (at, actor_id, action, entity, entity_id, after)
+    select s.service_closed_at, s.service_closed_by, 'service.closed', 'shifts', s.id::text, jsonb_build_object('shift_id', s.id)
+    from shifts s where s.service_closed_at is not null;
+    insert into audit_log (at, actor_id, action, entity, entity_id, after)
+    select e.clock_in_at, e.profile_id, 'punch.in', 'time_entries', e.id::text,
+           jsonb_build_object('shift_id', e.shift_id, 'name', p.full_name, 'at', e.clock_in_at, 'out_of_zone', e.out_of_zone,
+                              'offline', false, 'corrected', false, 'clock_skew_flag', false)
+    from time_entries e join profiles p on p.id = e.profile_id;
+    insert into audit_log (at, actor_id, action, entity, entity_id, after)
+    select e.end_requested_at, e.profile_id, 'end.requested', 'time_entries', e.id::text,
+           jsonb_build_object('shift_id', e.shift_id, 'name', p.full_name, 'at', e.end_requested_at)
+    from time_entries e join profiles p on p.id = e.profile_id where e.end_requested_at is not null;
+  `);
+}
+export const uid = (name: string) =>
+  sql<{ id: string }>(`select id from profiles where full_name = '${name.replace(/'/g, "''")}'`)[0]!.id;
 export const shiftId = (project: string, isoDay: string) =>
   sql<{ id: string }>(
     `select s.id from shifts s join projects p on p.id = s.project_id where p.code_name = '${project}' and (s.starts_at at time zone 'Europe/Rome')::date = '${isoDay}' and s.deleted_at is null order by s.starts_at limit 1`,
   )[0]!.id;
-export const emailOf = (name: string) => sql<{ email: string }>(`select email from profiles where full_name = '${name.replace(/'/g, "''")}'`)[0]!.email;
+export const emailOf = (name: string) =>
+  sql<{ email: string }>(`select email from profiles where full_name = '${name.replace(/'/g, "''")}'`)[0]!.email;
 
 // ---------- orologio ----------
 /** "Adesso" in ora di Roma, 'YYYY-MM-DD HH:MM'. Default: gio 26/11/2026 07:40 del mockup. */
@@ -83,7 +125,9 @@ async function restReady(): Promise<void> {
   const until = Date.now() + 30_000;
   while (Date.now() < until) {
     try {
-      const r = await fetch(`${stack().API_URL}/rest/v1/settings?select=key&limit=1`, { headers: { apikey: stack().ANON_KEY! } });
+      const r = await fetch(`${stack().API_URL}/rest/v1/settings?select=key&limit=1`, {
+        headers: { apikey: stack().ANON_KEY! },
+      });
       if (r.status !== 503) return;
     } catch {
       // stack non raggiungibile per un attimo: si riprova
@@ -97,7 +141,9 @@ export async function setNow(local: string, ...pages: (Page | BrowserContext)[])
   exec(`alter database postgres set app.test_mode = 'on'`);
   exec(`alter database postgres set app.now = '${at.toISOString()}'`);
   // le connessioni già aperte di PostgREST non vedono il nuovo default: si chiudono e PostgREST si ricollega
-  exec(`select pg_terminate_backend(pid) from pg_stat_activity where usename = 'authenticator' and pid <> pg_backend_pid()`);
+  exec(
+    `select pg_terminate_backend(pid) from pg_stat_activity where usename = 'authenticator' and pid <> pg_backend_pid()`,
+  );
   await restReady();
   for (const p of pages) {
     const page = 'clock' in p && 'goto' in p ? (p as Page) : null;
@@ -131,7 +177,11 @@ export const PASSWORD = () => {
 async function authApi<T>(path: string, init: { method?: string; token?: string; body?: unknown }): Promise<T> {
   const r = await fetch(`${stack().API_URL}/auth/v1/${path}`, {
     method: init.method ?? 'POST',
-    headers: { apikey: stack().ANON_KEY!, 'content-type': 'application/json', ...(init.token ? { authorization: `Bearer ${init.token}` } : {}) },
+    headers: {
+      apikey: stack().ANON_KEY!,
+      'content-type': 'application/json',
+      ...(init.token ? { authorization: `Bearer ${init.token}` } : {}),
+    },
     body: init.body ? JSON.stringify(init.body) : undefined,
   });
   if (!r.ok) throw new Error(`${path}: ${r.status} ${await r.text()}`);
@@ -143,11 +193,19 @@ const totpSecrets = new Map<string, string>();
 export async function ensureTotp(name: string): Promise<string> {
   const have = totpSecrets.get(name);
   if (have) return have;
-  const s = await authApi<{ access_token: string }>('token?grant_type=password', { body: { email: emailOf(name), password: PASSWORD() } });
+  const s = await authApi<{ access_token: string }>('token?grant_type=password', {
+    body: { email: emailOf(name), password: PASSWORD() },
+  });
   exec(`delete from auth.mfa_factors where user_id = '${uid(name)}'`);
-  const f = await authApi<{ id: string; totp: { secret: string } }>('factors', { token: s.access_token, body: { factor_type: 'totp', friendly_name: 'e2e' } });
+  const f = await authApi<{ id: string; totp: { secret: string } }>('factors', {
+    token: s.access_token,
+    body: { factor_type: 'totp', friendly_name: 'e2e' },
+  });
   const ch = await authApi<{ id: string }>(`factors/${f.id}/challenge`, { token: s.access_token });
-  await authApi(`factors/${f.id}/verify`, { token: s.access_token, body: { challenge_id: ch.id, code: totp(f.totp.secret) } });
+  await authApi(`factors/${f.id}/verify`, {
+    token: s.access_token,
+    body: { challenge_id: ch.id, code: totp(f.totp.secret) },
+  });
   totpSecrets.set(name, f.totp.secret);
   return f.totp.secret;
 }

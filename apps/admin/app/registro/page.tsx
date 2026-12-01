@@ -1,7 +1,6 @@
-// A-12 (09). T-07: solo intestazione; il contenuto arriva con il suo ticket.
-import { t } from '@ephorax/shared';
-import { PageHead } from '../../src/Shell';
+// A-12 Registro (09). T-26.
+import { Registro } from '../../src/registro/Registro';
 
 export default function Page() {
-  return <PageHead title={t('admin.nav.registro')} />;
+  return <Registro />;
 }
