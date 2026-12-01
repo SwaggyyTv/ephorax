@@ -2,7 +2,9 @@
 import { expect, test } from '@playwright/test';
 import { exec, goTab, moveTo, openApp, resetDb, setNow, SEED_NOW, shiftId, sql, t, TID, uid } from './_pwa';
 
+// resetDb (supabase db reset) blocca per più di un minuto: tempo in più solo per la preparazione, come in T-14 e T-16
 test.beforeEach(async ({ page, context }) => {
+  test.setTimeout(360_000);
   resetDb();
   await setNow(SEED_NOW, page);
   await moveTo(context, 'VIP-A', 10);
@@ -20,7 +22,7 @@ test('TC-62 [T-17] offline → Inizia turno → "In coda: 1" → rete → coda v
   await context.setOffline(false);
   await expect(page.getByTestId(TID.queueBadge)).toHaveCount(0, { timeout: 30_000 });
   expect(entries()).toBe(1);
-  expect(sql<{ o: boolean }>(`select created_offline o from time_entries where profile_id = '${uid('Davide Ricci')}'`)[0]!.o).toBe(true);
+  expect(sql<{ o: boolean }>(`select created_offline o from time_entries where profile_id = '${uid('Davide Ricci')}' and shift_id = '${shiftId('VIP-A', '2026-11-26')}'`)[0]!.o).toBe(true);
 });
 
 test('TC-62b [T-17] coda con 2 azioni → Esci → foglio "Hai 2 azioni non ancora inviate" → Resta', async ({ page, context }) => {

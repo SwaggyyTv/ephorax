@@ -4,4 +4,6 @@ export const STORAGE_KEYS = {
   lastOpenAt: 'ephorax.lastOpenAt',
   /** Banner di R-79 chiuso per questa sessione (sessionStorage). */
   storageBannerClosed: 'ephorax.storageBannerClosed',
+  /** PWA: navigator.storage.persist() già chiesto (12, una volta sola). */
+  persistAsked: 'ephorax.persistAsked',
 } as const;

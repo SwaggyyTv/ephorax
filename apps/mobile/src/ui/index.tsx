@@ -149,9 +149,12 @@ export function Field(props: TextInputProps & { label: string }) {
 }
 
 /** Foglio dal basso (docs/10 Sheet): barra Annulla · titolo · azione. */
-export function Sheet({ visible, title, onClose, cancelLabel, action, children }: { visible: boolean; title: string; onClose(): void; cancelLabel: string; action?: ReactNode; children: ReactNode }) {
+// Chiuso, il foglio si toglie subito (niente animazione di uscita): con l'orologio fermo dei test l'animazione non
+// finirebbe e il foglio resterebbe a schermo (T-17, TC-62b).
+export function Sheet({ visible, title, onClose, cancelLabel, action, children }: { visible: boolean; title: string; onClose(): void; cancelLabel?: string; action?: ReactNode; children: ReactNode }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
+  if (!visible) return null;
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: c.scrim }}>
@@ -159,7 +162,7 @@ export function Sheet({ visible, title, onClose, cancelLabel, action, children }
           <View style={{ alignSelf: 'center', width: sheetHandle.width, height: sheetHandle.height, borderRadius: sheetHandle.height, backgroundColor: sheetHandle.color }} />
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <View style={{ flex: 1, alignItems: 'flex-start' }}>
-              <Button kind="link" label={cancelLabel} onPress={onClose} />
+              {cancelLabel ? <Button kind="link" label={cancelLabel} onPress={onClose} /> : null}
             </View>
             <Text style={[typeStyle('headline'), { color: c.ink }]}>{title}</Text>
             <View style={{ flex: 1, alignItems: 'flex-end' }}>{action}</View>

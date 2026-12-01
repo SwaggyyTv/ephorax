@@ -1,10 +1,11 @@
 # Progresso
 
 **Parte:** D · Il codice (B chiusa il 28/11, C chiusa il 28/11)
-**Ticket:** T-01…T-08, T-10, T-11, T-13, T-16 fatti; T-12, T-14, T-15 nel codice, in `fatti` dopo T-26 (D-44, D-46); prossimo T-17
-**Aggiornato:** 2026-11-29
+**Ticket:** T-01…T-08, T-10, T-11, T-13, T-16 fatti; T-12, T-14, T-15 nel codice, in `fatti` dopo T-26 (D-44, D-46); T-17 nel codice, in `fatti` dopo T-30 e T-33 (D-49); prossimo T-18
+**Aggiornato:** 2026-12-01
 
 ## Ultimo passo fatto
+- T-17 (30/11): coda offline (`0008_offline.sql` con regola 8b, outbox IndexedDB/SQLite, Timbra ottimistica, PWA offline con cache dei file). Unit 22, e2e PWA 3, t17-queue 36 controlli verdi in locale; TC-324 aspetta `send_sos` (T-33) e `add_expense` (T-30). Scelte in D-49.
 - T-16 (29/11): `0007_punch.sql` (punch_in, pause, request_end base, R-26, client_ops, Realtime), Timbra M-05 e foglio M-06, posizione (TC-322). Passano t16-punch, t16-breaks, t16-zone, t16-location, e2e t16-timbra. Scelte in D-48. Maestro verde (6/6) dopo D-50 e D-51 (emulatore google_apis, GPS con geo fix, /now aspetta PostgREST).
 - T-15 (29/11): telefono I miei turni, scheda turno, Pianifica con editor. Passano TC-308, TC-310, TC-311; TC-309 aspetta la Cronologia (T-26).
 - T-14 (29/11): calendario admin (viste, pannello, editor, scorciatoie). Passano TC-304, TC-305, TC-306, TC-307, TC-87. TC-81 e TC-82 aspettano Registro e testi R-90 (T-26, D-46). D-47: TC-87 con `.first()`.
@@ -23,7 +24,7 @@
 - CI: Maestro solo su `main` e a mano (minuti).
 
 ## Prossimo passo
-T-17 su un ramo `t-17`: coda offline.
+T-18 su un ramo `t-18`: fine turno e conferma del TL (request_end completo, cancel_end_request, confirm_end, deny_end, M-07, M-09).
 
 ## Ambiente (provato il 2026-11-27, PC Windows 11 di Andrea, F:\Ephorax)
 | Cosa | Esito |
