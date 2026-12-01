@@ -60,16 +60,17 @@ export function TabBar({ tabs, active, onSelect, badges = {} }: { tabs: Tab[]; a
         const color = on ? c.ink : c.muted;
         const n = badges[tab] ?? 0;
         return (
-          <Pressable key={tab} role="tab" aria-selected={on} testID={TID.tab(tab)} onPress={() => onSelect(tab)} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: android ? 4 : 1 }}>
+          <Pressable key={tab} role="tab" aria-selected={on} aria-label={Platform.OS === 'web' ? t(`tabs.${tab}`) : n > 0 ? `${t(`tabs.${tab}`)} ${n}` : undefined} testID={TID.tab(tab)} onPress={() => onSelect(tab)} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: android ? 4 : 1 }}>
             <View style={android ? { width: 64, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c['surface-2'] : 'transparent' } : undefined}>
               <Icon tab={tab} color={color} on={on} />
-              {n > 0 ? (
-                <View style={{ position: 'absolute', top: -2, right: android ? 12 : -8, minWidth: 17, height: 17, borderRadius: 9, paddingHorizontal: 4, backgroundColor: c.bad, borderWidth: 2, borderColor: c.surface, alignItems: 'center', justifyContent: 'center' }}>
-                  <Text style={{ color: colors.light['on-ink'], fontSize: 10, fontWeight: '700' }}>{n}</Text>
-                </View>
-              ) : null}
             </View>
             <Text style={{ fontSize: android ? 12 : 10, fontWeight: on ? '600' : '500', color }}>{t(`tabs.${tab}`)}</Text>
+            {/* badge dopo il nome: il testo della scheda resta "Servizio 1", non "1Servizio" (T-19) */}
+            {n > 0 ? (
+              <View style={{ position: 'absolute', top: android ? 10 : 4, left: '50%', marginLeft: android ? 10 : 4, minWidth: 17, height: 17, borderRadius: 9, paddingHorizontal: 4, backgroundColor: c.bad, borderWidth: 2, borderColor: c.surface, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ color: colors.light['on-ink'], fontSize: 10, fontWeight: '700' }}>{n}</Text>
+              </View>
+            ) : null}
           </Pressable>
         );
       })}

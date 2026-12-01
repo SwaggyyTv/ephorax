@@ -3,7 +3,9 @@
 -- Seed: s3 aperto, in servizio Giulia (TL), Marco, Luca (fuori zona). Ogni scenario riparte dal seed (savepoint).
 begin;
 \ir _tt.psql
-select no_plan();
+-- plan fisso: con no_plan() i rollback to savepoint annullano anche il conteggio di pgTAP, che a fine file
+-- dichiarerebbe 1 test (D-53, solo preparazione)
+select plan(45);
 select tt.at('2026-11-26 12:00');
 create function tt.e(p_name text) returns uuid language sql stable as $$ select tt.entry(tt.s('s3'), p_name) $$;
 grant execute on function tt.e(text) to authenticated;

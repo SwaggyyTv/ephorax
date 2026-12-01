@@ -207,13 +207,14 @@ export function Block({ title, children }: { title: string; children: ReactNode 
 }
 
 /** Scelta da elenco: sul web un <select> vero (accessibile, come nei form del browser); altrove righe da toccare. */
-export function Select({ label, value, options, onChange }: { label: string; value: string; options: { value: string; label: string }[]; onChange(v: string): void }) {
+export function Select({ label, value, options, onChange, testID }: { label: string; value: string; options: { value: string; label: string }[]; onChange(v: string): void; testID?: string }) {
   const { c } = useTheme();
   if (Platform.OS === 'web') {
     return createElement(
       'select',
       {
         'aria-label': label,
+        'data-testid': testID,
         value,
         onChange: (e: { target: { value: string } }) => onChange(e.target.value),
         style: { ...typeStyle('body'), height: 50, borderRadius: radius.field, border: 0, backgroundColor: c['surface-2'], color: c.ink, paddingLeft: 12, paddingRight: 12 },
@@ -222,7 +223,7 @@ export function Select({ label, value, options, onChange }: { label: string; val
     );
   }
   return (
-    <View role="radiogroup" aria-label={label} style={{ gap: 4 }}>
+    <View role="radiogroup" aria-label={label} testID={testID} style={{ gap: 4 }}>
       {options.map((o) => (
         <Pressable key={o.value} role="radio" aria-checked={o.value === value} onPress={() => onChange(o.value)} style={{ minHeight: 44, justifyContent: 'center' }}>
           <Text style={[typeStyle('body'), { color: c.ink, fontWeight: o.value === value ? '600' : '400' }]}>{o.label}</Text>
@@ -233,10 +234,10 @@ export function Select({ label, value, options, onChange }: { label: string; val
 }
 
 /** Casella da spuntare con etichetta (checkbox accessibile). */
-export function Check({ label, checked, onChange }: { label: string; checked: boolean; onChange(v: boolean): void }) {
+export function Check({ label, checked, onChange, disabled }: { label: string; checked: boolean; onChange(v: boolean): void; disabled?: boolean }) {
   const { c } = useTheme();
   return (
-    <Pressable role="checkbox" aria-checked={checked} aria-label={label} onPress={() => onChange(!checked)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 }}>
+    <Pressable role="checkbox" aria-checked={checked} aria-label={label} disabled={disabled} aria-disabled={disabled} onPress={() => onChange(!checked)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, opacity: disabled ? 0.6 : 1 }}>
       <View style={{ width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: checked ? c.ink : c.muted, backgroundColor: checked ? c.ink : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
         {checked ? <Text style={{ color: c['on-ink'], fontSize: 14, lineHeight: 16 }}>✓</Text> : null}
       </View>

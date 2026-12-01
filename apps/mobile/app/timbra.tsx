@@ -20,7 +20,8 @@ import { supabase } from '../src/supabase';
 import { timbraKey, timbraQuery, type TimbraData } from '../src/timbra/data';
 import { useFix } from '../src/timbra/geo';
 import { useTheme } from '../src/theme';
-import { Button, Card, Screen, Sheet, T, typeStyle } from '../src/ui';
+import { useServiceEnd } from '../src/servizio/ServiceEnd';
+import { Button, Card, Screen, Sheet, T, Toast, typeStyle } from '../src/ui';
 
 const hm = (iso: string | Date) => formatRome(new Date(iso), 'HH:mm');
 const initials = (name: string) =>
@@ -104,6 +105,9 @@ export default function Timbra() {
   const geo = useFix(before);
   const zone = shift ? inZone(geo.fix, shift.place, shift.place.radius) : null;
   const iAmTl = !!shift && shift.tl?.id === me;
+  // T-19: M-10/M-11 (TL con altri in servizio), M-08 report
+  const [toast, setToast] = useState<string | null>(null);
+  const svcEnd = useServiceEnd(shift?.id ?? null, me ?? '', setToast);
   const blocked = before && shift!.service_status === 'not_open' && !iAmTl && online;
 
   const [busy, setBusy] = useState(false);
@@ -177,6 +181,8 @@ export default function Timbra() {
           p_offline: false,
         });
         if (error) setErr(errorText(error.message));
+        // R-31 TL solo: il servizio è chiuso, subito il report del servizio (M-08)
+        else svcEnd.report();
       } else {
         await off.enqueue('request_end', shift.id, {}, at);
       }
@@ -452,8 +458,8 @@ export default function Timbra() {
                 // il TL con altri in servizio passa da M-10 (trasferimento o Chiudi per tutti, T-19)
                 <Button
                   label={t('timbra.end')}
-                  disabled={busy || (iAmTl && (!online || (data?.othersInService ?? 0) > 0))}
-                  onPress={() => setEndSheet(true)}
+                  disabled={busy || (iAmTl && !online)}
+                  onPress={() => (iAmTl && (data?.othersInService ?? 0) > 0 ? svcEnd.start(data?.othersInService ?? 0) : setEndSheet(true))}
                 />
               )}
             </View>
@@ -476,8 +482,8 @@ export default function Timbra() {
                 {entry.closed_by === 'self' ? t('timbra.doneSelf') : t('timbra.doneTl')}
               </T>
             )}
-            {/* M-08 Report del turno: con T-19 (my_shift_report, save_service_report) */}
-            <Button kind="secondary" label={t('timbra.report')} disabled />
+            {/* M-08 Report del turno (T-19) */}
+            <Button kind="secondary" label={t('timbra.report')} onPress={svcEnd.report} />
           </Card>
         </View>
       ) : null}
@@ -516,6 +522,8 @@ export default function Timbra() {
         <T>{oz?.d != null ? t('timbra.oz.text', { d: oz.d }) : t('location.denied')}</T>
         <Button label={t('timbra.oz.confirm')} disabled={busy} onPress={() => oz && void doPunch(oz.at, true)} />
       </Sheet>
+      {svcEnd.ui}
+      <Toast text={toast} onHide={() => setToast(null)} />
     </Screen>
   );
 }
