@@ -1,7 +1,7 @@
-// A-11 (09). T-07: solo intestazione; il contenuto arriva con il suo ticket.
-import { t } from '@ephorax/shared';
-import { PageHead } from '../../src/Shell';
+'use client';
+// A-11 Report (09). T-23.
+import { Report } from '../../src/report/Report';
 
 export default function Page() {
-  return <PageHead title={t('admin.nav.report')} />;
+  return <Report />;
 }
