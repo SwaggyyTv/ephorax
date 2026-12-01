@@ -1,4 +1,4 @@
-// M-18 Altro (T-06: Sezione, Esci e piede; T-10: Operatori e Certificazioni; le altre voci con i loro ticket).
+// M-18 Altro (T-06: Sezione, Esci e piede; T-10: Operatori e Certificazioni; T-20: Chiedi ferie; le altre voci con i loro ticket).
 // T-17: con la coda non vuota, Esci apre il foglio di M-01 (Resta / Esci comunque).
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
@@ -40,6 +40,8 @@ export default function Altro() {
       <GroupedList
         rows={[
           ...(section === 'admin' ? [{ key: 'operatori', label: t('screens.operatori.title'), onPress: () => router.push('/operatori') }] : []),
+          // M-19 Chiedi ferie: chi lavora sui turni, in sezione operatore (R-50, T-20)
+          ...(section === 'operator' && profile?.works_shifts ? [{ key: 'ferie', label: t('more.leave'), onPress: () => router.push('/ferie') }] : []),
           { key: 'certificazioni', label: t('screens.certificazioni.title'), onPress: () => router.push('/certificazioni') },
         ]}
       />
