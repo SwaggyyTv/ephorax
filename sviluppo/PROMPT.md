@@ -124,6 +124,7 @@ Per ogni ticket del piano, in ordine:
 2. Leggi le sezioni che il ticket indica e i suoi test.
 3. Lavora su un branch `t-xx` partito da `main`. Fai commit e push spesso, almeno a ogni passo concluso: se la sessione si interrompe non si deve perdere niente.
 4. Scrivi il codice finché passano i test del ticket e tutti quelli dei ticket precedenti (`pnpm test:gate`), più `pnpm lint`, `pnpm typecheck` e le build che il ticket tocca.
+   **Passo fisso (Andrea, 01/12/2026):** dopo ogni giro di test in locale (e2e o DB) libera la cache di Linux con `wsl -d docker-desktop sh -c "echo 3 > /proc/sys/vm/drop_caches"`, così vmmemWSL restituisce la RAM a Windows. Limiti della VM in `C:\Users\39366\.wslconfig` (memory 6GB, swap 4GB, `autoMemoryReclaim=dropCache`); se un test fallisce per memoria alza `memory` di 1 GB, mai sotto il valore risultato sufficiente (`sviluppo/DECISIONI.md`).
 5. Aggiorna i documenti solo dove il ticket lo chiede (per esempio i numeri misurati di T-08 in `docs/02`) oppure con la regola 2.
 6. Unisci in `main` con un solo commit `T-xx: titolo` (squash), fai push, cancella il branch, segna il ticket come fatto in `PROGRESSO.md`, in `TEST.md` e nel file di stato del gate.
 7. Passa subito al ticket successivo, nello stesso turno: non fermarti a dare aggiornamenti e non aspettare conferme.

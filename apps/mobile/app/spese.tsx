@@ -46,7 +46,8 @@ export default function Spese() {
 
   const q = useQuery({ queryKey: ['spese', me, month], enabled: !!me, queryFn: () => loadMonth(me, month) });
   const nudges = useQuery({ queryKey: ['spese', 'nudges', me, month], enabled: !!me && month === current, queryFn: () => loadNudges(me, month) });
-  const ctx = useQuery({ queryKey: ['spese', 'ctx', me], enabled: !!me && adding, queryFn: () => loadExpenseContext(me, new Date()) });
+  // caricato all'apertura della scheda, non del foglio: senza rete (12) i progetti recenti devono esserci già (TC-390)
+  const ctx = useQuery({ queryKey: ['spese', 'ctx', me], enabled: !!me, queryFn: () => loadExpenseContext(me, new Date()) });
   const refresh = () => void qc.invalidateQueries({ queryKey: ['spese'] });
 
   const report = q.data?.report ?? null;
