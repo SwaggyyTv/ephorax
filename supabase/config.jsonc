@@ -108,7 +108,8 @@
   },
 
   "studio": {
-    "enabled": true,
+    // Spento per risparmiare RAM in locale (DECISIONI.md, 01/12/2026); la CI lo esclude già con -x.
+    "enabled": false,
     // Port to use for Supabase Studio.
     "port": 54323,
     // External URL of the API server that frontend connects to.
@@ -151,9 +152,10 @@
     },
 
     // Image transformation API is available to Supabase Pro plan.
-    // "image_transformation": {
-    //   "enabled": true
-    // },
+    // Spento: nessun test o script usa imgproxy (DECISIONI.md, 01/12/2026).
+    "image_transformation": {
+      "enabled": false
+    },
 
     // Store analytical data in S3 for running ETL jobs over Iceberg Catalog
     // This feature is only available on the hosted platform.
@@ -466,7 +468,8 @@
   },
 
   "analytics": {
-    "enabled": true,
+    // Spento (Logflare + vector) per risparmiare RAM in locale (DECISIONI.md, 01/12/2026).
+    "enabled": false,
     "port": 54327,
     // Configure one of the supported backends: `postgres`, `bigquery`.
     "backend": "postgres"

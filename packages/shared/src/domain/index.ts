@@ -1,10 +1,9 @@
-// Stub della Parte B: firme usate dai test di T-10, T-13, T-24, T-26, T-30 (contratto in sviluppo/DECISIONI.md).
-// Ogni funzione lancia "non implementato" finché il suo ticket non la scrive.
+// Funzioni di dominio usate dai test di T-10, T-13, T-24, T-26, T-30 (contratto in sviluppo/DECISIONI.md).
+// Tutte scritte dal loro ticket.
 import it from '../../i18n/it.json';
 import { auditTextWith, type AuditTexts } from './audit';
 import { notificationContentWith, type NotificationTexts } from './notify';
 export { auditTemplate, fillAudit, type AuditTexts } from './audit';
-import { notImplemented } from '../rules/notimpl';
 
 export type CertStatus = 'none' | 'valid' | 'expiring' | 'expired';
 /** A-05, M-20: stato del chip. `expiresOn` e `today` sono date locali 'YYYY-MM-DD'. */
@@ -49,17 +48,31 @@ export function auditText(row: { action: string; params: Record<string, string |
 
 /** R-76: totali di una nota spese, in centesimi. */
 export function totals(
-  _rows: { amountCents: number; status: 'draft' | 'sent' | 'approved' | 'rejected'; vipAdvance: boolean }[],
+  rows: { amountCents: number; status: 'draft' | 'sent' | 'approved' | 'rejected'; vipAdvance: boolean }[],
 ): { reimburseCents: number; invoiceCents: number } {
-  return notImplemented('totals');
+  // T-30, TC-387: solo le righe approvate; con l'anticipo VIP vanno fatturate al VIP, le altre rimborsate (R-76)
+  let reimburseCents = 0;
+  let invoiceCents = 0;
+  for (const r of rows) {
+    if (r.status !== 'approved') continue;
+    if (r.vipAdvance) invoiceCents += r.amountCents;
+    else reimburseCents += r.amountCents;
+  }
+  return { reimburseCents, invoiceCents };
 }
 
+/** 02 Foto scontrino: lato lungo massimo e qualità JPEG. */
+export const RECEIPT_MAX_SIDE = 1600;
+export const RECEIPT_QUALITY = 0.7;
+
 /** 02 Foto scontrino: dimensioni e qualità del JPEG da caricare. */
-export function compressReceipt(_size: { width: number; height: number }): {
+export function compressReceipt(size: { width: number; height: number }): {
   width: number;
   height: number;
   quality: number;
   format: 'jpeg';
 } {
-  return notImplemented('compressReceipt');
+  // T-30, TC-387: lato lungo 1600 px, mai ingrandire
+  const k = Math.min(1, RECEIPT_MAX_SIDE / Math.max(size.width, size.height));
+  return { width: Math.round(size.width * k), height: Math.round(size.height * k), quality: RECEIPT_QUALITY, format: 'jpeg' };
 }

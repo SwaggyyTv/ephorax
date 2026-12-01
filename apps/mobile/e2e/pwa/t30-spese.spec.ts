@@ -118,6 +118,8 @@ test('TC-390 [T-30] spesa offline con foto il 30/11 alle 23:50, rete l\'1/12: fi
   await setNow('2026-11-30 23:50', page);
   await openApp(page, 'Luca Testa');
   await goTab(page, 'Spese');
+  // attesa: i progetti recenti arrivano prima di togliere la rete (si caricano all'apertura della scheda)
+  await page.waitForLoadState('networkidle');
   await context.setOffline(true);
   const d = await newExpense(page);
   await d.getByPlaceholder('0,00 €').fill('8,50');

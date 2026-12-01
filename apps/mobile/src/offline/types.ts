@@ -7,7 +7,9 @@ export interface OutboxRow {
   shift_id: string | null;
   rpc: QueuedRpc;
   params: Record<string, unknown>; // con p_device_at già valorizzato
-  file_uri: string | null;
+  file_uri: string | null; // Android: JPEG dello scontrino in base64 (data URL)
+  /** PWA: JPEG dello scontrino in IndexedDB (12), come ArrayBuffer: un Blob non si salva in ogni WebKit. */
+  file_bytes?: ArrayBuffer | null;
   created_at: number; // epoch ms
   attempts: number;
   last_error: string | null;

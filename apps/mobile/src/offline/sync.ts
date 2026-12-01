@@ -10,6 +10,8 @@ export interface SyncDeps {
   now: () => number;
   /** R-20/R-21: il turno è ancora nella finestra in cui SERVICE_NOT_OPEN va ritentato. */
   inPunchWindow: (shiftId: string | null) => boolean;
+  /** 12 regola 6: per add_expense prima si carica il file dello scontrino (il file già presente conta come caricato). */
+  upload?: (row: OutboxRow) => Promise<RpcOutcome>;
 }
 
 /** Backoff 5 s, 15 s, 60 s, poi ogni 60 s (12 regola 5). `attempts` = tentativi falliti finora. */
@@ -46,12 +48,21 @@ export function createSync(deps: SyncDeps): {
 
   /** Invia una riga; ritorna il ritardo se va ritentata (e il giro si ferma lì, per non cambiare l'ordine). */
   async function send(row: OutboxRow, offline: boolean, seen?: (o: RpcOutcome) => void): Promise<number | null> {
-    let outcome: RpcOutcome;
+    let outcome: RpcOutcome | null = null;
+    if (row.rpc === 'add_expense' && (row.file_uri || row.file_bytes) && deps.upload) {
+      try {
+        const up = await deps.upload(row);
+        if (up.kind !== 'ok') outcome = up;
+      } catch {
+        outcome = { kind: 'network' };
+      }
+    }
     try {
-      outcome = await deps.rpc(row.rpc, { ...row.params, p_device_now: new Date(deps.now()).toISOString(), p_offline: offline });
+      outcome ??= await deps.rpc(row.rpc, { ...row.params, p_device_now: new Date(deps.now()).toISOString(), p_offline: offline });
     } catch {
       outcome = { kind: 'network' };
     }
+    if (!outcome) outcome = { kind: 'network' };
     seen?.(outcome);
     // primo invio online fuori zona senza conferma (R-23): niente failed_ops, il telefono mostra il foglio e richiama
     if (!offline && outcome.kind === 'business' && outcome.code === 'VALIDATION' && outcome.detail?.out_of_zone) {
