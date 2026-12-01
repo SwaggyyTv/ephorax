@@ -24,7 +24,7 @@ test('TC-395 [T-31] nota di Giulia: togli Taxi → Approva 1 spese; poi tutto ap
   await page.keyboard.press('Escape');
   await page.getByRole('checkbox', { name: /Taxi/ }).uncheck();
   await page.getByRole('button', { name: t('Approva {n} spese', { n: 1 }) }).click();
-  await expect.poll(() => sql<{ s: string }>(`select e.status::text s from expenses e join profiles p on p.id = e.profile_id where p.full_name = 'Giulia Bianchi' and e.category = 'Taxi'`)[0]?.s).toBe('rejected');
+  await expect.poll(() => sql<{ s: string }>(`select e.status::text s from expenses e join profiles p on p.id = e.profile_id where p.full_name = 'Giulia Bianchi' and e.category = 'taxi'`)[0]?.s).toBe('rejected');
   // approvate le altre richieste: card verde "Tutto approvato"
   exec(`update expense_reports set status = 'approved', decided_at = now() where status = 'sent'`);
   exec(`update leave_requests set status = 'approved', decided_at = now() where status = 'pending'`);

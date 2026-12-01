@@ -1,7 +1,13 @@
-// A-10 (09). T-07: solo intestazione; il contenuto arriva con il suo ticket.
-import { t } from '@ephorax/shared';
-import { PageHead } from '../../src/Shell';
+'use client';
+// A-10 Note spese (09). Il mese sta nell'indirizzo (?month=): useSearchParams in un export statico vuole un confine
+// Suspense. T-31.
+import { Suspense } from 'react';
+import { Spese } from '../../src/spese/Spese';
 
 export default function Page() {
-  return <PageHead title={t('admin.nav.spese')} />;
+  return (
+    <Suspense>
+      <Spese />
+    </Suspense>
+  );
 }

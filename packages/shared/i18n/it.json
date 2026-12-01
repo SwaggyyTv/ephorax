@@ -874,6 +874,43 @@
       "vip": "Da fatturare al VIP",
       "warn": "Dopo l'invio non potrai più modificare le righe, a meno che la nota venga rifiutata.",
       "submit": "Invia al coordinatore"
+    },
+    "decide": {
+      "card": "Nota spese · {{nome}}",
+      "cardMeta": "{{mese}} · {{n}} spese · inviata {{data}}",
+      "open": "Apri e decidi ›",
+      "openRead": "Apri ›",
+      "notSent": "Nota non inviata · {{nome}}",
+      "draftCount": "{{n}} spese in bozza",
+      "nudge": "Sollecita invio",
+      "nudgeAll": "Sollecita chi non ha inviato",
+      "nudged": "Sollecito inviato a {{n}} persone",
+      "nudgedOne": "Sollecito inviato",
+      "back": "‹ Da approvare",
+      "selected": "Selezionate",
+      "reimburse": "Da rimborsare all'operatore",
+      "invoice": "Da fatturare al VIP",
+      "rowMeta": "{{progetto}} · {{giorno}}",
+      "rowMetaVip": "{{progetto}} · {{giorno}} · anticipata per il VIP",
+      "receipt": "Scontrino {{categoria}}",
+      "archived": "Scontrino archiviato nel PDF di {{mese}}",
+      "reason": "Motivo (obbligatorio se rifiuti)",
+      "approve": "Approva {{n}} spese",
+      "reject": "Rifiuta la nota",
+      "hint": "Le spese senza spunta vengono rifiutate.",
+      "needOther": "Serve un altro admin per decidere"
+    },
+    "panel": {
+      "title": "Note spese di {{mese}}",
+      "month": "Mese",
+      "reimburseAll": "Da rimborsare agli operatori",
+      "invoice": "Da fatturare al VIP",
+      "pending": "Note in attesa di approvazione",
+      "operator": "Operatore",
+      "status": "Stato",
+      "count": "Spese",
+      "total": "Totale",
+      "none": "Nessuna nota spese nel mese."
     }
   },
   "report": {
