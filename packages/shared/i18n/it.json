@@ -520,6 +520,71 @@
       "reason": "Motivo",
       "revokeGo": "Annulla le ferie",
       "none": "Nessuna richiesta."
+    },
+    "ore": {
+      "open": "{{mese}} aperto",
+      "closed": "{{mese}} chiuso",
+      "close": "Chiudi {{mese}}",
+      "reopen": "Riapri mese",
+      "closeText": "Chiudere {{mese}}? Le ore del mese non si potranno più modificare finché non lo riapri.",
+      "reopenText": "Riaprire {{mese}}? Serve un motivo, che finisce nel registro.",
+      "closedText": "Il mese è chiuso: le ore non si modificano. Riaprirlo richiede un motivo e finisce nel registro.",
+      "month": "Mese",
+      "tiles": {
+        "total": "Ore totali in elenco",
+        "out_of_zone": "Fuori zona da verificare",
+        "corrected": "Correzioni nel registro",
+        "never_opened": "Servizi mai aperti"
+      },
+      "operator": "Operatore",
+      "project": "Progetto",
+      "day": "Giorno",
+      "status": "Stato",
+      "all": "Tutti",
+      "statusOpt": {
+        "out_of_zone": "Fuori zona da verificare",
+        "open": "In corso",
+        "end_requested": "Fine richiesta",
+        "corrected": "Corrette",
+        "closed_by_tl": "Chiuse dal team leader",
+        "clock_skew": "Orario telefono anomalo",
+        "never_opened": "Servizio mai aperto"
+      },
+      "reset": "Azzera filtri",
+      "count": "{{n}} di {{tot}} timbrature",
+      "cols": {
+        "operator": "Operatore",
+        "project": "Progetto",
+        "day": "Giorno",
+        "planned": "Previsto",
+        "clocked": "Timbrato",
+        "hours": "Ore",
+        "status": "Stato"
+      },
+      "chip": {
+        "open": "In corso",
+        "end_requested": "Fine richiesta",
+        "out_of_zone": "Fuori zona",
+        "corrected": "Corretta",
+        "closed_by_tl": "Chiusa dal TL",
+        "clock_skew": "Orario telefono anomalo",
+        "never_opened": "Servizio mai aperto"
+      },
+      "fix": "Correggi",
+      "confirmEnd": "Conferma fine",
+      "none": "Nessuna timbratura nel periodo."
+    },
+    "report": {
+      "title": "Report ore per progetto",
+      "period": "Periodo",
+      "operator": "Operatore",
+      "total": "Totale",
+      "projectTotal": "Totale progetto",
+      "xlsx": "Esporta Excel",
+      "pdf": "Esporta PDF",
+      "none": "Nessuna ora nel periodo.",
+      "totalTile": "Totale",
+      "exporting": "Preparo il file…"
     }
   },
   "dogSkills": {
@@ -800,5 +865,34 @@
     "accepted": "Cambio fatto: il turno è tuo",
     "declined": "Cambio rifiutato",
     "blockedNow": "Il cambio non è possibile: {{motivi}}"
+  },
+  "hours": {
+    "pending": "Richieste di fine in attesa",
+    "pendingRow": "{{nome}} · {{progetto}} · chiede la fine alle {{ora}}",
+    "confirm": "Conferma",
+    "notYet": "Non ancora",
+    "row": "{{progetto}} · {{in}} → {{out}}",
+    "running": "in corso",
+    "flag": {
+      "out_of_zone": "fuori zona",
+      "open": "in corso",
+      "end_requested": "fine richiesta",
+      "corrected": "corretta",
+      "closed_by_tl": "chiusa dal TL",
+      "clock_skew": "orario telefono anomalo"
+    },
+    "never": "{{progetto}} · {{orario}} · servizio mai aperto",
+    "neverPeople": "Assegnati: {{nomi}}",
+    "none": "Nessuna timbratura oggi.",
+    "fix": "Correggi",
+    "fixTitle": "Correggi timbratura",
+    "in": "Entrata",
+    "out": "Uscita",
+    "clearOz": "La posizione era corretta",
+    "clearOzHint": "Togli il flag fuori zona",
+    "reason": "Motivo",
+    "save": "Salva",
+    "timeHint": "HH:MM",
+    "saved": "Timbratura corretta"
   }
 }

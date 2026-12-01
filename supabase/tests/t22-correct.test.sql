@@ -17,7 +17,7 @@ select tt.login('Massimiliano', 'aal2');
 select is(tt.err(tt.ce(tt.lt6(), '2026-11-23 05:30', '2026-11-23 19:00', false, 'abc')), 'REASON_REQUIRED', 'TC-357 [T-22] motivo di 3 caratteri → REASON_REQUIRED');
 select is(tt.err(tt.ce(tt.lt6(), '2026-11-23 05:30', '2026-11-26 13:00', false, 'Motivo valido')), 'FUTURE_TIME', 'TC-357 [T-22] orario futuro → FUTURE_TIME');
 select is(tt.err(tt.ce(tt.lt6(), '2026-11-23 05:30', null, false, 'Motivo valido')), 'VALIDATION', 'TC-357 [T-22] svuotare l''uscita di s6 → VALIDATION');
-select is(tt.err(tt.ce(tt.lt6(), '2026-11-23 05:30', '2026-11-24 08:00', false, 'Motivo valido')), 'VALIDATION', 'TC-357 [T-22] sovrapposta a un''altra timbratura → VALIDATION');
+select is(tt.err(tt.ce(tt.lt6(), '2026-11-23 05:30', '2026-11-25 08:00', false, 'Motivo valido')), 'VALIDATION', 'TC-357 [T-22] sovrapposta a un''altra timbratura → VALIDATION');
 select is(tt.err(tt.ce(tt.lt6(), '2026-11-23 13:10', '2026-11-23 19:00', false, 'Motivo valido')), 'VALIDATION', 'TC-357 [T-22] pausa fuori dalla timbratura → VALIDATION');
 select ok(tt.detail(tt.ce(tt.lt6(), '2026-11-23 13:10', '2026-11-23 19:00', false, 'Motivo valido')) is not null, 'TC-357 [T-22] detail con l''elenco delle pause');
 select is(tt.err(tt.ce(tt.lt6(), '2026-11-23 05:30', '2026-11-23 19:00', true, 'Arrivato in orario')), 'ok', 'TC-357 [T-22] correzione con flag tolto');

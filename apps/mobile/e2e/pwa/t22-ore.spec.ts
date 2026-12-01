@@ -28,6 +28,6 @@ test('TC-361 [T-22] sab 28 10:00: richieste di fine in attesa, Correggi con moti
   await m.getByLabel(t('Motivo')).fill('Uscita dimenticata');
   await m.getByRole('button', { name: t('Salva') }).click();
   await expect(m).toHaveCount(0);
-  expect(sql(`select 1 from audit_log where action = 'entry.corrected'`).length).toBeGreaterThan(0);
+  expect(sql(`select 1 from audit_log where action = 'time_entry.corrected'`).length).toBeGreaterThan(0);
   await expect(page.getByText(/VIP-A · .+ · servizio mai aperto/)).toBeVisible();
 });

@@ -68,3 +68,18 @@ export function mondayOf(day: string): string {
   const wd = (new Date(`${day}T12:00:00Z`).getUTCDay() + 6) % 7;
   return addLocalDays(day, -wd);
 }
+
+/**
+ * R-40 correzione: "HH:MM" di entrata e uscita → istanti UTC. L'entrata è nel giorno locale della timbratura,
+ * l'uscita il primo "HH:MM" dopo l'entrata (passa la mezzanotte se serve). Uscita vuota → null. null se il formato è sbagliato.
+ */
+export function correctionTimes(clockInAt: Date, inHM: string, outHM: string): { in: Date; out: Date | null } | null {
+  const ok = (s: string) => /^\d{1,2}:\d{2}$/.test(s.trim());
+  if (!ok(inHM) || (outHM.trim() !== '' && !ok(outHM))) return null;
+  const day = shiftDay(clockInAt);
+  const at = romeToUtc(day, inHM.trim().padStart(5, '0'));
+  if (outHM.trim() === '') return { in: at, out: null };
+  let out = romeToUtc(day, outHM.trim().padStart(5, '0'));
+  if (out.getTime() <= at.getTime()) out = romeToUtc(addLocalDays(day, 1), outHM.trim().padStart(5, '0'));
+  return { in: at, out };
+}
