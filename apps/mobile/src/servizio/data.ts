@@ -35,6 +35,7 @@ export interface ServiceData {
   shiftId: string;
   project: string;
   status: 'not_open' | 'open' | 'closed';
+  endsAt: string;
   openedAt: string | null;
   reportOwnerId: string | null;
   requests: EndRequest[];
@@ -48,11 +49,17 @@ export interface ServiceData {
 
 type ShiftRow = {
   id: string;
+  ends_at: string;
   service_status: ServiceData['status'];
   service_opened_at: string | null;
   report_owner_id: string | null;
   project: { code_name: string };
-  assignments: { profile_id: string; is_team_leader: boolean; profile: { full_name: string } | null; dog: { name: string } | null }[];
+  assignments: {
+    profile_id: string;
+    is_team_leader: boolean;
+    profile: { full_name: string } | null;
+    dog: { name: string } | null;
+  }[];
 };
 type EntryRow = {
   id: string;
@@ -68,7 +75,10 @@ type EntryRow = {
 
 function workedMin(e: EntryRow, now: number): number {
   const end = e.clock_out_at ? Date.parse(e.clock_out_at) : e.end_requested_at ? Date.parse(e.end_requested_at) : now;
-  const paused = e.breaks.reduce((s, b) => s + Math.max(0, Math.min(b.ended_at ? Date.parse(b.ended_at) : end, end) - Date.parse(b.started_at)), 0);
+  const paused = e.breaks.reduce(
+    (s, b) => s + Math.max(0, Math.min(b.ended_at ? Date.parse(b.ended_at) : end, end) - Date.parse(b.started_at)),
+    0,
+  );
   return Math.max(0, (end - Date.parse(e.clock_in_at) - paused) / 60_000);
 }
 
@@ -77,13 +87,15 @@ export async function loadService(shiftId: string, me: string, now = Date.now())
     supabase
       .from('shifts')
       .select(
-        'id, service_status, service_opened_at, report_owner_id, project:projects(code_name), assignments:shift_assignments(profile_id, is_team_leader, profile:profiles(full_name), dog:dogs(name))',
+        'id, ends_at, service_status, service_opened_at, report_owner_id, project:projects(code_name), assignments:shift_assignments(profile_id, is_team_leader, profile:profiles(full_name), dog:dogs(name))',
       )
       .eq('id', shiftId)
       .single(),
     supabase
       .from('time_entries')
-      .select('id, profile_id, clock_in_at, clock_out_at, end_requested_at, out_of_zone, clock_in_distance_m, mock_location, breaks(started_at, ended_at)')
+      .select(
+        'id, profile_id, clock_in_at, clock_out_at, end_requested_at, out_of_zone, clock_in_distance_m, mock_location, breaks(started_at, ended_at)',
+      )
       .eq('shift_id', shiftId),
   ]);
   if (s.error) throw s.error;
@@ -96,7 +108,12 @@ export async function loadService(shiftId: string, me: string, now = Date.now())
   const requests = open
     .filter((x) => x.end_requested_at)
     .sort((a, b) => Date.parse(a.end_requested_at!) - Date.parse(b.end_requested_at!))
-    .map((x) => ({ entryId: x.id, name: nameOf(x.profile_id), requestedAt: x.end_requested_at!, workedMin: workedMin(x, now) }));
+    .map((x) => ({
+      entryId: x.id,
+      name: nameOf(x.profile_id),
+      requestedAt: x.end_requested_at!,
+      workedMin: workedMin(x, now),
+    }));
   const oz = entries
     .filter((x) => x.out_of_zone)
     .map((x) => ({
@@ -140,6 +157,7 @@ export async function loadService(shiftId: string, me: string, now = Date.now())
     shiftId: sh.id,
     project: sh.project.code_name,
     status: sh.service_status,
+    endsAt: sh.ends_at,
     openedAt: sh.service_opened_at,
     reportOwnerId: sh.report_owner_id,
     requests,

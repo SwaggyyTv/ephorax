@@ -13,6 +13,7 @@ import { loadService, serviceKey, type MemberState, type OzCase } from '../src/s
 import { FixArrivalSheet, useServiceEnd } from '../src/servizio/ServiceEnd';
 import { supabase } from '../src/supabase';
 import { useTheme } from '../src/theme';
+import { isOvertime, useOvertimeSettings } from '../src/timbra/overtime';
 import { Block, Button, Card, Screen, T, Toast } from '../src/ui';
 
 const hm = (iso: string) => formatRome(new Date(iso), 'HH:mm');
@@ -38,9 +39,17 @@ export default function Servizio() {
     if (!shiftId) return;
     const ch = supabase
       .channel(`servizio-${shiftId}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'time_entries', filter: `shift_id=eq.${shiftId}` }, refresh)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'time_entries', filter: `shift_id=eq.${shiftId}` },
+        refresh,
+      )
       .on('postgres_changes', { event: '*', schema: 'public', table: 'breaks' }, refresh)
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'shifts', filter: `id=eq.${shiftId}` }, refresh)
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'shifts', filter: `id=eq.${shiftId}` },
+        refresh,
+      )
       .subscribe();
     return () => {
       void supabase.removeChannel(ch);
@@ -58,6 +67,9 @@ export default function Servizio() {
   }
 
   const d = q.data;
+  const ot = useOvertimeSettings();
+  // R-33 TL: oltre la fine presunta con qualcuno ancora in servizio (T-25)
+  const overtime = !!d && d.status === 'open' && d.inService > 0 && isOvertime(d.endsAt, new Date(), ot.after);
   const stateTone: Record<MemberState, string> = {
     in_service: c.ok,
     end_requested: c.ink,
@@ -72,6 +84,11 @@ export default function Servizio() {
         <T v="section" muted>
           {t('servizio.subtitle', { project: d.project })}
         </T>
+      ) : null}
+      {overtime ? (
+        <Card tone="warn">
+          <T color={c.warn}>{t('servizio.overtime')}</T>
+        </Card>
       ) : null}
       {d?.status === 'not_open' ? (
         <Card tone="warn">
@@ -104,7 +121,11 @@ export default function Servizio() {
 
       {/* R-36: fuori zona; il proprio lo verifica un admin */}
       {d?.oz.map((o) => (
-        <View key={o.entryId} testID={TID.outOfZoneCard(o.name)} style={{ backgroundColor: c['warn-soft'], borderRadius: radius.card, padding: 16, gap: 8 }}>
+        <View
+          key={o.entryId}
+          testID={TID.outOfZoneCard(o.name)}
+          style={{ backgroundColor: c['warn-soft'], borderRadius: radius.card, padding: 16, gap: 8 }}
+        >
           <T v="headline">{t('servizio.oz', { nome: o.name })}</T>
           <T v="footnote" muted>
             {o.mocked
@@ -124,11 +145,21 @@ export default function Servizio() {
                   <Button
                     label={t('servizio.ozOnSite')}
                     disabled={busy === o.entryId}
-                    onPress={() => void call(o.entryId, 'resolve_out_of_zone', { p_time_entry_id: o.entryId, p_mode: 'confirmed_on_site' })}
+                    onPress={() =>
+                      void call(o.entryId, 'resolve_out_of_zone', {
+                        p_time_entry_id: o.entryId,
+                        p_mode: 'confirmed_on_site',
+                      })
+                    }
                   />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Button kind="secondary" label={t('servizio.ozFix')} disabled={busy === o.entryId} onPress={() => setFix(o)} />
+                  <Button
+                    kind="secondary"
+                    label={t('servizio.ozFix')}
+                    disabled={busy === o.entryId}
+                    onPress={() => setFix(o)}
+                  />
                 </View>
               </View>
               <T v="footnote" muted>
@@ -140,7 +171,11 @@ export default function Servizio() {
       ))}
 
       {d?.requests.map((r) => (
-        <View key={r.entryId} testID={TID.endRequestCard(r.name)} style={{ backgroundColor: c.surface, borderRadius: radius.card, padding: 16, gap: 8 }}>
+        <View
+          key={r.entryId}
+          testID={TID.endRequestCard(r.name)}
+          style={{ backgroundColor: c.surface, borderRadius: radius.card, padding: 16, gap: 8 }}
+        >
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.ink }} />
             <T v="headline">{t('servizio.endRequest', { nome: r.name })}</T>
@@ -150,10 +185,19 @@ export default function Servizio() {
           </T>
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <View style={{ flex: 1 }}>
-              <Button label={t('servizio.confirm')} disabled={busy === r.entryId} onPress={() => void call(r.entryId, 'confirm_end', { p_time_entry_id: r.entryId })} />
+              <Button
+                label={t('servizio.confirm')}
+                disabled={busy === r.entryId}
+                onPress={() => void call(r.entryId, 'confirm_end', { p_time_entry_id: r.entryId })}
+              />
             </View>
             <View style={{ flex: 1 }}>
-              <Button kind="secondary" label={t('servizio.notYet')} disabled={busy === r.entryId} onPress={() => void call(r.entryId, 'deny_end', { p_time_entry_id: r.entryId })} />
+              <Button
+                kind="secondary"
+                label={t('servizio.notYet')}
+                disabled={busy === r.entryId}
+                onPress={() => void call(r.entryId, 'deny_end', { p_time_entry_id: r.entryId })}
+              />
             </View>
           </View>
         </View>
@@ -162,11 +206,17 @@ export default function Servizio() {
       {d ? (
         <Block title={t('servizio.team')}>
           {d.team.map((m) => (
-            <View key={m.profileId} testID={TID.teamRow(m.name)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 }}>
+            <View
+              key={m.profileId}
+              testID={TID.teamRow(m.name)}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 }}
+            >
               <View style={{ flex: 1 }}>
                 <T>{m.name}</T>
                 <T v="footnote" muted>
-                  {[m.dog ? `K9 ${m.dog}` : null, m.clockInAt ? t('servizio.since', { ora: hm(m.clockInAt) }) : null].filter(Boolean).join(' · ')}
+                  {[m.dog ? `K9 ${m.dog}` : null, m.clockInAt ? t('servizio.since', { ora: hm(m.clockInAt) }) : null]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </T>
               </View>
               <T v="footnote" color={stateTone[m.state]}>
@@ -187,7 +237,11 @@ export default function Servizio() {
 
       {/* R-31, R-32: Termina servizio (M-10 se ci sono altri in servizio, altrimenti M-07) */}
       {d && d.status === 'open' && d.team.some((m) => m.profileId === me && m.entryId && !m.clockOutAt) ? (
-        <Button kind="secondary" label={t('servizio.finish')} onPress={() => svcEnd.start(d.team.filter((m) => m.profileId !== me && m.entryId && !m.clockOutAt).length)} />
+        <Button
+          kind="secondary"
+          label={t('servizio.finish')}
+          onPress={() => svcEnd.start(d.team.filter((m) => m.profileId !== me && m.entryId && !m.clockOutAt).length)}
+        />
       ) : null}
 
       <FixArrivalSheet

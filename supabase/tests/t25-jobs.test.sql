@@ -28,16 +28,17 @@ select is(tt.notifs('end_requested', 'Giulia Bianchi'), 1, 'TC-104 [T-25] nessun
 -- ---------- TC-375 / TC-377 [T-25] job_cert_expiry a 30, 7, 0 giorni ----------
 delete from notifications;
 update operator_certifications set expires_on = '2026-12-26' where profile_id = tt.uid('Marco Polo') and cert_code = 'driving_license';      -- 30 giorni
-update operator_certifications set expires_on = '2026-12-25' where profile_id = tt.uid('Sara Marini') and cert_code = 'defensive_driving';       -- 29
+-- Sara Marini nel seed è admin (riceve tutte le scadenze, R-82): per "niente a 29 giorni" serve un operatore (D-59)
+update operator_certifications set expires_on = '2026-12-25' where profile_id = tt.uid('Giulia Bianchi') and cert_code = 'driving_license';    -- 29
 update operator_certifications set expires_on = '2026-12-03' where profile_id = tt.uid('Davide Ricci') and cert_code = 'driving_license';    -- 7
 update operator_certifications set expires_on = '2026-11-26' where profile_id = tt.uid('Massimiliano') and cert_code = 'driving_license';    -- 0
 select tt.at('2026-11-26 08:00');
 select job_cert_expiry();
 select is(tt.notifs('cert_expiring', 'Marco Polo'), 1, 'TC-375 [T-25] a 30 giorni');
-select is(tt.notifs('cert_expiring', 'Sara Marini'), 0, 'TC-375 [T-25] niente a 29 giorni');
+select is(tt.notifs('cert_expiring', 'Giulia Bianchi'), 0, 'TC-375 [T-25] niente a 29 giorni');
 select is(tt.notifs('cert_expiring', 'Davide Ricci'), 1, 'TC-375 [T-25] a 7 giorni');
 select ok(tt.notifs('cert_expiring', 'Massimiliano') >= 1, 'TC-375 [T-25] a 0 giorni');
-select ok(tt.notifs('cert_expiring', 'Sara Marini') = 0 and tt.notifs('cert_expiring') >= 3, 'TC-375 [T-25] anche agli admin');
+select ok(tt.notifs('cert_expiring', 'Giulia Bianchi') = 0 and tt.notifs('cert_expiring') >= 3, 'TC-375 [T-25] anche agli admin');
 select tt.set('n', tt.notifs('cert_expiring')::text);
 select job_cert_expiry();
 select is(tt.notifs('cert_expiring'), tt.get('n')::int, 'TC-375 [T-25] seconda esecuzione: niente');

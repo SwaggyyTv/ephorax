@@ -22,6 +22,7 @@ import { useFix } from '../src/timbra/geo';
 import { useTheme } from '../src/theme';
 import { PushOffBox } from '../src/notifiche/PushOff';
 import { useServiceEnd } from '../src/servizio/ServiceEnd';
+import { isOvertime, useOvertimeSettings, useOvertimeSnooze } from '../src/timbra/overtime';
 import { Button, Card, Screen, Sheet, T, Toast, typeStyle } from '../src/ui';
 
 const hm = (iso: string | Date) => formatRome(new Date(iso), 'HH:mm');
@@ -225,6 +226,14 @@ export default function Timbra() {
   const failedCode = off.failed[0]?.error_code;
   const failedText = failedCode ? t('timbra.failed', { testo: errorText(failedCode).replace(/[.]$/, '') }) : null;
 
+  // R-33 (M-05): oltre la fine presunta, finché è in servizio; "Sto ancora lavorando" rinvia solo su questo telefono (T-25)
+  const ot = useOvertimeSettings();
+  const otSnooze = useOvertimeSnooze(shift?.id ?? null, now, ot.snooze);
+  const showOvertime =
+    !!shift &&
+    (st.status === 'in_service' || st.status === 'on_break') &&
+    isOvertime(shift.ends_at, now, ot.after) &&
+    !otSnooze.snoozed;
   const header = (
     <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
       <View style={{ flex: 1 }}>
@@ -256,6 +265,18 @@ export default function Timbra() {
     <Screen title={t('tabs.timbra')}>
       <PushOffBox />
       {header}
+      {showOvertime ? (
+        <View
+          testID={TID.overtimeBox}
+          style={{ backgroundColor: c['warn-soft'], borderRadius: radius.card, padding: 16, gap: 10 }}
+        >
+          <T>{t('timbra.overtime.text', { ora: hm(shift!.ends_at) })}</T>
+          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+            <Button label={t('timbra.overtime.end')} onPress={() => setEndSheet(true)} />
+            <Button kind="secondary" label={t('timbra.overtime.snooze')} onPress={otSnooze.snooze} />
+          </View>
+        </View>
+      ) : null}
       {data && !shift ? (
         <Card>
           <T>
