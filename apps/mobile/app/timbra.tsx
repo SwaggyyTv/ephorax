@@ -2,7 +2,9 @@
 // entrata, gli altri aspettano (R-21, si sblocca con Realtime); chip di zona calcolato sul telefono, il server decide
 // (R-22, R-23); timer di R-02/R-04; Pausa e Riprendi (R-25). Ogni azione passa dalla coda (12 regola 1, T-17): lo stato
 // mostrato è cache del server + azioni in coda (regola 2), con il badge "In coda" e il riquadro rosso dei rifiuti.
-// Fine turno con T-18, spese con T-20, SOS con T-24. T-16, TC-60, TC-61, TC-63, TC-321; T-17, TC-62, TC-62b, TC-330.
+// Fine turno (R-30, M-07): l'operatore chiede dalla coda e aspetta il TL; il TL rimasto solo chiude il servizio
+// (R-31, solo online). Spese con T-30, SOS con T-33. T-16, TC-60, TC-61a, TC-63, TC-321; T-17, TC-62, TC-62b, TC-330;
+// T-18, TC-61, TC-335, TC-336.
 import { errorText, formatDuration, formatRome, formatTimer, inZone, TID } from '@ephorax/shared';
 import { avatarSize, punchButton, radius } from '@ephorax/tokens';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -11,6 +13,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, Text, View } from 'react-native';
 import { useAuth } from '../src/auth';
+import { newOpId } from '../src/ids';
 import { timbraState } from '../src/offline/optimistic';
 import { useOffline } from '../src/offline/OfflineProvider';
 import { supabase } from '../src/supabase';
@@ -59,8 +62,21 @@ export default function Timbra() {
     if (!me) return;
     const ch = supabase
       .channel(`timbra-${me}-${shift?.id ?? 'none'}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'time_entries', filter: `profile_id=eq.${me}` }, refresh)
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'shifts', filter: `id=eq.${shift?.id ?? '00000000-0000-0000-0000-000000000000'}` }, refresh)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'time_entries', filter: `profile_id=eq.${me}` },
+        refresh,
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'shifts',
+          filter: `id=eq.${shift?.id ?? '00000000-0000-0000-0000-000000000000'}`,
+        },
+        refresh,
+      )
       .subscribe();
     return () => {
       void supabase.removeChannel(ch);
@@ -93,6 +109,7 @@ export default function Timbra() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [oz, setOz] = useState<{ at: Date; d: number | null } | null>(null);
+  const [endSheet, setEndSheet] = useState(false);
 
   async function doPunch(at: Date, confirm: boolean) {
     if (!shift) return;
@@ -144,14 +161,60 @@ export default function Timbra() {
     }
   }
 
+  // M-07: Conferma fine turno. Operatore: request_end dalla coda (R-30). TL rimasto solo: online, chiude il servizio (R-31)
+  async function doEnd() {
+    if (!shift) return;
+    setBusy(true);
+    setErr(null);
+    try {
+      const at = new Date();
+      if (iAmTl) {
+        const { error } = await supabase.rpc('request_end', {
+          p_client_op_id: newOpId(),
+          p_shift_id: shift.id,
+          p_device_at: at.toISOString(),
+          p_device_now: new Date().toISOString(),
+          p_offline: false,
+        });
+        if (error) setErr(errorText(error.message));
+      } else {
+        await off.enqueue('request_end', shift.id, {}, at);
+      }
+      setEndSheet(false);
+      refresh();
+    } catch {
+      setErr(errorText('INTERNAL'));
+    } finally {
+      setBusy(false);
+    }
+  }
+  // R-30 punto 3: Annulla richiesta, solo online
+  async function doCancelEnd() {
+    if (!shift) return;
+    setBusy(true);
+    setErr(null);
+    const { error } = await supabase.rpc('cancel_end_request', { p_shift_id: shift.id });
+    if (error) setErr(errorText(error.message));
+    setBusy(false);
+    refresh();
+  }
+
   const onBreak = st.status === 'on_break';
-  const status = st.status === 'idle' ? 'idle' : onBreak ? 'on_break' : 'in_service';
-  const dot = status === 'in_service' ? c.ok : status === 'on_break' ? c.warn : c.muted;
+  const requested = st.status === 'end_requested';
+  const status = st.status === 'idle' ? 'idle' : onBreak ? 'on_break' : requested ? 'end_requested' : 'in_service';
+  const dot =
+    status === 'in_service' ? c.ok : status === 'on_break' ? c.warn : status === 'end_requested' ? c.ink : c.muted;
   const worked = st.workedMs / 60_000;
   const paused = st.pausedMs / 60_000;
   const working = st.status === 'in_service' || st.status === 'on_break' || st.status === 'end_requested';
   // 12: sulla PWA il sincronizzatore gira solo con l'app aperta, quindi il testo ricorda di aprirla
-  const queuedText = Platform.OS === 'web' ? t('timbra.queuedPwa', { n: off.queued.length }) : t('timbra.queued', { n: off.queued.length });
+  const queuedText =
+    Platform.OS === 'web'
+      ? t('timbra.queuedPwa', { n: off.queued.length })
+      : t('timbra.queued', { n: off.queued.length });
+  const endRequestedText = shift?.tl
+    ? t('timbra.endRequested', { ora: st.endRequestedAt ? hm(new Date(st.endRequestedAt)) : '', nome: shift.tl.name })
+    : t('timbra.endRequestedAdmin');
   const failedCode = off.failed[0]?.error_code;
   const failedText = failedCode ? t('timbra.failed', { testo: errorText(failedCode).replace(/[.]$/, '') }) : null;
 
@@ -167,7 +230,14 @@ export default function Timbra() {
           role="link"
           aria-label={t('tabs.altro')}
           onPress={() => router.push('/altro')}
-          style={{ width: avatarSize, height: avatarSize, borderRadius: avatarSize / 2, backgroundColor: c.fill, alignItems: 'center', justifyContent: 'center' }}
+          style={{
+            width: avatarSize,
+            height: avatarSize,
+            borderRadius: avatarSize / 2,
+            backgroundColor: c.fill,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
         >
           <T v="footnote">{initials(profile.full_name)}</T>
         </Pressable>
@@ -182,14 +252,22 @@ export default function Timbra() {
         <Card>
           <T>
             {data.next
-              ? t('timbra.noShift', { project: data.next.project, day: formatRome(new Date(data.next.starts_at), 'EEE d'), time: hm(data.next.starts_at) })
+              ? t('timbra.noShift', {
+                  project: data.next.project,
+                  day: formatRome(new Date(data.next.starts_at), 'EEE d'),
+                  time: hm(data.next.starts_at),
+                })
               : t('timbra.nothing')}
           </T>
         </Card>
       ) : null}
 
       {shift ? (
-        <Pressable role="button" onPress={() => router.push(`/turni/${shift.id}`)} style={{ backgroundColor: c.surface, borderRadius: radius.card, padding: 16, gap: 6 }}>
+        <Pressable
+          role="button"
+          onPress={() => router.push(`/turni/${shift.id}`)}
+          style={{ backgroundColor: c.surface, borderRadius: radius.card, padding: 16, gap: 6 }}
+        >
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <T v="headline" style={{ flex: 1 }}>
               {shift.project}
@@ -217,7 +295,12 @@ export default function Timbra() {
         <View style={{ gap: 4, alignItems: 'center' }}>
           <View
             testID={TID.zoneChip}
-            style={{ backgroundColor: !geo.fix ? c.fill : zone.inZone ? c['ok-soft'] : c['warn-soft'], borderRadius: radius.chip, paddingHorizontal: 12, paddingVertical: 6 }}
+            style={{
+              backgroundColor: !geo.fix ? c.fill : zone.inZone ? c['ok-soft'] : c['warn-soft'],
+              borderRadius: radius.chip,
+              paddingHorizontal: 12,
+              paddingVertical: 6,
+            }}
           >
             <T v="footnote" color={!geo.fix ? c.muted : zone.inZone ? c.ok : c.warn}>
               {!geo.fix || zone.distance == null
@@ -239,7 +322,10 @@ export default function Timbra() {
       ) : null}
 
       {blocked && shift ? (
-        <View testID={TID.serviceNotOpenCard} style={{ backgroundColor: c['warn-soft'], borderRadius: radius.card, padding: 16, gap: 6 }}>
+        <View
+          testID={TID.serviceNotOpenCard}
+          style={{ backgroundColor: c['warn-soft'], borderRadius: radius.card, padding: 16, gap: 6 }}
+        >
           <T color={c.warn}>{t('timbra.notOpen', { nome: shift.tl?.name ?? '' })}</T>
           <T v="footnote" muted>
             {t('timbra.notOpenHint')}
@@ -254,9 +340,20 @@ export default function Timbra() {
             aria-disabled={busy}
             disabled={busy}
             onPress={() => void doPunch(new Date(), false)}
-            style={{ width: punchButton, height: punchButton, borderRadius: punchButton / 2, backgroundColor: c.ink, alignItems: 'center', justifyContent: 'center', gap: 4, opacity: busy ? 0.6 : 1 }}
+            style={{
+              width: punchButton,
+              height: punchButton,
+              borderRadius: punchButton / 2,
+              backgroundColor: c.ink,
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 4,
+              opacity: busy ? 0.6 : 1,
+            }}
           >
-            <Text style={[typeStyle('headline'), { color: c['on-ink'] }]}>{iAmTl && shift.service_status === 'not_open' ? t('timbra.open') : t('timbra.start')}</Text>
+            <Text style={[typeStyle('headline'), { color: c['on-ink'] }]}>
+              {iAmTl && shift.service_status === 'not_open' ? t('timbra.open') : t('timbra.start')}
+            </Text>
             <Text style={[typeStyle('footnote'), { color: c['on-ink'] }]}>{hm(now)}</Text>
           </Pressable>
         </View>
@@ -268,14 +365,20 @@ export default function Timbra() {
       ) : null}
 
       {off.queued.length ? (
-        <View testID={TID.queueBadge} style={{ backgroundColor: c['warn-soft'], borderRadius: radius.card, padding: 14 }}>
+        <View
+          testID={TID.queueBadge}
+          style={{ backgroundColor: c['warn-soft'], borderRadius: radius.card, padding: 14 }}
+        >
           <T v="footnote" color={c.warn}>
             {queuedText}
           </T>
         </View>
       ) : null}
       {failedText ? (
-        <View testID={TID.failedOpsBox} style={{ backgroundColor: c['bad-soft'], borderRadius: radius.card, padding: 14, gap: 8 }}>
+        <View
+          testID={TID.failedOpsBox}
+          style={{ backgroundColor: c['bad-soft'], borderRadius: radius.card, padding: 14, gap: 8 }}
+        >
           <T v="footnote" color={c.bad}>
             {failedText}
           </T>
@@ -287,10 +390,37 @@ export default function Timbra() {
         <View style={{ gap: 12 }}>
           {entry?.out_of_zone ? (
             // accessible: un solo elemento con il testo (TalkBack lo legge intero; Maestro trova testo e id insieme)
-            <View testID={TID.outOfZoneBox} accessible accessibilityLabel={t('timbra.ozBox')} style={{ backgroundColor: c['warn-soft'], borderRadius: radius.card, padding: 14 }}>
+            <View
+              testID={TID.outOfZoneBox}
+              accessible
+              accessibilityLabel={t('timbra.ozBox')}
+              style={{ backgroundColor: c['warn-soft'], borderRadius: radius.card, padding: 14 }}
+            >
               <T v="footnote" color={c.warn}>
                 {t('timbra.ozBox')}
               </T>
+            </View>
+          ) : null}
+          {requested ? (
+            // R-30 punto 3; senza TL sul turno la conferma la dà un admin. Elemento unico per TalkBack e Maestro
+            <View
+              testID={TID.endRequestedBox}
+              accessible
+              accessibilityLabel={endRequestedText}
+              style={{ backgroundColor: c['warn-soft'], borderRadius: radius.card, padding: 14 }}
+            >
+              <T v="footnote" color={c.warn}>
+                {endRequestedText}
+              </T>
+            </View>
+          ) : null}
+          {data?.denied && st.status === 'in_service' ? (
+            <View
+              accessible
+              accessibilityLabel={t('timbra.denied')}
+              style={{ backgroundColor: c.surface, borderRadius: radius.card, padding: 14 }}
+            >
+              <T v="footnote">{t('timbra.denied')}</T>
             </View>
           ) : null}
           <View style={{ alignItems: 'center', gap: 4 }}>
@@ -306,31 +436,50 @@ export default function Timbra() {
               <Button
                 kind="secondary"
                 label={onBreak ? t('timbra.resume') : t('timbra.pause')}
-                disabled={busy || st.status === 'end_requested'}
+                disabled={busy || requested}
                 onPress={() => void doBreak(onBreak ? 'end_break' : 'start_break')}
               />
             </View>
             <View style={{ flex: 1 }}>
-              {/* Fine turno, richiesta e conferma del TL: T-18 (R-30, M-07) */}
-              <Button label={t('timbra.end')} disabled />
+              {requested ? (
+                <Button
+                  kind="secondary"
+                  label={t('timbra.cancelEnd')}
+                  disabled={busy || !online}
+                  onPress={() => void doCancelEnd()}
+                />
+              ) : (
+                // il TL con altri in servizio passa da M-10 (trasferimento o Chiudi per tutti, T-19)
+                <Button
+                  label={t('timbra.end')}
+                  disabled={busy || (iAmTl && (!online || (data?.othersInService ?? 0) > 0))}
+                  onPress={() => setEndSheet(true)}
+                />
+              )}
             </View>
           </View>
         </View>
       ) : null}
 
       {entry?.clock_out_at && st.status === 'done' ? (
-        <Card tone="ok">
-          <T>
-            {t('timbra.done', {
-              in: hm(entry.clock_in_at),
-              out: hm(entry.clock_out_at),
-              dur: formatDuration(worked),
-            })}
-          </T>
-          <T v="footnote" muted>
-            {entry.closed_by === 'self' ? t('timbra.doneSelf') : t('timbra.doneTl')}
-          </T>
-        </Card>
+        <View testID={TID.shiftDoneCard}>
+          <Card tone="ok">
+            <T>
+              {t('timbra.done', {
+                in: hm(entry.clock_in_at),
+                out: hm(entry.clock_out_at),
+                dur: formatDuration(worked),
+              })}
+            </T>
+            {iAmTl && entry.closed_by === 'self' ? null : (
+              <T v="footnote" muted>
+                {entry.closed_by === 'self' ? t('timbra.doneSelf') : t('timbra.doneTl')}
+              </T>
+            )}
+            {/* M-08 Report del turno: con T-19 (my_shift_report, save_service_report) */}
+            <Button kind="secondary" label={t('timbra.report')} disabled />
+          </Card>
+        </View>
       ) : null}
 
       {err ? (
@@ -342,11 +491,28 @@ export default function Timbra() {
       ) : null}
 
       <Sheet
-        visible={!!oz}
-        title={t('timbra.oz.title')}
+        visible={endSheet}
+        title={iAmTl ? t('timbra.endSheet.tlTitle') : t('timbra.endSheet.title')}
         cancelLabel={t('common.cancel')}
-        onClose={() => setOz(null)}
+        onClose={() => setEndSheet(false)}
       >
+        <T>
+          {iAmTl
+            ? t('timbra.endSheet.tlText')
+            : t('timbra.endSheet.text', {
+                project: shift?.project ?? '',
+                h: formatDuration(worked),
+                p: formatDuration(paused),
+              })}
+        </T>
+        <Button
+          label={iAmTl ? t('timbra.endSheet.tlConfirm') : t('timbra.endSheet.confirm')}
+          disabled={busy}
+          onPress={() => void doEnd()}
+        />
+      </Sheet>
+
+      <Sheet visible={!!oz} title={t('timbra.oz.title')} cancelLabel={t('common.cancel')} onClose={() => setOz(null)}>
         <T>{oz?.d != null ? t('timbra.oz.text', { d: oz.d }) : t('location.denied')}</T>
         <Button label={t('timbra.oz.confirm')} disabled={busy} onPress={() => oz && void doPunch(oz.at, true)} />
       </Sheet>

@@ -20,7 +20,7 @@ export function timbraState(
   cache: ServerEntry | null,
   queued: OutboxRow[],
   now: number,
-): { status: TimbraStatus; workedMs: number; pausedMs: number; queuedCount: number } {
+): { status: TimbraStatus; workedMs: number; pausedMs: number; queuedCount: number; endRequestedAt: number | null } {
   let clockIn = cache ? Date.parse(cache.clockInAt) : null;
   const clockOut = cache?.clockOutAt ? Date.parse(cache.clockOutAt) : null;
   let endReq = cache?.endRequestedAt ? Date.parse(cache.endRequestedAt) : null;
@@ -42,10 +42,10 @@ export function timbraState(
     }
   }
   const queuedCount = queued.length;
-  if (clockIn === null) return { status: 'idle', workedMs: 0, pausedMs: 0, queuedCount };
+  if (clockIn === null) return { status: 'idle', workedMs: 0, pausedMs: 0, queuedCount, endRequestedAt: null };
   const end = clockOut ?? now;
   const paused = breaks.reduce((sum, b) => sum + Math.max(0, Math.min(b.e ?? end, end) - Math.min(b.s, end)), 0);
   const workedMs = Math.max(0, end - clockIn - paused);
   const status: TimbraStatus = clockOut !== null ? 'done' : endReq !== null ? 'end_requested' : breaks.some((b) => b.e === null) ? 'on_break' : 'in_service';
-  return { status, workedMs, pausedMs: paused, queuedCount };
+  return { status, workedMs, pausedMs: paused, queuedCount, endRequestedAt: endReq };
 }

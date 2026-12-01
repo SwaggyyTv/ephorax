@@ -598,7 +598,8 @@
     "status": {
       "in_service": "In servizio",
       "idle": "Non iniziato",
-      "on_break": "In pausa"
+      "on_break": "In pausa",
+      "end_requested": "Chiede fine"
     },
     "place": "Luogo",
     "time": "Orario",
@@ -630,6 +631,23 @@
     "queued": "In coda: {{n}} azioni. Partono appena torna la connessione.",
     "queuedPwa": "In coda: {{n}}. Apri l'app quando torna la rete.",
     "failed": "Una timbratura non è stata accettata: {{testo}}. Avvisa il team leader.",
-    "ack": "Ho capito"
+    "ack": "Ho capito",
+    "denied": "Il team leader ti chiede di restare in servizio.",
+    "endSheet": {
+      "title": "Terminare il turno?",
+      "text": "{{project}} · {{h}} lavorate e {{p}} di pausa fino ad ora. La richiesta va al team leader, che deve confermarla. Il report arriva dopo la sua conferma.",
+      "confirm": "Conferma fine turno",
+      "tlTitle": "Chiudere il servizio?",
+      "tlText": "Sei rimasto solo in servizio: il servizio finisce per tutti.",
+      "tlConfirm": "Conferma: chiudi il servizio"
+    }
+  },
+  "servizio": {
+    "subtitle": "{{project}} · sei il team leader",
+    "notOpen": "Servizio non ancora aperto. Lo apri timbrando l'arrivo dalla pagina Timbra.",
+    "endRequest": "{{nome}} chiede di terminare",
+    "endRequestDetail": "Alle {{ora}} · {{h}} lavorate",
+    "confirm": "Conferma",
+    "notYet": "Non ancora"
   }
 }

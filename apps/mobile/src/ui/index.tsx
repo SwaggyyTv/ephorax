@@ -54,6 +54,10 @@ export function Button({ label, onPress, kind = 'primary', disabled }: { label: 
   return (
     <Pressable
       role="button"
+      // Android/iOS: etichetta e stato sul pulsante stesso, così TalkBack (e Maestro) lo leggono come un elemento solo anche
+      // da disabilitato. Sul web il nome viene già dal testo (un aria-label in più confonderebbe getByLabel dei campi)
+      accessibilityLabel={Platform.OS === 'web' ? undefined : label}
+      accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => ({

@@ -1,5 +1,5 @@
 // Dati di Timbra (08 M-05): turno corrente (R-20), luogo (R-22), TL, la mia timbratura con le pause. Azioni con le RPC
-// punch_in, start_break, end_break (07) dalla coda (src/offline, T-17). T-16.
+// punch_in, start_break, end_break, request_end (07) dalla coda (src/offline, T-17). T-16, T-18.
 import { loadCurrent } from '../current';
 import { kv } from '../offline/db';
 import { supabase } from '../supabase';
@@ -27,6 +27,10 @@ export interface TimbraData {
   shift: TimbraShift | null;
   entry: TimbraEntry | null;
   next: { project: string; starts_at: string } | null;
+  /** M-05: notifica end_denied del TL non ancora letta, per questo turno (R-30, T-18) */
+  denied?: boolean;
+  /** R-31: altri ancora in servizio sullo stesso turno (per il TL: Fine turno chiude il servizio solo se è solo) */
+  othersInService?: number;
 }
 
 type ShiftRow = {
@@ -56,7 +60,7 @@ export async function loadTimbra(me: string): Promise<TimbraData> {
     rows.sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
     return { shift: null, entry: null, next: rows[0] ? { project: rows[0].project.code_name, starts_at: rows[0].starts_at } : null };
   }
-  const [s, e] = await Promise.all([
+  const [s, e, d, o] = await Promise.all([
     supabase
       .from('shifts')
       .select(
@@ -70,6 +74,19 @@ export async function loadTimbra(me: string): Promise<TimbraData> {
       .eq('shift_id', cur.currentShiftId)
       .eq('profile_id', me)
       .maybeSingle(),
+    supabase
+      .from('notifications')
+      .select('id', { count: 'exact', head: true })
+      .eq('profile_id', me)
+      .eq('kind', 'end_denied')
+      .is('read_at', null)
+      .eq('payload->>shift_id', cur.currentShiftId),
+    supabase
+      .from('time_entries')
+      .select('id', { count: 'exact', head: true })
+      .eq('shift_id', cur.currentShiftId)
+      .neq('profile_id', me)
+      .is('clock_out_at', null),
   ]);
   if (s.error) throw s.error;
   const r = s.data as unknown as ShiftRow;
@@ -92,6 +109,8 @@ export async function loadTimbra(me: string): Promise<TimbraData> {
     },
     entry: (e.data as TimbraEntry | null) ?? null,
     next: null,
+    denied: (d.count ?? 0) > 0,
+    othersInService: o.count ?? 0,
   };
 }
 
