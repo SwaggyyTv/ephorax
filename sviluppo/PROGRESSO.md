@@ -5,6 +5,7 @@
 **Aggiornato:** 2026-12-01
 
 ## Ultimo passo fatto
+- T-31b (01/12, ramo `t-31b` da `t-31`): `0020_archive.sql`, Edge Functions archive-expense-report e purge-receipts, A-10 Archivio, banner R-79 (pannello e app), backup dei file e prova di ripristino. Verdi in locale: DB t31b-archive/t31b-storage/t25-jobs/t31-decide, e2e TC-89b, TC-400 (×2 pannello, ×2 PWA), TC-402, TC-403, TC-404. TC-397/398 (Deno) solo in CI; TC-405 con gli accessi di staging. D-63.
 - T-31 (01/12, ramo `t-31` da `t-30`): `0019_expense_decide.sql` (decide/nudge), M-25 card note + M-26 `app/nota-spese.tsx`, A-10 pannello, Edge Function `export-expenses`. Verdi in locale: t31-decide, t31-nudge (anche TC-393 del job), e2e TC-85, TC-396 (×2), TC-395. Il test Deno TC-394 solo in CI (in locale Deno non lancia `pnpm` su Windows). D-62.
 - T-30 (01/12, ramo `t-30`): tutti gli e2e verdi (TC-66, TC-67, TC-388, TC-389, TC-390), DB verdi. Override cross-spawn anche qui. D-61.
 - RAM (01/12): `.wslconfig` 6 GB + swap 4 GB + dropCache; Studio, Analytics, imgproxy spenti; dopo ogni giro di test `drop_caches` (PROMPT.md). Nuova migrazione = snapshot da rifare con `db-fast-reset --full` prima degli e2e (il primo reset sennò supera i 60 s).
@@ -18,7 +19,7 @@
 - Controllare il risultato dei job (`gh run view --json jobs`), non l'uscita di `gh run watch`.
 
 ## Prossimo passo
-CI di T-19 (run 46605394559, Maestro rilanciato: l'emulatore si era bloccato) → merge; poi CI e merge di T-20…T-26, T-30, T-31 in ordine. Poi T-31b.
+CI di t-20 e t-31 → merge in ordine t-20…t-26, t-30, t-31, t-31b. Poi T-32 (Chat).
 
 ## Ambiente (provato il 2026-11-27, PC Windows 11 di Andrea, F:\Ephorax)
 | Cosa | Esito |

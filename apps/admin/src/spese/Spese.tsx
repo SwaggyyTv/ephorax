@@ -4,12 +4,13 @@
 // Note in attesa di approvazione. Tabella: Operatore, Stato, Spese, Totale, Da fatturare al VIP, azione ("Apri e decidi ›",
 // Sollecita invio, "Apri ›"). Clic → modale con il dettaglio di M-26 e l'anteprima degli scontrini a destra
 // (decide_expense_report, R-75). La propria nota in sola lettura: "Serve un altro admin per decidere" (D-17).
-// La scheda Archivio (R-78, R-79) arriva con T-31b. T-31, TC-85, TC-396.
+// Scheda Archivio (?tab=archivio, R-78) in Archivio.tsx (T-31b). T-31, TC-85, TC-396.
 import { errorText, formatLocalDate, formatMoney, formatRome, t, TID } from '@ephorax/shared';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState, type MouseEvent } from 'react';
 import { useAuth } from '../auth';
 import { downloadExport } from '../ore/exportHours';
+import { Archivio } from './Archivio';
 import { PageHead } from '../Shell';
 import { supabase } from '../supabase';
 import { LoadError } from '../ui/LoadError';
@@ -115,9 +116,36 @@ export function Spese() {
     f();
   };
 
+  const tab = params.get('tab') === 'archivio' ? 'archivio' : 'note';
+  const tabs = (
+    <div className="seg" role="tablist">
+      {(['note', 'archivio'] as const).map((k) => (
+        <button
+          key={k}
+          type="button"
+          role="tab"
+          aria-selected={tab === k}
+          className={tab === k ? 'on' : ''}
+          onClick={() => router.replace(k === 'archivio' ? '/spese?tab=archivio' : `/spese?month=${month}`)}
+        >
+          {t(k === 'archivio' ? 'spese.archive.tab' : 'spese.archive.tabNotes')}
+        </button>
+      ))}
+    </div>
+  );
+  if (tab === 'archivio')
+    return (
+      <>
+        <PageHead title={t('admin.nav.spese')} />
+        {tabs}
+        <Archivio />
+      </>
+    );
+
   return (
     <>
       <PageHead title={t('admin.nav.spese')} />
+      {tabs}
       <div className="toolbar">
         <strong>{t('spese.panel.title', { mese: monthLabel(month) })}</strong>
         <label className="field-inline">

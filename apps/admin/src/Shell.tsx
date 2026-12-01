@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useAuth, type Profile } from './auth';
+import { StorageBanner } from './StorageBanner';
 import { icons } from './ui/icons';
 
 /** Voci in alto e, in fondo, Impostazioni (solo admin: il pannello è solo per admin). */
@@ -95,7 +96,10 @@ export function Shell({ profile, testId, children }: { profile: Profile; testId:
           </button>
         </nav>
       ) : null}
-      <main className="content">{children}</main>
+      <main className="content">
+        <StorageBanner />
+        {children}
+      </main>
     </div>
   );
 }

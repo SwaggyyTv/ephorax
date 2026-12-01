@@ -149,7 +149,7 @@ Deno.serve(
       .select('id, report_id, category, amount_cents, spent_on, vip_advance, person:profiles!expenses_profile_id_fkey(full_name), project:projects(code_name), report:expense_reports!inner(period_month)')
       .eq('status', 'approved')
       .eq('report.period_month', month);
-    if (error) throw new AppError('INTERNAL');
+    if (error) throw new Error(error.message);
     const lines = data as unknown as Line[];
     const admin = (Deno.env.get('NEXT_PUBLIC_ADMIN_URL') ?? 'http://localhost:3000').replace(/\/$/, '');
     // link alla nota nel pannello: chi lo apre deve entrare con il suo account (A-10)

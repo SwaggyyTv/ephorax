@@ -8,6 +8,7 @@ import { useCurrent } from './current';
 import { startTab, tabsFor, type Tab } from './nav';
 import { listenPushTaps, syncPushToken } from './notifiche/push';
 import { loadService, serviceKey } from './servizio/data';
+import { StorageBanner } from './StorageBanner';
 import { useTheme } from './theme';
 import { TabBar } from './ui/TabBar';
 
@@ -47,6 +48,8 @@ export function Shell() {
   if (!ready) return <View style={{ flex: 1, backgroundColor: c.bg }} />;
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
+      {/* R-79: banner dello spazio solo nella sezione admin (T-31b) */}
+      {section === 'admin' ? <StorageBanner /> : null}
       <View style={{ flex: 1 }}>
         <Slot />
       </View>
