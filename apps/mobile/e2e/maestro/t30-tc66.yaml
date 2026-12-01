@@ -11,7 +11,6 @@ tags: [T-30]
 - inputText: "1250"
 - tapOn: "Taxi"
 - assertVisible: { text: "Aggiungi alla nota di novembre", enabled: false }
-- hideKeyboard
 - scrollUntilVisible: { element: "Disponibile dopo la foto dello scontrino" }
 - assertVisible: "Disponibile dopo la foto dello scontrino"
 # tieni premuto per scegliere dalla galleria (M-14)
