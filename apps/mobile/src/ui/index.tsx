@@ -1,7 +1,17 @@
 // Componenti base di docs/10 (T-06): colori e misure solo dai token.
 import { radius, screenMargin, sheetHandle, typography, type TypeToken } from '@ephorax/tokens';
 import { createElement, useEffect, type ReactNode } from 'react';
-import { Modal, Platform, Pressable, ScrollView, Text, TextInput, View, type TextInputProps, type TextStyle } from 'react-native';
+import {
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+  type TextInputProps,
+  type TextStyle,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../theme';
 
@@ -17,7 +27,19 @@ export function typeStyle(name: keyof typeof typography): TextStyle {
 }
 
 type TextVariant = keyof typeof typography;
-export function T({ v = 'body', muted, color, children, style }: { v?: TextVariant; muted?: boolean; color?: string; children: ReactNode; style?: TextStyle }) {
+export function T({
+  v = 'body',
+  muted,
+  color,
+  children,
+  style,
+}: {
+  v?: TextVariant;
+  muted?: boolean;
+  color?: string;
+  children: ReactNode;
+  style?: TextStyle;
+}) {
   const { c } = useTheme();
   return <Text style={[typeStyle(v), { color: color ?? (muted ? c.muted : c.ink) }, style]}>{children}</Text>;
 }
@@ -33,12 +55,29 @@ export function Title({ children }: { children: ReactNode }) {
 }
 
 /** Schermata con sfondo bg, margini e aree sicure. */
-export function Screen({ title, children, scroll = true }: { title?: string; children?: ReactNode; scroll?: boolean }) {
+export function Screen({
+  title,
+  children,
+  scroll = true,
+  right,
+}: {
+  title?: string;
+  children?: ReactNode;
+  scroll?: boolean;
+  right?: ReactNode;
+}) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const body = (
     <View style={{ paddingHorizontal: screenMargin, paddingTop: insets.top + 12, paddingBottom: 24, gap: 12 }}>
-      {title ? <Title>{title}</Title> : null}
+      {title && right ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Title>{title}</Title>
+          {right}
+        </View>
+      ) : title ? (
+        <Title>{title}</Title>
+      ) : null}
       {children}
     </View>
   );
@@ -46,9 +85,20 @@ export function Screen({ title, children, scroll = true }: { title?: string; chi
 }
 
 type ButtonKind = 'primary' | 'secondary' | 'danger' | 'link';
-export function Button({ label, onPress, kind = 'primary', disabled }: { label: string; onPress?: () => void; kind?: ButtonKind; disabled?: boolean }) {
+export function Button({
+  label,
+  onPress,
+  kind = 'primary',
+  disabled,
+}: {
+  label: string;
+  onPress?: () => void;
+  kind?: ButtonKind;
+  disabled?: boolean;
+}) {
   const { c } = useTheme();
-  const bg = kind === 'primary' ? c.ink : kind === 'secondary' ? c['surface-2'] : kind === 'danger' ? c.bad : 'transparent';
+  const bg =
+    kind === 'primary' ? c.ink : kind === 'secondary' ? c['surface-2'] : kind === 'danger' ? c.bad : 'transparent';
   const fg = kind === 'primary' ? c['on-ink'] : kind === 'danger' ? c['on-ink'] : kind === 'link' ? c.link : c.ink;
   const h = kind === 'link' ? 36 : 50;
   return (
@@ -84,13 +134,28 @@ export function Card({ children, tone }: { children: ReactNode; tone?: 'bad' | '
 export function Chip({ label, tone }: { label: string; tone?: 'bad' | 'warn' | 'ok' }) {
   const { c } = useTheme();
   return (
-    <View style={{ alignSelf: 'flex-start', height: 28, borderRadius: radius.chip, paddingHorizontal: 12, justifyContent: 'center', backgroundColor: tone ? c[`${tone}-soft`] : c['surface-2'] }}>
+    <View
+      style={{
+        alignSelf: 'flex-start',
+        height: 28,
+        borderRadius: radius.chip,
+        paddingHorizontal: 12,
+        justifyContent: 'center',
+        backgroundColor: tone ? c[`${tone}-soft`] : c['surface-2'],
+      }}
+    >
       <Text style={[typeStyle('footnote'), { color: tone ? c[tone] : c.ink, fontWeight: '500' }]}>{label}</Text>
     </View>
   );
 }
 
-export interface ListRow { key: string; label: string; onPress?: () => void; right?: ReactNode; tone?: 'bad' }
+export interface ListRow {
+  key: string;
+  label: string;
+  onPress?: () => void;
+  right?: ReactNode;
+  tone?: 'bad';
+}
 /** Lista raggruppata con titoletto (section). */
 export function GroupedList({ title, rows, footer }: { title?: string; rows: ListRow[]; footer?: string }) {
   const { c } = useTheme();
@@ -103,7 +168,15 @@ export function GroupedList({ title, rows, footer }: { title?: string; rows: Lis
             key={r.key}
             role={r.onPress ? 'button' : undefined}
             onPress={r.onPress}
-            style={{ minHeight: 48, paddingHorizontal: 16, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', borderTopWidth: i ? 1 : 0, borderTopColor: c.line }}
+            style={{
+              minHeight: 48,
+              paddingHorizontal: 16,
+              paddingVertical: 12,
+              flexDirection: 'row',
+              alignItems: 'center',
+              borderTopWidth: i ? 1 : 0,
+              borderTopColor: c.line,
+            }}
           >
             <Text style={[typeStyle('body'), { flex: 1, color: r.tone ? c.bad : c.ink }]}>{r.label}</Text>
             {r.right}
@@ -116,10 +189,21 @@ export function GroupedList({ title, rows, footer }: { title?: string; rows: Lis
 }
 
 /** Controllo segmentato: ogni segmento è un radio. */
-export function Segmented<V extends string>({ options, value, onChange }: { options: { value: V; label: string }[]; value: V; onChange(v: V): void }) {
+export function Segmented<V extends string>({
+  options,
+  value,
+  onChange,
+}: {
+  options: { value: V; label: string }[];
+  value: V;
+  onChange(v: V): void;
+}) {
   const { c } = useTheme();
   return (
-    <View role="radiogroup" style={{ flexDirection: 'row', backgroundColor: c['surface-2'], borderRadius: radius.segmented, padding: 2 }}>
+    <View
+      role="radiogroup"
+      style={{ flexDirection: 'row', backgroundColor: c['surface-2'], borderRadius: radius.segmented, padding: 2 }}
+    >
       {options.map((o) => {
         const on = o.value === value;
         return (
@@ -128,7 +212,14 @@ export function Segmented<V extends string>({ options, value, onChange }: { opti
             role="radio"
             aria-checked={on}
             onPress={() => onChange(o.value)}
-            style={{ flex: 1, height: 32, borderRadius: radius.segmented - 2, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.surface : 'transparent' }}
+            style={{
+              flex: 1,
+              height: 32,
+              borderRadius: radius.segmented - 2,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: on ? c.surface : 'transparent',
+            }}
           >
             <Text style={[typeStyle('footnote'), { fontWeight: '600', color: c.ink }]}>{o.label}</Text>
           </Pressable>
@@ -146,7 +237,17 @@ export function Field(props: TextInputProps & { label: string }) {
       aria-label={label}
       placeholder={label}
       placeholderTextColor={c.muted}
-      style={[typeStyle('body'), { height: 50, borderRadius: radius.field, backgroundColor: c['surface-2'], color: c.ink, paddingHorizontal: 14 }, style]}
+      style={[
+        typeStyle('body'),
+        {
+          height: 50,
+          borderRadius: radius.field,
+          backgroundColor: c['surface-2'],
+          color: c.ink,
+          paddingHorizontal: 14,
+        },
+        style,
+      ]}
       {...rest}
     />
   );
@@ -155,15 +256,48 @@ export function Field(props: TextInputProps & { label: string }) {
 /** Foglio dal basso (docs/10 Sheet): barra Annulla · titolo · azione. */
 // Chiuso, il foglio si toglie subito (niente animazione di uscita): con l'orologio fermo dei test l'animazione non
 // finirebbe e il foglio resterebbe a schermo (T-17, TC-62b).
-export function Sheet({ visible, title, onClose, cancelLabel, action, children }: { visible: boolean; title: string; onClose(): void; cancelLabel?: string; action?: ReactNode; children: ReactNode }) {
+export function Sheet({
+  visible,
+  title,
+  onClose,
+  cancelLabel,
+  action,
+  children,
+}: {
+  visible: boolean;
+  title: string;
+  onClose(): void;
+  cancelLabel?: string;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   if (!visible) return null;
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: c.scrim }}>
-        <View role="dialog" aria-label={title} style={{ backgroundColor: c.surface, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: 16, paddingBottom: insets.bottom + 16, gap: 12 }}>
-          <View style={{ alignSelf: 'center', width: sheetHandle.width, height: sheetHandle.height, borderRadius: sheetHandle.height, backgroundColor: sheetHandle.color }} />
+        <View
+          role="dialog"
+          aria-label={title}
+          style={{
+            backgroundColor: c.surface,
+            borderTopLeftRadius: radius.sheet,
+            borderTopRightRadius: radius.sheet,
+            padding: 16,
+            paddingBottom: insets.bottom + 16,
+            gap: 12,
+          }}
+        >
+          <View
+            style={{
+              alignSelf: 'center',
+              width: sheetHandle.width,
+              height: sheetHandle.height,
+              borderRadius: sheetHandle.height,
+              backgroundColor: sheetHandle.color,
+            }}
+          />
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <View style={{ flex: 1, alignItems: 'flex-start' }}>
               {cancelLabel ? <Button kind="link" label={cancelLabel} onPress={onClose} /> : null}
@@ -189,7 +323,18 @@ export function Toast({ text, onHide, ms = 3000 }: { text: string | null; onHide
   }, [text, onHide, ms]);
   if (!text) return null;
   return (
-    <View role="status" style={{ position: 'absolute', left: screenMargin, right: screenMargin, bottom: insets.bottom + 90, backgroundColor: c.ink, borderRadius: radius.card, padding: 14 }}>
+    <View
+      role="status"
+      style={{
+        position: 'absolute',
+        left: screenMargin,
+        right: screenMargin,
+        bottom: insets.bottom + 90,
+        backgroundColor: c.ink,
+        borderRadius: radius.card,
+        padding: 14,
+      }}
+    >
       <Text style={[typeStyle('callout'), { color: c['on-ink'] }]}>{text}</Text>
     </View>
   );
@@ -199,7 +344,11 @@ export function Toast({ text, onHide, ms = 3000 }: { text: string | null; onHide
 export function Block({ title, children }: { title: string; children: ReactNode }) {
   const { c } = useTheme();
   return (
-    <View role="region" aria-label={title} style={{ backgroundColor: c.surface, borderRadius: radius.card, padding: 16, gap: 8 }}>
+    <View
+      role="region"
+      aria-label={title}
+      style={{ backgroundColor: c.surface, borderRadius: radius.card, padding: 16, gap: 8 }}
+    >
       <Text style={[typeStyle('section'), { color: c.muted }]}>{title}</Text>
       {children}
     </View>
@@ -207,7 +356,19 @@ export function Block({ title, children }: { title: string; children: ReactNode 
 }
 
 /** Scelta da elenco: sul web un <select> vero (accessibile, come nei form del browser); altrove righe da toccare. */
-export function Select({ label, value, options, onChange, testID }: { label: string; value: string; options: { value: string; label: string }[]; onChange(v: string): void; testID?: string }) {
+export function Select({
+  label,
+  value,
+  options,
+  onChange,
+  testID,
+}: {
+  label: string;
+  value: string;
+  options: { value: string; label: string }[];
+  onChange(v: string): void;
+  testID?: string;
+}) {
   const { c } = useTheme();
   if (Platform.OS === 'web') {
     return createElement(
@@ -217,7 +378,16 @@ export function Select({ label, value, options, onChange, testID }: { label: str
         'data-testid': testID,
         value,
         onChange: (e: { target: { value: string } }) => onChange(e.target.value),
-        style: { ...typeStyle('body'), height: 50, borderRadius: radius.field, border: 0, backgroundColor: c['surface-2'], color: c.ink, paddingLeft: 12, paddingRight: 12 },
+        style: {
+          ...typeStyle('body'),
+          height: 50,
+          borderRadius: radius.field,
+          border: 0,
+          backgroundColor: c['surface-2'],
+          color: c.ink,
+          paddingLeft: 12,
+          paddingRight: 12,
+        },
       },
       options.map((o) => createElement('option', { key: o.value, value: o.value }, o.label)),
     );
@@ -225,8 +395,16 @@ export function Select({ label, value, options, onChange, testID }: { label: str
   return (
     <View role="radiogroup" aria-label={label} testID={testID} style={{ gap: 4 }}>
       {options.map((o) => (
-        <Pressable key={o.value} role="radio" aria-checked={o.value === value} onPress={() => onChange(o.value)} style={{ minHeight: 44, justifyContent: 'center' }}>
-          <Text style={[typeStyle('body'), { color: c.ink, fontWeight: o.value === value ? '600' : '400' }]}>{o.label}</Text>
+        <Pressable
+          key={o.value}
+          role="radio"
+          aria-checked={o.value === value}
+          onPress={() => onChange(o.value)}
+          style={{ minHeight: 44, justifyContent: 'center' }}
+        >
+          <Text style={[typeStyle('body'), { color: c.ink, fontWeight: o.value === value ? '600' : '400' }]}>
+            {o.label}
+          </Text>
         </Pressable>
       ))}
     </View>
@@ -234,11 +412,40 @@ export function Select({ label, value, options, onChange, testID }: { label: str
 }
 
 /** Casella da spuntare con etichetta (checkbox accessibile). */
-export function Check({ label, checked, onChange, disabled }: { label: string; checked: boolean; onChange(v: boolean): void; disabled?: boolean }) {
+export function Check({
+  label,
+  checked,
+  onChange,
+  disabled,
+}: {
+  label: string;
+  checked: boolean;
+  onChange(v: boolean): void;
+  disabled?: boolean;
+}) {
   const { c } = useTheme();
   return (
-    <Pressable role="checkbox" aria-checked={checked} aria-label={label} disabled={disabled} aria-disabled={disabled} onPress={() => onChange(!checked)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, opacity: disabled ? 0.6 : 1 }}>
-      <View style={{ width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: checked ? c.ink : c.muted, backgroundColor: checked ? c.ink : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+    <Pressable
+      role="checkbox"
+      aria-checked={checked}
+      aria-label={label}
+      disabled={disabled}
+      aria-disabled={disabled}
+      onPress={() => onChange(!checked)}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, opacity: disabled ? 0.6 : 1 }}
+    >
+      <View
+        style={{
+          width: 22,
+          height: 22,
+          borderRadius: 6,
+          borderWidth: 2,
+          borderColor: checked ? c.ink : c.muted,
+          backgroundColor: checked ? c.ink : 'transparent',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
         {checked ? <Text style={{ color: c['on-ink'], fontSize: 14, lineHeight: 16 }}>✓</Text> : null}
       </View>
       <Text style={[typeStyle('body'), { color: c.ink, flex: 1 }]}>{label}</Text>

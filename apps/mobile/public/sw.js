@@ -27,7 +27,9 @@ self.addEventListener('activate', (event) =>
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('ephorax-') && k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) =>
+        Promise.all(keys.filter((k) => k.startsWith('ephorax-') && k !== CACHE).map((k) => caches.delete(k))),
+      )
       .then(() => self.clients.claim()),
   ),
 );
@@ -97,13 +99,12 @@ self.addEventListener('notificationclick', (event) => {
   const url = new URL((event.notification.data && event.notification.data.url) || '/', self.location.origin).href;
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
-      for (const c of list) {
-        if ('focus' in c) {
-          if ('navigate' in c && c.url !== url) c.navigate(url);
-          return c.focus();
-        }
-      }
-      return self.clients.openWindow(url);
+      const c = list.find((w) => 'navigate' in w);
+      if (!c) return self.clients.openWindow(url);
+      // prima l'indirizzo, poi il primo piano: focus può essere negato (nessun gesto dell'utente) e non deve fermare la navigazione
+      return (c.url === url ? Promise.resolve(c) : c.navigate(url))
+        .then((w) => (w || c).focus().catch(() => w || c))
+        .catch(() => self.clients.openWindow(url));
     }),
   );
 });

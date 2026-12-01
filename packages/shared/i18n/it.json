@@ -135,11 +135,15 @@
     },
     "sos": {
       "title": "SOS",
-      "body": "{{name}} ha chiesto aiuto. Tocca per la posizione (in ritardo: \"inviato alle {{time}}\")"
+      "body": "{{name}} ha chiesto aiuto. Tocca per la posizione (in ritardo: \"inviato alle {{time}}\")",
+      "body_now": "{{name}} ha chiesto aiuto. Tocca per la posizione",
+      "body_late": "{{name}} ha chiesto aiuto, inviato alle {{time}}. Tocca per la posizione"
     },
     "sos_resolved": {
       "title": "SOS gestito",
-      "body": "{{actor}} si sta occupando dell'SOS di {{name}} (a chi l'ha mandato: \"{{actor}} si sta occupando del tuo SOS\")"
+      "body": "{{actor}} si sta occupando dell'SOS di {{name}} (a chi l'ha mandato: \"{{actor}} si sta occupando del tuo SOS\")",
+      "body_other": "{{actor}} si sta occupando dell'SOS di {{name}}",
+      "body_self": "{{actor}} si sta occupando del tuo SOS"
     },
     "storage_low": {
       "title": "Spazio quasi finito",
@@ -155,7 +159,8 @@
     },
     "chat_message": {
       "title": "{{channel}}",
-      "body": "{{author}}: {{text}} (max 100 caratteri)"
+      "body": "{{author}}: {{text}} (max 100 caratteri)",
+      "body_text": "{{author}}: {{text}}"
     },
     "swap_declined": {
       "title": "Cambio rifiutato",
@@ -894,5 +899,18 @@
     "save": "Salva",
     "timeHint": "HH:MM",
     "saved": "Timbratura corretta"
+  },
+  "inbox": {
+    "title": "Notifiche",
+    "back": "‹ Turni",
+    "markAll": "Segna tutte come lette",
+    "empty": "Nessuna notifica.",
+    "bell": "Notifiche",
+    "bellUnread": "Notifiche, {{n}} non lette"
+  },
+  "pushOff": {
+    "text": "Notifiche spente: non riceverai SOS e conferme del team leader",
+    "enable": "Attiva",
+    "blocked": "Le notifiche sono bloccate: attivale dalle impostazioni del telefono."
   }
 }

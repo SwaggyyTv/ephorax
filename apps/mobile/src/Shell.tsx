@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import { useAuth } from './auth';
 import { useCurrent } from './current';
 import { startTab, tabsFor, type Tab } from './nav';
+import { listenPushTaps, syncPushToken } from './notifiche/push';
 import { loadService, serviceKey } from './servizio/data';
 import { useTheme } from './theme';
 import { TabBar } from './ui/TabBar';
@@ -21,7 +22,11 @@ export function Shell() {
   const tabs = tabsFor(nav);
   // badge della scheda Servizio: "da gestire" (08 M-09; T-19), stessi dati della scheda
   const svcShift = nav.isTeamLeader ? (cur.data?.currentShiftId ?? null) : null;
-  const svc = useQuery({ queryKey: serviceKey(svcShift), enabled: !!svcShift && !!profile, queryFn: () => loadService(svcShift!, profile!.id) });
+  const svc = useQuery({
+    queryKey: serviceKey(svcShift),
+    enabled: !!svcShift && !!profile,
+    queryFn: () => loadService(svcShift!, profile!.id),
+  });
   const active = (path.split('/')[1] ?? '') as Tab;
   // scheda di apertura all'avvio e a ogni cambio di sezione
   const opened = useRef<string | null>(null);
@@ -33,13 +38,24 @@ export function Shell() {
     if (first && path !== '/' && path !== '') return;
     router.replace(`/${startTab(nav)}`);
   }, [ready, section]);
+  // T-24 (11): token push del profilo all'accesso; il tocco su una notifica apre il suo percorso
+  useEffect(() => {
+    if (!profile?.id) return;
+    void syncPushToken().catch(() => undefined);
+    return listenPushTaps((p) => router.push(p as never));
+  }, [profile?.id]);
   if (!ready) return <View style={{ flex: 1, backgroundColor: c.bg }} />;
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <View style={{ flex: 1 }}>
         <Slot />
       </View>
-      <TabBar tabs={tabs} badges={{ servizio: svc.data?.toHandle ?? 0 }} active={tabs.includes(active) ? active : tabs[0]!} onSelect={(t) => router.replace(`/${t}`)} />
+      <TabBar
+        tabs={tabs}
+        badges={{ servizio: svc.data?.toHandle ?? 0 }}
+        active={tabs.includes(active) ? active : tabs[0]!}
+        onSelect={(t) => router.replace(`/${t}`)}
+      />
     </View>
   );
 }

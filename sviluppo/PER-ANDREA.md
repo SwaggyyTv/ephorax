@@ -109,3 +109,12 @@ Poi preparo io l'APK di prova con EAS e ti mando il link.
 ## Backup (TC-281, TC-405)
 
 Il workflow `backup.yml` c'è da T-08: ogni notte (02:30 UTC) fa il backup della produzione, quando la produzione esiste; a mano fa staging e, solo per staging, un ripristino di prova da R2 su un progetto vuoto. Non tocca la produzione finché non lo lanci tu.
+
+## Passo per passo: notifiche push vere (T-24, TC-374)
+Serve una volta per staging e una per la produzione. Nessun valore va in chat: solo nei secret e nell'editor SQL di Supabase.
+1. Genera un segreto lungo (per esempio con un generatore di password, 40 caratteri) e salvalo come secret GitHub `STAGING_PUSH_WEBHOOK_SECRET` (e uno diverso `PROD_PUSH_WEBHOOK_SECRET`). Per la produzione servono anche `PROD_VAPID_PUBLIC_KEY` e `PROD_VAPID_PRIVATE_KEY` (te le genero io in un file fuori dal repository quando arriviamo al rilascio) e, se usi un token Expo, `EXPO_ACCESS_TOKEN`.
+2. Nel progetto Supabase (staging, poi produzione) → SQL Editor, esegui sostituendo i due valori:
+   `select vault.create_secret('<lo stesso segreto del punto 1>', 'push_webhook_secret');`
+   `select vault.create_secret('https://<ref del progetto>.supabase.co', 'edge_base_url');`
+3. Dimmi "fatto": al deploy successivo `deploy.yml` passa il segreto alla funzione `push` e le notifiche partono.
+4. TC-374: sul telefono Android (APK) e sull'iPhone (PWA sulla schermata Home) controlli che arrivino turno assegnato, fuori zona e SOS, e che il tocco apra la schermata giusta anche con l'app chiusa.

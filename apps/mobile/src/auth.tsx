@@ -2,6 +2,7 @@
 import NetInfo from '@react-native-community/netinfo';
 import { kv } from './offline/db';
 import { offlineStore } from './offline/shared';
+import { unregisterPush } from './notifiche/push';
 import { logout } from './offline/sync';
 import { STORAGE_KEYS } from '@ephorax/shared';
 import type { Session } from '@supabase/supabase-js';
@@ -79,47 +80,54 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const qc = useQueryClient();
 
   /** Carica profilo e stato MFA della sessione e sceglie sezione e M-01b. */
-  const enter = useCallback(async (s: Session) => {
-    // errore temporaneo del server (503 mentre PostgREST si ricollega, rete assente): si riprova qualche volta
-    // prima di trattare il profilo come mancante (T-15, TC-263)
-    // senza rete vale il profilo dell'ultima apertura (12: l'app si apre offline, T-17)
-    let p: unknown = null;
-    let loaded = false;
-    const offline = (await NetInfo.fetch().catch(() => null))?.isConnected === false;
-    for (let i = 0; i < (offline ? 0 : 6); i++) {
-      const r = await supabase.from('profiles').select('id, full_name, system_role, works_shifts, is_k9').eq('id', s.user.id).maybeSingle();
-      p = r.data;
-      if (!r.error) {
-        loaded = true;
-        break;
+  const enter = useCallback(
+    async (s: Session) => {
+      // errore temporaneo del server (503 mentre PostgREST si ricollega, rete assente): si riprova qualche volta
+      // prima di trattare il profilo come mancante (T-15, TC-263)
+      // senza rete vale il profilo dell'ultima apertura (12: l'app si apre offline, T-17)
+      let p: unknown = null;
+      let loaded = false;
+      const offline = (await NetInfo.fetch().catch(() => null))?.isConnected === false;
+      for (let i = 0; i < (offline ? 0 : 6); i++) {
+        const r = await supabase
+          .from('profiles')
+          .select('id, full_name, system_role, works_shifts, is_k9')
+          .eq('id', s.user.id)
+          .maybeSingle();
+        p = r.data;
+        if (!r.error) {
+          loaded = true;
+          break;
+        }
+        await new Promise((ok) => setTimeout(ok, 400 * (i + 1)));
       }
-      await new Promise((ok) => setTimeout(ok, 400 * (i + 1)));
-    }
-    const cacheKey = `profile:${s.user.id}`;
-    if (loaded && p) void kv.set(cacheKey, JSON.stringify(p));
-    if (!loaded) p = JSON.parse((await kv.get(cacheKey)) ?? 'null');
-    const prof = (p as Profile | null) ?? null;
-    // 12: Timbra (turno corrente e luogo) si legge già adesso e va in cache, per timbrare anche se la rete cade subito
-    if (prof?.works_shifts && loaded) {
-      await Promise.race([
-        qc.prefetchQuery({ queryKey: timbraKey(prof.id), queryFn: () => timbraQuery(prof.id) }),
-        new Promise((ok) => setTimeout(ok, 3000)),
-      ]);
-    }
-    const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-    const { data: factors } = await supabase.auth.mfa.listFactors();
-    const verified = aal?.currentLevel === 'aal2';
-    const factor = (factors?.totp ?? []).some((f) => f.status === 'verified');
-    setSession(s);
-    setProfile(prof);
-    setMfaVerified(verified);
-    setHasFactor(factor);
-    const admin = prof?.system_role === 'admin';
-    setSection(admin && verified ? 'admin' : 'operator');
-    setMfaPrompt(admin && !verified);
-    setPhase('signedIn');
-    writeLastOpen();
-  }, [qc]);
+      const cacheKey = `profile:${s.user.id}`;
+      if (loaded && p) void kv.set(cacheKey, JSON.stringify(p));
+      if (!loaded) p = JSON.parse((await kv.get(cacheKey)) ?? 'null');
+      const prof = (p as Profile | null) ?? null;
+      // 12: Timbra (turno corrente e luogo) si legge già adesso e va in cache, per timbrare anche se la rete cade subito
+      if (prof?.works_shifts && loaded) {
+        await Promise.race([
+          qc.prefetchQuery({ queryKey: timbraKey(prof.id), queryFn: () => timbraQuery(prof.id) }),
+          new Promise((ok) => setTimeout(ok, 3000)),
+        ]);
+      }
+      const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      const { data: factors } = await supabase.auth.mfa.listFactors();
+      const verified = aal?.currentLevel === 'aal2';
+      const factor = (factors?.totp ?? []).some((f) => f.status === 'verified');
+      setSession(s);
+      setProfile(prof);
+      setMfaVerified(verified);
+      setHasFactor(factor);
+      const admin = prof?.system_role === 'admin';
+      setSection(admin && verified ? 'admin' : 'operator');
+      setMfaPrompt(admin && !verified);
+      setPhase('signedIn');
+      writeLastOpen();
+    },
+    [qc],
+  );
 
   useEffect(() => {
     let alive = true;
@@ -183,9 +191,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       store: offlineStore(),
       clearCache: () => kv.clear(),
       deletePhotos: async () => undefined, // le foto in coda arrivano con le spese (T-20)
-      unregisterPushToken: async () => {
-        await supabase.rpc('unregister_push_token', {});
-      },
+      unregisterPushToken: () => unregisterPush(),
       signOut: async () => {
         await supabase.auth.signOut({ scope: 'local' });
       },
@@ -200,10 +206,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<AuthValue>(
     () => ({
-      phase, session, profile, notice, mfaVerified, hasFactor, mfaPrompt, section,
-      signIn, verifyMfa, dismissMfa: () => setMfaPrompt(false), chooseSection, signOut,
+      phase,
+      session,
+      profile,
+      notice,
+      mfaVerified,
+      hasFactor,
+      mfaPrompt,
+      section,
+      signIn,
+      verifyMfa,
+      dismissMfa: () => setMfaPrompt(false),
+      chooseSection,
+      signOut,
     }),
-    [phase, session, profile, notice, mfaVerified, hasFactor, mfaPrompt, section, signIn, verifyMfa, chooseSection, signOut],
+    [
+      phase,
+      session,
+      profile,
+      notice,
+      mfaVerified,
+      hasFactor,
+      mfaPrompt,
+      section,
+      signIn,
+      verifyMfa,
+      chooseSection,
+      signOut,
+    ],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
