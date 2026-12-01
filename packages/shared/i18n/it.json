@@ -735,6 +735,11 @@
       "tlTitle": "Chiudere il servizio?",
       "tlText": "Sei rimasto solo in servizio: il servizio finisce per tutti.",
       "tlConfirm": "Conferma: chiudi il servizio"
+    },
+    "overtime": {
+      "text": "Il turno doveva finire alle {{ora}}. Sono passate 4 ore. Hai finito?",
+      "end": "Termina ora",
+      "snooze": "Sto ancora lavorando"
     }
   },
   "servizio": {
@@ -789,7 +794,8 @@
     "fixField": "Arrivo reale",
     "fixSave": "Salva arrivo",
     "fixFuture": "L'arrivo non può essere nel futuro",
-    "fixBreak": "L'arrivo deve essere prima della prima pausa"
+    "fixBreak": "L'arrivo deve essere prima della prima pausa",
+    "overtime": "Servizio oltre la fine presunta di 4 ore. Chiudi il turno per chi ha finito."
   },
   "expenseCategory": {
     "fuel": "Carburante",
