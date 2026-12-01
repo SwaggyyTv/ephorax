@@ -3,7 +3,7 @@
 // o "Posizione non disponibile", Apri in Mappe (D-25), Chiama {nome}, Chiama 112, Gestito (admin e TL del turno, non sul
 // proprio) con la conferma → resolve_sos. Gestito: card grigia "Gestito da {nome} alle {ora}". Realtime su sos_events.
 // T-33, TC-71.
-import { errorText, formatTime } from '@ephorax/shared';
+import { TID, errorText, formatTime } from '@ephorax/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -163,7 +163,7 @@ export default function SosScreen() {
       {err ? <T color={c.bad}>{err}</T> : null}
       <Sheet visible={asking} title={t('sos.button')} cancelLabel={t('common.cancel')} onClose={() => setAsking(false)}>
         <T>{t('sos.confirm')}</T>
-        <Button label={t('sos.resolve')} disabled={busy} onPress={() => void resolve()} />
+        <Button testID={TID.sosResolveConfirm} label={t('sos.resolve')} disabled={busy} onPress={() => void resolve()} />
       </Sheet>
     </Screen>
   );

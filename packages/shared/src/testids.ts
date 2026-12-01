@@ -21,6 +21,7 @@ export const TID = {
   notificationsOffBox: 'notifications-off-box',
   sosButton: 'sos-button',
   sosRing: 'sos-ring',
+  sosResolveConfirm: 'sos-resolve-confirm', // M-22b conferma nel foglio Gestito
   // Servizio (M-09…M-12)
   serviceCount: 'service-count',
   toHandleBadge: 'to-handle-badge',

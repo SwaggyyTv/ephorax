@@ -90,11 +90,13 @@ export function Button({
   onPress,
   kind = 'primary',
   disabled,
+  testID,
 }: {
   label: string;
   onPress?: () => void;
   kind?: ButtonKind;
   disabled?: boolean;
+  testID?: string;
 }) {
   const { c } = useTheme();
   const bg =
@@ -110,6 +112,7 @@ export function Button({
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}
+      testID={testID}
       style={({ pressed }) => ({
         height: h,
         borderRadius: h / 2,
