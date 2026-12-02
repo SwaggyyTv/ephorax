@@ -52,7 +52,8 @@ test('TC-330 [T-17] PWA: la coda resta dopo la ricarica; "Apri l\'app quando tor
   exec(`delete from shift_assignments where profile_id = '${uid('Davide Ricci')}' and shift_id = '${shiftId('VIP-A', '2026-11-26')}'`);
   await context.setOffline(false);
   const box = page.getByTestId(TID.failedOpsBox);
-  await expect(box).toContainText(/Una timbratura non è stata accettata: .+\. Avvisa il team leader\./, { timeout: 30_000 });
+  // attesa: senza l'evento di rete il sincronizzatore riparte al controllo dei 30 s (12 Coda locale, regola 3), più l'invio
+  await expect(box).toContainText(/Una timbratura non è stata accettata: .+\. Avvisa il team leader\./, { timeout: 45_000 });
   await box.getByRole('button', { name: t('Ho capito') }).click();
   await expect(box).toHaveCount(0);
   await expect(page.getByTestId(TID.queueBadge)).toHaveCount(0);

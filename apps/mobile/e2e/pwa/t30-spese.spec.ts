@@ -120,8 +120,10 @@ test('TC-390 [T-30] spesa offline con foto il 30/11 alle 23:50, rete l\'1/12: fi
   await goTab(page, 'Spese');
   // attesa: i progetti recenti arrivano prima di togliere la rete (si caricano all'apertura della scheda)
   await page.waitForLoadState('networkidle');
-  await context.setOffline(true);
   const d = await newExpense(page);
+  // attesa: il progetto VIP-A è fra le opzioni prima di togliere la rete
+  await expect(d.getByLabel(t('Progetto')).locator('option', { hasText: 'VIP-A' })).toHaveCount(1);
+  await context.setOffline(true);
   await d.getByPlaceholder('0,00 €').fill('8,50');
   await d.getByLabel(t('Progetto')).selectOption({ label: 'VIP-A' });
   await d.getByRole('button', { name: t('Pasti') }).click();
@@ -130,7 +132,7 @@ test('TC-390 [T-30] spesa offline con foto il 30/11 alle 23:50, rete l\'1/12: fi
   await setNow('2026-12-01 00:10', page);
   await context.setOffline(false);
   await expect
-    .poll(() => sql<{ m: string; p: string }>(`select r.period_month::text m, e.receipt_path p from expenses e join expense_reports r on r.id = e.report_id where e.profile_id = '${uid('Luca Testa')}' and e.amount_cents = 850`), { timeout: 30_000 })
+    .poll(() => sql<{ m: string; p: string }>(`select r.period_month::text m, e.receipt_path p from expenses e join expense_reports r on r.id = e.report_id where e.profile_id = '${uid('Luca Testa')}' and e.amount_cents = 850`), { timeout: 45_000 }) // attesa: controllo dei 30 s della coda (12, regola 3) più l'invio
     .toEqual([expect.objectContaining({ m: '2026-11-01' })]);
   const path = sql<{ p: string }>(`select receipt_path p from expenses where profile_id = '${uid('Luca Testa')}' and amount_cents = 850`)[0]!.p;
   expect(sql(`select 1 from storage.objects where bucket_id = 'receipts' and name = '${path}'`)).toHaveLength(1);
