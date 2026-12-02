@@ -127,10 +127,26 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
     const every = setInterval(() => {
       if (queued.length) void runRef.current();
     }, 30_000);
+    // PWA: anche l'evento `online` del browser (in Safari/WebKit NetInfo non sempre lo segnala), così la coda parte
+    // appena torna la rete e non al controllo dei 30 s (12 Coda locale, regola 3; TC-330)
+    const web = Platform.OS === 'web' && typeof window !== 'undefined';
+    const onOnline = () => {
+      setOnline(true);
+      void runRef.current();
+    };
+    const onOffline = () => setOnline(false);
+    if (web) {
+      window.addEventListener('online', onOnline);
+      window.addEventListener('offline', onOffline);
+    }
     return () => {
       off();
       app.remove();
       clearInterval(every);
+      if (web) {
+        window.removeEventListener('online', onOnline);
+        window.removeEventListener('offline', onOffline);
+      }
     };
   }, [queued.length]);
 

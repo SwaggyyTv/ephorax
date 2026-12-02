@@ -402,6 +402,9 @@ export default function Timbra() {
       {off.queued.length ? (
         <View
           testID={TID.queueBadge}
+          // Android: un elemento solo con il testo, così TalkBack (e Maestro, TC-62) leggono id e testo insieme
+          accessible={Platform.OS !== 'web'}
+          accessibilityLabel={Platform.OS === 'web' ? undefined : queuedText}
           style={{ backgroundColor: c['warn-soft'], borderRadius: radius.card, padding: 14 }}
         >
           <T v="footnote" color={c.warn}>
