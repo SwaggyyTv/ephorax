@@ -74,7 +74,12 @@ jobs:
           node scripts/test-gate.mjs --layer pwa
       # diagnosi: la pagina (albero accessibile) di ogni test e2e fallito, nel log
       - if: failure() && steps.need.outputs.e2e == 'true'
-        run: find apps -path '*/test-results/*' -name error-context.md -exec sh -c 'echo "== $1"; head -n 120 "$1"' _ {} \; || true
+        run: |
+          ls -la apps/mobile/test-results apps/admin/test-results 2>&1 | head -20 || true
+          find apps -path '*test-results*' -name 'error-context.md' -exec sh -c 'echo "== $1"; head -n 120 "$1"' _ {} \; || true
+      - if: failure() && steps.need.outputs.e2e == 'true'
+        uses: actions/upload-artifact@v5
+        with: { name: e2e-results, path: 'apps/*/test-results', retention-days: 3, if-no-files-found: ignore }
       # TC-404: ripristino di prova (dal T-31b in poi, quando il workflow lo include)
       - if: steps.need.outputs.db == 'true' && hashFiles('supabase/scripts/restore-check.sh') != ''
         run: bash supabase/scripts/restore-check.sh
