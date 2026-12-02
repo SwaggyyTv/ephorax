@@ -5,6 +5,7 @@
 **Aggiornato:** 2026-12-01
 
 ## Ultimo passo fatto
+- T-35 (01/12, ramo `t-35` da `t-34`): export dei dati di una persona (TC-416) verde; conservazione già verde (t35-retention). Merge in main fatto il 01/12 per t-20…t-31b (CI di main avviata, run 46725512187).
 - T-34 (01/12, ramo `t-34` da `t-33`): verdi in locale TC-413 (×3), TC-414 (×3), TC-415 (×2) e di nuovo t15, t21, t31-approva, t32, t33. La lista manuale di 13 è in PER-ANDREA (serve Andrea con i telefoni). D-66.
 - T-33 (01/12, ramo `t-33` da `t-32`): SOS. Verdi in locale: t33-sos DB (TC-117, TC-410, TC-411), e2e TC-69, TC-71, TC-412, e di nuovo t06, t16, t17 (card SOS su Timbra e Altro). D-65.
 - T-32 (01/12, ramo `t-32` da `t-31b`): chat. Verdi in locale: t32-chat (TC-406…408), t03-rls-tables (TC-56), t21-swap (TC-101), t24-push, e2e TC-409, unit, lint, typecheck. D-64.
@@ -23,7 +24,7 @@
 - Controllare il risultato dei job (`gh run view --json jobs`), non l'uscita di `gh run watch`.
 
 ## Prossimo passo
-CI: Maestro rilanciato su t-31 (46707701669) e t-31b (46712055762); t-32 (46718466079); t-33. Se verdi: merge in main in ordine t-20…t-26, t-30, t-31, t-31b, t-32, t-33, t-34 e ticket-fatti. Se TC-61 cade ancora: guardarlo. Poi T-35 (conservazione e privacy).
+CI: Maestro rilanciato su t-31 (46707701669) e t-31b (46712055762); t-32 (46718466079); t-33. Se verdi: merge in main di t-32, t-33, t-34, t-35 e ticket-fatti (t-20…t-31b già in main). Se TC-61 cade ancora: guardarlo. Poi T-36 (distribuzione: serve Andrea per i progetti e gli accessi di produzione).
 
 ## Ambiente (provato il 2026-11-27, PC Windows 11 di Andrea, F:\Ephorax)
 | Cosa | Esito |
