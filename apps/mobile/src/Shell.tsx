@@ -18,7 +18,11 @@ export function Shell() {
   const router = useRouter();
   const path = usePathname();
   const cur = useCurrent(section === 'operator' ? profile?.id : undefined);
-  const ready = section === 'admin' || cur.isSuccess || cur.isError;
+  // pronto una volta, pronto per sempre: se il navigatore (Slot) si smonta mentre i dati si ricaricano, al rimontaggio
+  // expo-router riparte da "/" (pagina vuota) e si perde la scheda aperta (TC-330, ritorno della rete sulla PWA)
+  const wasReady = useRef(false);
+  if (section === 'admin' || cur.isSuccess || cur.isError) wasReady.current = true;
+  const ready = wasReady.current;
   const nav = { section, isTeamLeader: cur.data?.isTeamLeader ?? false, hasOpenEntry: cur.data?.hasOpenEntry ?? false };
   const tabs = tabsFor(nav);
   // badge della scheda Servizio: "da gestire" (08 M-09; T-19), stessi dati della scheda
@@ -39,6 +43,10 @@ export function Shell() {
     if (first && path !== '/' && path !== '') return;
     router.replace(`/${startTab(nav)}`);
   }, [ready, section]);
+  // "/" non ha una pagina: se ci si arriva dopo l'apertura, si va alla scheda di apertura
+  useEffect(() => {
+    if (ready && opened.current !== null && (path === '/' || path === '')) router.replace(`/${startTab(nav)}`);
+  }, [ready, path]);
   // T-24 (11): token push del profilo all'accesso; il tocco su una notifica apre il suo percorso
   useEffect(() => {
     if (!profile?.id) return;
