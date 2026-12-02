@@ -16,7 +16,11 @@ export interface Leave {
 const COLS = 'id, profile_id, start_date, end_date, note, status, cancelled_by, cancel_reason';
 
 export async function loadMyLeaves(me: string): Promise<Leave[]> {
-  const { data, error } = await supabase.from('leave_requests').select(COLS).eq('profile_id', me).order('start_date', { ascending: false });
+  const { data, error } = await supabase
+    .from('leave_requests')
+    .select(COLS)
+    .eq('profile_id', me)
+    .order('start_date', { ascending: false });
   if (error) throw error;
   return data as Leave[];
 }
@@ -41,7 +45,10 @@ export async function loadPendingLeaves(): Promise<(Leave & { shifts: number })[
   const day = (iso: string) => new Date(iso).toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' });
   return rows.map((r) => ({
     ...r,
-    shifts: assigns.filter((x) => x.profile_id === r.profile_id && day(x.shift.starts_at) >= r.start_date && day(x.shift.starts_at) <= r.end_date).length,
+    shifts: assigns.filter(
+      (x) =>
+        x.profile_id === r.profile_id && day(x.shift.starts_at) >= r.start_date && day(x.shift.starts_at) <= r.end_date,
+    ).length,
   }));
 }
 

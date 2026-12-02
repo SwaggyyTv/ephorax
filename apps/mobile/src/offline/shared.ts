@@ -29,7 +29,8 @@ export async function callQueued(name: QueuedRpc, params: Record<string, unknown
       return { kind: 'business', code: error.message, detail };
     }
     // JWT scaduto o non valido: supabase-js rinnova il token, si ritenta (12 regola 5)
-    if (status === 401 || error.code === 'PGRST301' || error.code === 'PGRST303') return { kind: 'business', code: 'NOT_AUTHENTICATED' };
+    if (status === 401 || error.code === 'PGRST301' || error.code === 'PGRST303')
+      return { kind: 'business', code: 'NOT_AUTHENTICATED' };
     return { kind: 'server', status };
   }
   const body = data as { ok?: boolean; error?: string; data?: unknown } | null;
@@ -45,7 +46,10 @@ export async function uploadQueued(row: OutboxRow): Promise<RpcOutcome> {
   try {
     res = await supabase.storage
       .from('receipts')
-      .upload(path, receiptBody({ bytes: row.file_bytes ?? undefined, base64 }), { upsert: false, contentType: 'image/jpeg' });
+      .upload(path, receiptBody({ bytes: row.file_bytes ?? undefined, base64 }), {
+        upsert: false,
+        contentType: 'image/jpeg',
+      });
   } catch {
     return { kind: 'network' };
   }

@@ -16,7 +16,9 @@ import { monthName } from '../src/spese/data';
 import { loadExpenseQueue, sentDay } from '../src/spese/decide';
 import { supabase } from '../src/supabase';
 import { useTheme } from '../src/theme';
+import { DecisionDetail } from '../src/spese/DecisionDetail';
 import { Button, Card, Screen, T, Toast } from '../src/ui';
+import { Split, useTablet } from '../src/ui/Split';
 
 export default function Approva() {
   const { t } = useTranslation();
@@ -26,7 +28,11 @@ export default function Approva() {
   const router = useRouter();
   const me = profile?.id ?? '';
   const q = useQuery({ queryKey: ['approve-leaves'], queryFn: loadPendingLeaves });
-  const ex = useQuery({ queryKey: ['approve-expenses', me], enabled: !!me, queryFn: () => loadExpenseQueue(me, new Date()) });
+  const ex = useQuery({
+    queryKey: ['approve-expenses', me],
+    enabled: !!me,
+    queryFn: () => loadExpenseQueue(me, new Date()),
+  });
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -54,12 +60,20 @@ export default function Approva() {
   const sent = ex.data?.sent ?? [];
   const drafts = ex.data?.drafts ?? [];
   const empty = q.isSuccess && ex.isSuccess && !leaves.length && !sent.length && !drafts.length;
-  return (
+  // 10 Tablet: il dettaglio della nota si apre a destra della lista
+  const tablet = useTablet();
+  const [open, setOpen] = useState<string | null>(null);
+  const list = (
     <Screen title={t('leave.approveTitle')}>
       {leaves.map((l) => {
         const name = l.profile?.full_name ?? '';
         return (
-          <View key={l.id} role="article" aria-label={t('leave.card', { nome: name })} style={{ backgroundColor: c.surface, borderRadius: radius.card, padding: 16, gap: 6 }}>
+          <View
+            key={l.id}
+            role="article"
+            aria-label={t('leave.card', { nome: name })}
+            style={{ backgroundColor: c.surface, borderRadius: radius.card, padding: 16, gap: 6 }}
+          >
             <T v="headline">{t('leave.card', { nome: name })}</T>
             <T>{t('leave.period', { dal: dm(l.start_date), al: dm(l.end_date) })}</T>
             {l.note ? (
@@ -79,7 +93,12 @@ export default function Approva() {
                   <Button label={t('leave.approve')} disabled={busy === l.id} onPress={() => void decide(l.id, true)} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Button kind="secondary" label={t('leave.reject')} disabled={busy === l.id} onPress={() => void decide(l.id, false)} />
+                  <Button
+                    kind="secondary"
+                    label={t('leave.reject')}
+                    disabled={busy === l.id}
+                    onPress={() => void decide(l.id, false)}
+                  />
                 </View>
               </View>
             ) : (
@@ -91,7 +110,12 @@ export default function Approva() {
         );
       })}
       {sent.map((r) => (
-        <View key={r.id} role="article" aria-label={t('spese.decide.card', { nome: r.name })} style={{ backgroundColor: c.surface, borderRadius: radius.card, padding: 16, gap: 6 }}>
+        <View
+          key={r.id}
+          role="article"
+          aria-label={t('spese.decide.card', { nome: r.name })}
+          style={{ backgroundColor: c.surface, borderRadius: radius.card, padding: 16, gap: 6 }}
+        >
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
             <T v="headline" style={{ flex: 1 }}>
               {t('spese.decide.card', { nome: r.name })}
@@ -102,18 +126,32 @@ export default function Approva() {
             {t('spese.decide.cardMeta', { mese: monthName(r.period_month), n: r.count, data: sentDay(r.sent_at) })}
           </T>
           <View style={{ alignSelf: 'flex-start' }}>
-            <Button kind="link" label={t('spese.decide.open')} onPress={() => router.push(`/nota-spese?id=${r.id}`)} />
+            <Button
+              kind="link"
+              label={t('spese.decide.open')}
+              onPress={() => (tablet ? setOpen(r.id) : router.push(`/nota-spese?id=${r.id}`))}
+            />
           </View>
         </View>
       ))}
       {drafts.map((r) => (
-        <View key={r.id} role="article" aria-label={t('spese.decide.notSent', { nome: r.name })} style={{ backgroundColor: c.surface, borderRadius: radius.card, padding: 16, gap: 6 }}>
+        <View
+          key={r.id}
+          role="article"
+          aria-label={t('spese.decide.notSent', { nome: r.name })}
+          style={{ backgroundColor: c.surface, borderRadius: radius.card, padding: 16, gap: 6 }}
+        >
           <T v="headline">{t('spese.decide.notSent', { nome: r.name })}</T>
           <T v="footnote" muted>
             {t('spese.decide.draftCount', { n: r.count })}
           </T>
           <View style={{ alignSelf: 'flex-start' }}>
-            <Button kind="secondary" label={t('spese.decide.nudge')} disabled={busy === r.id} onPress={() => void nudge(r.id)} />
+            <Button
+              kind="secondary"
+              label={t('spese.decide.nudge')}
+              disabled={busy === r.id}
+              onPress={() => void nudge(r.id)}
+            />
           </View>
         </View>
       ))}
@@ -131,5 +169,25 @@ export default function Approva() {
       ) : null}
       <Toast text={toast} onHide={() => setToast(null)} />
     </Screen>
+  );
+  return tablet ? (
+    <Split
+      list={list}
+      detail={
+        open ? (
+          <DecisionDetail
+            key={open}
+            id={open}
+            embedded
+            onDone={() => {
+              setOpen(null);
+              void qc.invalidateQueries({ queryKey: ['approve-expenses'] });
+            }}
+          />
+        ) : null
+      }
+    />
+  ) : (
+    list
   );
 }

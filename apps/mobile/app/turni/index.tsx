@@ -10,9 +10,11 @@ import { Pressable, View } from 'react-native';
 import { useAuth } from '../../src/auth';
 import { Bell } from '../../src/notifiche/Bell';
 import { loadUpcoming, type Shift, type ShiftData } from '../../src/turni/data';
+import { ShiftDetail } from '../../src/turni/ShiftDetail';
 import { SwapBoxes } from '../../src/turni/Swap';
 import { useTheme } from '../../src/theme';
 import { Card, Chip, Screen, T, Toast } from '../../src/ui';
+import { Split, useTablet } from '../../src/ui/Split';
 
 const hm = (iso: string) => formatRome(new Date(iso), 'HH:mm');
 const first = (name: string) => name.split(' ')[0] ?? name;
@@ -92,13 +94,22 @@ export default function Turni() {
     (l) => l.profile_id === me && l.end_date >= today && l.status !== 'cancelled',
   );
   const [toast, setToast] = useState<string | null>(null);
-  return (
+  // 10 Tablet: la scheda si apre a destra della lista
+  const tablet = useTablet();
+  const [open, setOpen] = useState<string | null>(null);
+  const list = (
     <Screen title={t('screens.turni.title')} right={<Bell />}>
       <SwapBoxes me={me} onToast={setToast} />
       {data && !mine.length && !leaves.length ? <T muted>{t('turni.empty')}</T> : null}
       {data
         ? mine.map((s) => (
-            <ShiftCard key={s.id} s={s} data={data} me={me} onPress={() => router.push(`/turni/${s.id}`)} />
+            <ShiftCard
+              key={s.id}
+              s={s}
+              data={data}
+              me={me}
+              onPress={() => (tablet ? setOpen(s.id) : router.push(`/turni/${s.id}`))}
+            />
           ))
         : null}
       {leaves.map((l) => (
@@ -122,4 +133,5 @@ export default function Turni() {
       <Toast text={toast} onHide={() => setToast(null)} />
     </Screen>
   );
+  return tablet ? <Split list={list} detail={open ? <ShiftDetail key={open} id={open} embedded /> : null} /> : list;
 }

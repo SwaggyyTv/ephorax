@@ -39,18 +39,23 @@ const native: Geo = {
     void Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High, mayShowUserSettingsDialog: false })
       .then((l) => on(toFix(l)))
       .catch((e: unknown) => console.warn('[geo] getCurrentPosition', String(e)));
-    const sub = await Location.watchPositionAsync({ accuracy: Location.Accuracy.High, mayShowUserSettingsDialog: false, distanceInterval: 5 }, (l) => on(toFix(l)));
+    const sub = await Location.watchPositionAsync(
+      { accuracy: Location.Accuracy.High, mayShowUserSettingsDialog: false, distanceInterval: 5 },
+      (l) => on(toFix(l)),
+    );
     return { stop: () => sub.remove() };
   },
   current: (timeoutMs) =>
     Promise.race([
-      Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High, mayShowUserSettingsDialog: false }).then((l) => ({
-        lat: l.coords.latitude,
-        lng: l.coords.longitude,
-        accuracy: l.coords.accuracy ?? 0,
-        timestamp: l.timestamp,
-        mocked: l.mocked ?? false,
-      })),
+      Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High, mayShowUserSettingsDialog: false }).then(
+        (l) => ({
+          lat: l.coords.latitude,
+          lng: l.coords.longitude,
+          accuracy: l.coords.accuracy ?? 0,
+          timestamp: l.timestamp,
+          mocked: l.mocked ?? false,
+        }),
+      ),
       new Promise<never>((_, no) => setTimeout(() => no(new Error('timeout')), timeoutMs)),
     ]),
 };
@@ -63,15 +68,24 @@ type WebGeo = {
 };
 const webGeo = () => (globalThis as { navigator?: { geolocation?: WebGeo } }).navigator?.geolocation;
 // l'ora della lettura è quella del telefono quando arriva (Date.now), così "recente" usa lo stesso orologio
-const webFix = (p: WebPos): Fix => ({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy ?? 0, timestamp: Date.now() });
+const webFix = (p: WebPos): Fix => ({
+  lat: p.coords.latitude,
+  lng: p.coords.longitude,
+  accuracy: p.coords.accuracy ?? 0,
+  timestamp: Date.now(),
+});
 // timeout con un timer nostro: l'opzione `timeout` della Geolocation API scade subito con l'orologio fermo dei test
-const withTimeout = <T,>(pr: Promise<T>, ms: number, onTimeout: () => T | Promise<T>) =>
+const withTimeout = <T>(pr: Promise<T>, ms: number, onTimeout: () => T | Promise<T>) =>
   Promise.race([pr, new Promise<T>((done) => setTimeout(() => done(onTimeout()), ms))]);
 const once = (o: object) =>
   new Promise<Fix>((ok, ko) => {
     const g = webGeo();
     if (!g) return ko(new Error('no geolocation'));
-    g.getCurrentPosition((p) => ok(webFix(p)), (e) => ko(Object.assign(new Error('geo'), { code: e.code })), o);
+    g.getCurrentPosition(
+      (p) => ok(webFix(p)),
+      (e) => ko(Object.assign(new Error('geo'), { code: e.code })),
+      o,
+    );
   });
 const web: Geo = {
   permission: () =>
@@ -89,7 +103,11 @@ const web: Geo = {
     if (!g) return { stop() {} };
     // WebKit non ripete con watchPosition una posizione appena letta: prima una lettura, poi i cambi
     void once({ enableHighAccuracy: true, maximumAge: 15_000 }).then(on, () => {});
-    const id = g.watchPosition((p) => on(webFix(p)), () => {}, { enableHighAccuracy: true });
+    const id = g.watchPosition(
+      (p) => on(webFix(p)),
+      () => {},
+      { enableHighAccuracy: true },
+    );
     return { stop: () => g.clearWatch(id) };
   },
   current: (timeoutMs) =>

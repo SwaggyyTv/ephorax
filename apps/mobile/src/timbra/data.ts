@@ -56,9 +56,15 @@ export async function loadTimbra(me: string): Promise<TimbraData> {
       .eq('profile_id', me)
       .is('shifts.deleted_at', null)
       .gt('shifts.starts_at', new Date().toISOString());
-    const rows = ((data ?? []) as unknown as { shifts: { starts_at: string; project: { code_name: string } } }[]).map((r) => r.shifts);
+    const rows = ((data ?? []) as unknown as { shifts: { starts_at: string; project: { code_name: string } } }[]).map(
+      (r) => r.shifts,
+    );
     rows.sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
-    return { shift: null, entry: null, next: rows[0] ? { project: rows[0].project.code_name, starts_at: rows[0].starts_at } : null };
+    return {
+      shift: null,
+      entry: null,
+      next: rows[0] ? { project: rows[0].project.code_name, starts_at: rows[0].starts_at } : null,
+    };
   }
   const [s, e, d, o] = await Promise.all([
     supabase

@@ -8,7 +8,9 @@ describe('T-15 mapsUrl', () => {
   test('TC-311 [T-15] PWA (web, iPhone) → Apple Mappe con le coordinate', () => {
     const u = new URL(mapsUrl(VILLA, 'web'));
     expect(u.hostname).toBe('maps.apple.com');
-    expect(u.searchParams.get('ll') ?? u.searchParams.get('q') ?? u.searchParams.get('daddr')).toContain('45.4642,9.19');
+    expect(u.searchParams.get('ll') ?? u.searchParams.get('q') ?? u.searchParams.get('daddr')).toContain(
+      '45.4642,9.19',
+    );
   });
 
   test('TC-311 [T-15] iOS → Apple Mappe', () => {

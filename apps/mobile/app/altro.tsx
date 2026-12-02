@@ -27,7 +27,9 @@ export default function Altro() {
     <Screen title={t('tabs.altro')}>
       {admin && profile?.works_shifts ? (
         <Card>
-          <T v="section" muted>{t('more.section')}</T>
+          <T v="section" muted>
+            {t('more.section')}
+          </T>
           <Segmented
             options={[
               { value: 'admin', label: t('more.admin') },
@@ -36,17 +38,29 @@ export default function Altro() {
             value={section}
             onChange={chooseSection}
           />
-          <T v="footnote" muted>{t('more.sectionHint')}</T>
+          <T v="footnote" muted>
+            {t('more.sectionHint')}
+          </T>
         </Card>
       ) : null}
       <GroupedList
         rows={[
-          ...(section === 'admin' ? [{ key: 'operatori', label: t('screens.operatori.title'), onPress: () => router.push('/operatori') }] : []),
+          ...(section === 'admin'
+            ? [{ key: 'operatori', label: t('screens.operatori.title'), onPress: () => router.push('/operatori') }]
+            : []),
           // M-19 Chiedi ferie: chi lavora sui turni, in sezione operatore (R-50, T-20)
-          ...(section === 'operator' && profile?.works_shifts ? [{ key: 'ferie', label: t('more.leave'), onPress: () => router.push('/ferie') }] : []),
+          ...(section === 'operator' && profile?.works_shifts
+            ? [{ key: 'ferie', label: t('more.leave'), onPress: () => router.push('/ferie') }]
+            : []),
           // M-13 dal menu: TL del turno corrente o sezione admin, che non hanno la scheda Spese (08 Navigazione, T-30)
-          ...(section === 'admin' || cur.data?.isTeamLeader ? [{ key: 'spese', label: t('more.myReport'), onPress: () => router.push('/spese') }] : []),
-          { key: 'certificazioni', label: t('screens.certificazioni.title'), onPress: () => router.push('/certificazioni') },
+          ...(section === 'admin' || cur.data?.isTeamLeader
+            ? [{ key: 'spese', label: t('more.myReport'), onPress: () => router.push('/spese') }]
+            : []),
+          {
+            key: 'certificazioni',
+            label: t('screens.certificazioni.title'),
+            onPress: () => router.push('/certificazioni'),
+          },
         ]}
       />
       {/* M-18: card SOS (R-85, T-33) */}
@@ -59,7 +73,10 @@ export default function Altro() {
           <Button kind="danger" label={t('more.logoutAnyway')} onPress={() => void signOut()} />
         </View>
       </Sheet>
-      <T v="footnote" muted>{`${t('more.footer', { name: profile?.full_name ?? '', role })} · ${Constants.expoConfig?.version ?? ''}`}</T>
+      <T
+        v="footnote"
+        muted
+      >{`${t('more.footer', { name: profile?.full_name ?? '', role })} · ${Constants.expoConfig?.version ?? ''}`}</T>
     </Screen>
   );
 }

@@ -18,7 +18,8 @@ const done = (tx: IDBTransaction) =>
     tx.onabort = () => ko(tx.error);
   });
 
-const byCreated = (a: OutboxRow, b: OutboxRow) => a.created_at - b.created_at || (a.client_op_id < b.client_op_id ? -1 : 1);
+const byCreated = (a: OutboxRow, b: OutboxRow) =>
+  a.created_at - b.created_at || (a.client_op_id < b.client_op_id ? -1 : 1);
 
 export function createIdbStore(idb: IDBFactory, dbName = 'ephorax-offline'): OfflineStore {
   let opened: Promise<IDBDatabase> | null = null;
@@ -76,7 +77,11 @@ export function createIdbStore(idb: IDBFactory, dbName = 'ephorax-offline'): Off
 export function createMemoryStore(): OfflineStore {
   const outbox = new Map<string, OutboxRow>();
   const failed = new Map<string, FailedOp>();
-  const list = async (profileId: string) => [...outbox.values()].filter((r) => r.profile_id === profileId).map((r) => ({ ...r })).sort(byCreated);
+  const list = async (profileId: string) =>
+    [...outbox.values()]
+      .filter((r) => r.profile_id === profileId)
+      .map((r) => ({ ...r }))
+      .sort(byCreated);
   return {
     put: async (row) => void outbox.set(row.client_op_id, { ...row }),
     list,

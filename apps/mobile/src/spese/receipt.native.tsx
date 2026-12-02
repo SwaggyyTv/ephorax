@@ -8,7 +8,9 @@ import type { Receipt } from './receipt-body';
 export type { Receipt } from './receipt-body';
 
 async function pick(gallery: boolean): Promise<Receipt | null> {
-  const perm = gallery ? await ImagePicker.requestMediaLibraryPermissionsAsync() : await ImagePicker.requestCameraPermissionsAsync();
+  const perm = gallery
+    ? await ImagePicker.requestMediaLibraryPermissionsAsync()
+    : await ImagePicker.requestCameraPermissionsAsync();
   if (!perm.granted && !gallery) return pick(true);
   const res = gallery
     ? await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 })
@@ -16,11 +18,15 @@ async function pick(gallery: boolean): Promise<Receipt | null> {
   const a = res.canceled ? null : res.assets[0];
   if (!a) return null;
   const s = compressReceipt({ width: a.width, height: a.height });
-  const out = await manipulateAsync(a.uri, s.width !== a.width ? [{ resize: { width: s.width, height: s.height } }] : [], {
-    compress: s.quality,
-    format: SaveFormat.JPEG,
-    base64: true,
-  });
+  const out = await manipulateAsync(
+    a.uri,
+    s.width !== a.width ? [{ resize: { width: s.width, height: s.height } }] : [],
+    {
+      compress: s.quality,
+      format: SaveFormat.JPEG,
+      base64: true,
+    },
+  );
   return { uri: out.uri, base64: out.base64 };
 }
 

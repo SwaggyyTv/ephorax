@@ -53,10 +53,31 @@ export default function SchedaOperatore() {
       {p ? (
         <>
           <Card>
-            <T v="footnote" muted>{t('admin.operatori.name')}</T>
-            <Field label={t('admin.operatori.name')} value={name} onChangeText={setName} onBlur={() => name.trim() && name.trim() !== p.full_name && void save(() => savePerson(p.id, { full_name: name.trim() }))} />
-            <T v="footnote" muted>{t('admin.operatori.phone')}</T>
-            <Field label={t('admin.operatori.phone')} value={phone} keyboardType="phone-pad" onChangeText={setPhone} onBlur={() => phone.trim() !== (p.phone ?? '') && void save(() => savePerson(p.id, { phone: phone.trim() || null }))} />
+            <T v="footnote" muted>
+              {t('admin.operatori.name')}
+            </T>
+            <Field
+              label={t('admin.operatori.name')}
+              value={name}
+              onChangeText={setName}
+              onBlur={() =>
+                name.trim() &&
+                name.trim() !== p.full_name &&
+                void save(() => savePerson(p.id, { full_name: name.trim() }))
+              }
+            />
+            <T v="footnote" muted>
+              {t('admin.operatori.phone')}
+            </T>
+            <Field
+              label={t('admin.operatori.phone')}
+              value={phone}
+              keyboardType="phone-pad"
+              onChangeText={setPhone}
+              onBlur={() =>
+                phone.trim() !== (p.phone ?? '') && void save(() => savePerson(p.id, { phone: phone.trim() || null }))
+              }
+            />
             {admin ? (
               <Pressable
                 role="switch"
@@ -64,15 +85,34 @@ export default function SchedaOperatore() {
                 aria-checked={p.active}
                 disabled={self}
                 onPress={() => void save(() => setActive(p.id, !p.active))}
-                style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, opacity: self ? 0.5 : 1 }}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  minHeight: 44,
+                  opacity: self ? 0.5 : 1,
+                }}
               >
                 <T>{t('admin.operatori.active')}</T>
-                <View style={{ width: 51, height: 31, borderRadius: 16, padding: 2, backgroundColor: p.active ? c.ok : c['surface-2'], alignItems: p.active ? 'flex-end' : 'flex-start' }}>
+                <View
+                  style={{
+                    width: 51,
+                    height: 31,
+                    borderRadius: 16,
+                    padding: 2,
+                    backgroundColor: p.active ? c.ok : c['surface-2'],
+                    alignItems: p.active ? 'flex-end' : 'flex-start',
+                  }}
+                >
                   <View style={{ width: 27, height: 27, borderRadius: 14, backgroundColor: c.surface }} />
                 </View>
               </Pressable>
             ) : null}
-            {admin && self ? <T v="footnote" muted>{t('admin.operatori.lastAdmin')}</T> : null}
+            {admin && self ? (
+              <T v="footnote" muted>
+                {t('admin.operatori.lastAdmin')}
+              </T>
+            ) : null}
           </Card>
           {p.certs.map((x) => {
             const label = x.type?.label_it ?? x.cert_code;
@@ -81,7 +121,11 @@ export default function SchedaOperatore() {
               <Card key={x.cert_code}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <T v="headline">{label}</T>
-                  {st === 'expired' ? <Chip label={t('screens.certificazioni.expired')} tone="bad" /> : st === 'expiring' ? <Chip label={t('screens.certificazioni.expiring')} tone="warn" /> : null}
+                  {st === 'expired' ? (
+                    <Chip label={t('screens.certificazioni.expired')} tone="bad" />
+                  ) : st === 'expiring' ? (
+                    <Chip label={t('screens.certificazioni.expiring')} tone="warn" />
+                  ) : null}
                 </View>
                 {x.expires_on ? (
                   <Field
@@ -90,7 +134,8 @@ export default function SchedaOperatore() {
                     onChangeText={(v) => setDates((d) => ({ ...d, [x.cert_code]: v }))}
                     onBlur={() => {
                       const v = dates[x.cert_code] ?? '';
-                      if (/^\d{4}-\d{2}-\d{2}$/.test(v) && v !== x.expires_on) void save(() => saveCertExpiry(p.id, x.cert_code, v));
+                      if (/^\d{4}-\d{2}-\d{2}$/.test(v) && v !== x.expires_on)
+                        void save(() => saveCertExpiry(p.id, x.cert_code, v));
                     }}
                   />
                 ) : (

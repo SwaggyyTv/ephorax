@@ -34,7 +34,9 @@ export default function Operatori() {
               {!p.active ? <Chip label={t('admin.operatori.inactive')} /> : null}
               {p.is_k9 ? <Chip label={t('admin.operatori.k9')} /> : null}
             </View>
-            <T muted>{dog ? t('screens.operatori.rowDog', { role, dog: dog.name }) : t('screens.operatori.row', { role })}</T>
+            <T muted>
+              {dog ? t('screens.operatori.rowDog', { role, dog: dog.name }) : t('screens.operatori.row', { role })}
+            </T>
           </Pressable>
         );
       })}

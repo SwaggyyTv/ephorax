@@ -243,20 +243,25 @@ export default function Timbra() {
         </T>
       </View>
       {profile ? (
+        // area di tocco 44×44 (10 Tocco minimo) con l'avatar al centro; il nome contiene le iniziali visibili (TC-413)
         <Pressable
           role="link"
-          aria-label={t('tabs.altro')}
+          aria-label={`${initials(profile.full_name)} ${t('tabs.altro')}`}
           onPress={() => router.push('/altro')}
-          style={{
-            width: avatarSize,
-            height: avatarSize,
-            borderRadius: avatarSize / 2,
-            backgroundColor: c.fill,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
+          style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
         >
-          <T v="footnote">{initials(profile.full_name)}</T>
+          <View
+            style={{
+              width: avatarSize,
+              height: avatarSize,
+              borderRadius: avatarSize / 2,
+              backgroundColor: c.fill,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <T v="footnote">{initials(profile.full_name)}</T>
+          </View>
         </Pressable>
       ) : null}
     </View>

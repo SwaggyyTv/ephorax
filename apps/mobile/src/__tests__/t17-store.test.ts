@@ -24,7 +24,14 @@ async function script(s: OfflineStore) {
   await s.put(r('b', 'mp', 2));
   await s.update('a', { attempts: 2, last_error: 'network' });
   await s.remove('c');
-  await s.addFailed({ client_op_id: 'z', rpc: 'punch_in', params: {}, error_code: 'MONTH_CLOSED', failed_at: 9, seen: false });
+  await s.addFailed({
+    client_op_id: 'z',
+    rpc: 'punch_in',
+    params: {},
+    error_code: 'MONTH_CLOSED',
+    failed_at: 9,
+    seen: false,
+  });
   const out = {
     marco: (await s.list('mp')).map((x) => [x.client_op_id, x.attempts, x.last_error]),
     luca: await s.count('lt'),
@@ -61,7 +68,7 @@ describe('T-17 store IndexedDB', () => {
     expect(persist).toHaveBeenCalledTimes(1);
   });
 
-  test('TC-329 [T-17] browser senza storage.persist: l\'app funziona lo stesso', async () => {
+  test("TC-329 [T-17] browser senza storage.persist: l'app funziona lo stesso", async () => {
     let asked = false;
     await expect(requestPersistentStorage({}, { get: () => asked, set: (v) => void (asked = v) })).resolves.toBe(false);
   });

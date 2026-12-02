@@ -41,7 +41,12 @@ export async function loadChannels(me: string): Promise<ChannelRow[]> {
     supabase.from('chat_members').select('channel_id, last_read_at'),
   ]);
   if (ch.error) throw ch.error;
-  const read = new Map(((mem.data ?? []) as { channel_id: string; last_read_at: string | null }[]).map((m) => [m.channel_id, m.last_read_at]));
+  const read = new Map(
+    ((mem.data ?? []) as { channel_id: string; last_read_at: string | null }[]).map((m) => [
+      m.channel_id,
+      m.last_read_at,
+    ]),
+  );
   const list = (ch.data ?? []) as Channel[];
   const rows = await Promise.all(
     list.map(async (c) => {

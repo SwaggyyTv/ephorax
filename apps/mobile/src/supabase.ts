@@ -5,7 +5,9 @@ import { authStorageFor, type StorageBackends } from './session';
 
 function backends(): StorageBackends {
   const webStorage: StorageBackends['webStorage'] =
-    typeof localStorage !== 'undefined' ? localStorage : { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+    typeof localStorage !== 'undefined'
+      ? localStorage
+      : { getItem: () => null, setItem: () => {}, removeItem: () => {} };
   // expo-secure-store non esiste sul web (02): si carica solo su Android
   const secureStore: StorageBackends['secureStore'] =
     Platform.OS === 'web'

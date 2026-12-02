@@ -8,6 +8,11 @@ test.beforeEach(async ({ page }) => setNow(SEED_NOW, page));
 const block = (page: Page, title: string) => page.getByRole('region', { name: new RegExp(`^${t(title)}$`, 'i') });
 
 test('TC-309 [T-15] Luca: card di s4 e scheda con tutti i blocchi', async ({ page }) => {
+  // preparazione: il seed lascia vuoto il registro (seed.sql), la Cronologia di s4 ha bisogno del cambio Sara → Luca
+  // già applicato; la riga è quella che scrive respond_swap (0012_swap.sql, swap_payload)
+  const { exec, uid } = await import('../../../../e2e-support');
+  const s4 = shiftId('VIP-A', '2026-11-27');
+  exec(`insert into audit_log (at, actor_id, action, entity, entity_id, after) values ('2026-11-25 10:00+00', '${uid('Luca Testa')}', 'swap.applied', 'shifts', '${s4}', swap_payload('${s4}', '${uid('Sara Marini')}', '${uid('Luca Testa')}'))`);
   await openApp(page, 'Luca Testa');
   await goTab(page, 'Turni');
   await expect(page.getByRole('heading', { name: t('I miei turni') })).toBeVisible();

@@ -21,7 +21,13 @@ export async function loadCurrent(profileId: string, now = new Date()): Promise<
   const openShiftId = (open?.[0] as { shift_id: string } | undefined)?.shift_id ?? null;
   type Row = {
     is_team_leader: boolean;
-    shifts: { id: string; starts_at: string; ends_at: string; deleted_at: string | null; service_status: 'not_open' | 'open' | 'closed' };
+    shifts: {
+      id: string;
+      starts_at: string;
+      ends_at: string;
+      deleted_at: string | null;
+      service_status: 'not_open' | 'open' | 'closed';
+    };
   };
   const list: AssignmentLite[] = ((rows ?? []) as unknown as Row[]).map((r) => ({
     isTeamLeader: r.is_team_leader,

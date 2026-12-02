@@ -26,7 +26,12 @@ import { supabase } from '../src/supabase';
 import { useTheme } from '../src/theme';
 import { Button, Card, Chip, Screen, Sheet, T } from '../src/ui';
 
-const TONE: Record<ReportStatus, 'warn' | 'ok' | 'bad' | undefined> = { draft: 'warn', sent: undefined, approved: 'ok', rejected: 'bad' };
+const TONE: Record<ReportStatus, 'warn' | 'ok' | 'bad' | undefined> = {
+  draft: 'warn',
+  sent: undefined,
+  approved: 'ok',
+  rejected: 'bad',
+};
 
 export default function Spese() {
   const { t } = useTranslation();
@@ -45,9 +50,17 @@ export default function Spese() {
   const [err, setErr] = useState<string | null>(null);
 
   const q = useQuery({ queryKey: ['spese', me, month], enabled: !!me, queryFn: () => loadMonth(me, month) });
-  const nudges = useQuery({ queryKey: ['spese', 'nudges', me, month], enabled: !!me && month === current, queryFn: () => loadNudges(me, month) });
+  const nudges = useQuery({
+    queryKey: ['spese', 'nudges', me, month],
+    enabled: !!me && month === current,
+    queryFn: () => loadNudges(me, month),
+  });
   // caricato all'apertura della scheda, non del foglio: senza rete (12) i progetti recenti devono esserci già (TC-390)
-  const ctx = useQuery({ queryKey: ['spese', 'ctx', me], enabled: !!me, queryFn: () => loadExpenseContext(me, new Date()) });
+  const ctx = useQuery({
+    queryKey: ['spese', 'ctx', me],
+    enabled: !!me,
+    queryFn: () => loadExpenseContext(me, new Date()),
+  });
   const refresh = () => void qc.invalidateQueries({ queryKey: ['spese'] });
 
   const report = q.data?.report ?? null;
@@ -59,7 +72,10 @@ export default function Spese() {
   const total = rows.reduce((s, r) => s + r.amount_cents, 0);
   const vipCents = rows.filter((r) => r.vip_advance).reduce((s, r) => s + r.amount_cents, 0);
   // R-76: dopo la decisione si contano solo le righe approvate
-  const decided = status === 'approved' ? totals(rows.map((r) => ({ amountCents: r.amount_cents, status: r.status, vipAdvance: r.vip_advance }))) : null;
+  const decided =
+    status === 'approved'
+      ? totals(rows.map((r) => ({ amountCents: r.amount_cents, status: r.status, vipAdvance: r.vip_advance })))
+      : null;
   const failed = off.failed.filter((f) => f.rpc === 'add_expense');
   const queued = off.queued.filter((r) => r.rpc === 'add_expense').length;
 
@@ -73,7 +89,11 @@ export default function Spese() {
     else if (fn === 'delete_expense') {
       // 07: il file si cancella dopo la riga (la policy lo permette solo quando nessuna spesa lo usa più)
       const path = (data as { data?: { receipt_path?: string } } | null)?.data?.receipt_path;
-      if (path) await supabase.storage.from('receipts').remove([path]).catch(() => null);
+      if (path)
+        await supabase.storage
+          .from('receipts')
+          .remove([path])
+          .catch(() => null);
     }
     return !error;
   }
@@ -81,9 +101,17 @@ export default function Spese() {
   return (
     <Screen title={t('spese.title', { mese })}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Button kind="link" label={t('spese.prevMonth', { mese: monthName(addMonths(month, -1)) })} onPress={() => setMonth(addMonths(month, -1))} />
+        <Button
+          kind="link"
+          label={t('spese.prevMonth', { mese: monthName(addMonths(month, -1)) })}
+          onPress={() => setMonth(addMonths(month, -1))}
+        />
         {month < current ? (
-          <Button kind="link" label={t('spese.nextMonth', { mese: monthName(addMonths(month, 1)) })} onPress={() => setMonth(addMonths(month, 1))} />
+          <Button
+            kind="link"
+            label={t('spese.nextMonth', { mese: monthName(addMonths(month, 1)) })}
+            onPress={() => setMonth(addMonths(month, 1))}
+          />
         ) : null}
       </View>
 
@@ -102,7 +130,12 @@ export default function Spese() {
             <Card key={n.id} tone="warn">
               <T>{t('spese.nudge', { data: formatRome(new Date(n.created_at), 'd MMMM'), admin: n.admin, mese })}</T>
               <View style={{ alignSelf: 'flex-start' }}>
-                <Button kind="secondary" label={t('spese.sendNow')} disabled={!sendOk || !rows.length} onPress={() => setSending(true)} />
+                <Button
+                  kind="secondary"
+                  label={t('spese.sendNow')}
+                  disabled={!sendOk || !rows.length}
+                  onPress={() => setSending(true)}
+                />
               </View>
             </Card>
           ))
@@ -114,7 +147,11 @@ export default function Spese() {
             {t('spese.rejectedTitle')}
           </T>
           {report.rejection_reason ? <T>{report.rejection_reason}</T> : null}
-          <Button label={t('spese.fixResend')} disabled={busy} onPress={() => void rpc('reopen_expense_report', { p_report_id: report.id })} />
+          <Button
+            label={t('spese.fixResend')}
+            disabled={busy}
+            onPress={() => void rpc('reopen_expense_report', { p_report_id: report.id })}
+          />
         </Card>
       ) : null}
       {status === 'sent' && report?.sent_at ? (
@@ -141,7 +178,9 @@ export default function Spese() {
               <View key={f.client_op_id} style={{ gap: 2 }}>
                 <T>{`${t(`expenseCategory.${String(f.params.p_category)}`)} · ${formatMoney(Number(f.params.p_amount_cents ?? 0))}`}</T>
                 <T v="footnote" color={c.bad}>
-                  {f.error_code === 'REPORT_LOCKED' ? t('spese.late', { mese: monthName(monthOf(at)) }) : errorText(f.error_code)}
+                  {f.error_code === 'REPORT_LOCKED'
+                    ? t('spese.late', { mese: monthName(monthOf(at)) })
+                    : errorText(f.error_code)}
                 </T>
               </View>
             );
@@ -169,13 +208,17 @@ export default function Spese() {
                 {t('spese.rowMeta', { progetto: r.project?.code_name ?? '', giorno: formatLocalDate(r.spent_on) })}
               </T>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-                {r.status === 'approved' || r.status === 'rejected' ? <Chip label={t(`spese.status.${r.status}`)} tone={TONE[r.status]} /> : null}
+                {r.status === 'approved' || r.status === 'rejected' ? (
+                  <Chip label={t(`spese.status.${r.status}`)} tone={TONE[r.status]} />
+                ) : null}
                 {r.vip_advance ? (
                   <T v="footnote" color={c.warn}>
                     {t('spese.vip')}
                   </T>
                 ) : null}
-                {editable ? <Button kind="link" label={t('spese.delete')} disabled={busy} onPress={() => setDeleting(r)} /> : null}
+                {editable ? (
+                  <Button kind="link" label={t('spese.delete')} disabled={busy} onPress={() => setDeleting(r)} />
+                ) : null}
               </View>
             </View>
           ))}
@@ -203,10 +246,22 @@ export default function Spese() {
         </>
       ) : null}
 
-      <NewExpense visible={adding} onClose={() => setAdding(false)} me={me} monthLabel={mese} ctx={ctx.data} onDone={() => (setAdding(false), refresh())} />
+      <NewExpense
+        visible={adding}
+        onClose={() => setAdding(false)}
+        me={me}
+        monthLabel={mese}
+        ctx={ctx.data}
+        onDone={() => (setAdding(false), refresh())}
+      />
 
       {/* M-15 Invia la nota */}
-      <Sheet visible={sending} title={t('spese.sendSheet.title')} cancelLabel={t('common.cancel')} onClose={() => setSending(false)}>
+      <Sheet
+        visible={sending}
+        title={t('spese.sendSheet.title')}
+        cancelLabel={t('common.cancel')}
+        onClose={() => setSending(false)}
+      >
         {[
           [t('spese.sendSheet.count'), String(rows.length)],
           [t('spese.sendSheet.total'), formatMoney(total)],
@@ -223,17 +278,28 @@ export default function Spese() {
         <Button
           label={t('spese.sendSheet.submit')}
           disabled={busy || !report}
-          onPress={() => void (report && rpc('send_expense_report', { p_report_id: report.id }).then((ok) => ok && setSending(false)))}
+          onPress={() =>
+            void (
+              report && rpc('send_expense_report', { p_report_id: report.id }).then((ok) => ok && setSending(false))
+            )
+          }
         />
       </Sheet>
 
-      <Sheet visible={!!deleting} title={t('spese.delete')} cancelLabel={t('common.cancel')} onClose={() => setDeleting(null)}>
+      <Sheet
+        visible={!!deleting}
+        title={t('spese.delete')}
+        cancelLabel={t('common.cancel')}
+        onClose={() => setDeleting(null)}
+      >
         <T>{t('spese.deleteConfirm', { importo: deleting ? formatMoney(deleting.amount_cents) : '' })}</T>
         <Button
           kind="danger"
           label={t('spese.delete')}
           disabled={busy}
-          onPress={() => void (deleting && rpc('delete_expense', { p_expense_id: deleting.id }).then(() => setDeleting(null)))}
+          onPress={() =>
+            void (deleting && rpc('delete_expense', { p_expense_id: deleting.id }).then(() => setDeleting(null)))
+          }
         />
       </Sheet>
     </Screen>

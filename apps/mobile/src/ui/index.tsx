@@ -100,7 +100,7 @@ export function Button({
   const bg =
     kind === 'primary' ? c.ink : kind === 'secondary' ? c['surface-2'] : kind === 'danger' ? c.bad : 'transparent';
   const fg = kind === 'primary' ? c['on-ink'] : kind === 'danger' ? c['on-ink'] : kind === 'link' ? c.link : c.ink;
-  const h = kind === 'link' ? 36 : 50;
+  const h = kind === 'link' ? 44 : 50; // 10 Tocco minimo: almeno 44×44 anche per i link (TC-413)
   return (
     <Pressable
       role="button"
@@ -275,11 +275,21 @@ export function Sheet({
   const insets = useSafeAreaInsets();
   if (!visible) return null;
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    // sul web niente animazione: react-native-web mette role="dialog" solo a fine animazione, e con l'orologio fermo dei
+    // test (o un'animazione interrotta) resterebbe un aria-modal senza ruolo (axe, TC-413)
+    // il nome del dialogo sta sul Modal, che sul web è l'elemento con role="dialog" (axe aria-dialog-name)
+    <Modal
+      {...({ 'aria-label': title } as object)}
+      visible={visible}
+      transparent
+      animationType={Platform.OS === 'web' ? 'none' : 'slide'}
+      onRequestClose={onClose}
+    >
       <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: c.scrim }}>
         <View
-          role="dialog"
-          aria-label={title}
+          // sul web il dialogo è il Modal (un solo role="dialog"); su Android/iOS il pannello resta il dialogo
+          role={Platform.OS === 'web' ? undefined : 'dialog'}
+          aria-label={Platform.OS === 'web' ? undefined : title}
           style={{
             backgroundColor: c.surface,
             borderTopLeftRadius: radius.sheet,

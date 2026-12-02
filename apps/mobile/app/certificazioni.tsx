@@ -51,7 +51,11 @@ export default function Certificazioni() {
             <Card>
               <T v="headline">{label}</T>
               <Chip label={chip.label} tone={chip.tone} />
-              <T muted>{c.expires_on ? t('screens.certificazioni.expires', { data: dmy(c.expires_on) }) : t('screens.certificazioni.noExpiry')}</T>
+              <T muted>
+                {c.expires_on
+                  ? t('screens.certificazioni.expires', { data: dmy(c.expires_on) })
+                  : t('screens.certificazioni.noExpiry')}
+              </T>
             </Card>
           </View>
         );

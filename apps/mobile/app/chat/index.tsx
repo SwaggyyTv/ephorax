@@ -33,7 +33,11 @@ export default function ChatList() {
     if (!me) return;
     const ch = supabase
       .channel('chat-list')
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages' }, () => void qc.invalidateQueries({ queryKey: chatKey }))
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'chat_messages' },
+        () => void qc.invalidateQueries({ queryKey: chatKey }),
+      )
       .subscribe();
     return () => {
       void supabase.removeChannel(ch);
@@ -59,10 +63,17 @@ export default function ChatList() {
                 {formatTime(new Date(ch.last.created_at))}
               </T>
             ) : null}
-            {ch.unread ? <View aria-label={t('chat.unread')} style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: c.link }} /> : null}
+            {ch.unread ? (
+              <View
+                aria-label={t('chat.unread')}
+                style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: c.link }}
+              />
+            ) : null}
           </View>
           <T v="footnote" color={c.muted}>
-            {ch.last ? t('chat.last', { author: firstName(names.data?.[ch.last.author_id]), text: ch.last.body }) : t('chat.empty')}
+            {ch.last
+              ? t('chat.last', { author: firstName(names.data?.[ch.last.author_id]), text: ch.last.body })
+              : t('chat.empty')}
           </T>
         </Pressable>
       ))}

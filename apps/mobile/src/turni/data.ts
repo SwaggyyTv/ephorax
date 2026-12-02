@@ -83,8 +83,17 @@ function check<T>(r: { data: T | null; error: unknown }): T {
 export async function loadShifts(fromIso: string, toIso: string): Promise<ShiftData> {
   const sb = supabase;
   const [s, p, pe, d, l, req, ct, cert, st] = await Promise.all([
-    sb.from('shifts').select(SHIFT).is('deleted_at', null).lt('starts_at', toIso).gt('ends_at', fromIso).order('starts_at'),
-    sb.from('projects').select('id, code_name, color, project_type, location_name, lat, lng, radius_m, active').order('code_name'),
+    sb
+      .from('shifts')
+      .select(SHIFT)
+      .is('deleted_at', null)
+      .lt('starts_at', toIso)
+      .gt('ends_at', fromIso)
+      .order('starts_at'),
+    sb
+      .from('projects')
+      .select('id, code_name, color, project_type, location_name, lat, lng, radius_m, active')
+      .order('code_name'),
     sb.from('profiles').select('id, full_name, system_role, works_shifts, is_k9, active').order('full_name'),
     sb.from('dogs').select('id, name, status, ownership, owner_id, active').order('name'),
     sb.from('leave_requests').select('profile_id, start_date, end_date, status').in('status', ['approved', 'pending']),
@@ -99,35 +108,60 @@ export async function loadShifts(fromIso: string, toIso: string): Promise<ShiftD
   const dogs = check(d) as Dog[];
   const leaves = check(l) as Leave[];
   const certs = check(cert) as { profile_id: string; cert_code: string; expires_on: string | null }[];
-  const settings = Object.fromEntries((check(st) as { key: string; value: number }[]).map((x) => [x.key, Number(x.value)]));
+  const settings = Object.fromEntries(
+    (check(st) as { key: string; value: number }[]).map((x) => [x.key, Number(x.value)]),
+  );
   const requirements: Record<string, string[]> = {};
-  for (const r of check(req) as { project_type: string; cert_code: string }[]) (requirements[r.project_type] ??= []).push(r.cert_code);
-  const certLabels = Object.fromEntries((check(ct) as { code: string; label_it: string }[]).map((x) => [x.code, x.label_it]));
+  for (const r of check(req) as { project_type: string; cert_code: string }[])
+    (requirements[r.project_type] ??= []).push(r.cert_code);
+  const certLabels = Object.fromEntries(
+    (check(ct) as { code: string; label_it: string }[]).map((x) => [x.code, x.label_it]),
+  );
   const ctx: ConflictContext = {
     shifts: shifts.map(toLite),
     profiles: Object.fromEntries(
       people.map((x) => [
         x.id,
-        { name: x.full_name, isK9: x.is_k9, certs: certs.filter((c) => c.profile_id === x.id).map((c) => ({ code: c.cert_code, expiresOn: c.expires_on })) },
+        {
+          name: x.full_name,
+          isK9: x.is_k9,
+          certs: certs
+            .filter((c) => c.profile_id === x.id)
+            .map((c) => ({ code: c.cert_code, expiresOn: c.expires_on })),
+        },
       ]),
     ),
     dogs: Object.fromEntries(dogs.map((x) => [x.id, { name: x.name, status: x.status, ownerId: x.owner_id }])),
-    leaves: leaves.map((x) => ({ profileId: x.profile_id, startDate: x.start_date, endDate: x.end_date, status: x.status })),
+    leaves: leaves.map((x) => ({
+      profileId: x.profile_id,
+      startDate: x.start_date,
+      endDate: x.end_date,
+      status: x.status,
+    })),
     projects: Object.fromEntries(projects.map((x) => [x.id, { name: x.code_name, typeCode: x.project_type }])),
     requirements,
     certLabels,
-    settings: { restMinMinutes: settings.rest_min_minutes ?? 660, certWarnDays: settings.cert_expiry_warning_days ?? 30 },
+    settings: {
+      restMinMinutes: settings.rest_min_minutes ?? 660,
+      certWarnDays: settings.cert_expiry_warning_days ?? 30,
+    },
   };
   return { shifts, projects, people, dogs, leaves, requirements, certLabels, ctx };
 }
 
 /** Settimana da lunedì (giorno locale), con due giorni prima e dopo per i turni vicini (R-11 riposo). */
 export const loadWeek = (monday: string) =>
-  loadShifts(romeToUtc(addLocalDays(monday, -2), '00:00').toISOString(), romeToUtc(addLocalDays(monday, 9), '00:00').toISOString());
+  loadShifts(
+    romeToUtc(addLocalDays(monday, -2), '00:00').toISOString(),
+    romeToUtc(addLocalDays(monday, 9), '00:00').toISOString(),
+  );
 
 /** M-02: da oggi a 30 giorni (più due giorni prima per gli avvisi). */
 export const loadUpcoming = (today: string) =>
-  loadShifts(romeToUtc(addLocalDays(today, -2), '00:00').toISOString(), romeToUtc(addLocalDays(today, 31), '00:00').toISOString());
+  loadShifts(
+    romeToUtc(addLocalDays(today, -2), '00:00').toISOString(),
+    romeToUtc(addLocalDays(today, 31), '00:00').toISOString(),
+  );
 
 export function toLite(x: Shift): ShiftLite {
   return {
@@ -150,10 +184,16 @@ export interface ShiftDetail {
 }
 /** M-03: il turno, i turni vicini per gli avvisi, la cronologia (R-90) e la mia timbratura. */
 export async function loadShiftDetail(id: string, me: string): Promise<ShiftDetail | null> {
-  const one = check(await supabase.from('shifts').select('starts_at, ends_at').eq('id', id).maybeSingle()) as { starts_at: string; ends_at: string } | null;
+  const one = check(await supabase.from('shifts').select('starts_at, ends_at').eq('id', id).maybeSingle()) as {
+    starts_at: string;
+    ends_at: string;
+  } | null;
   if (!one) return null;
   const day = 86_400_000;
-  const data = await loadShifts(new Date(Date.parse(one.starts_at) - 2 * day).toISOString(), new Date(Date.parse(one.ends_at) + 2 * day).toISOString());
+  const data = await loadShifts(
+    new Date(Date.parse(one.starts_at) - 2 * day).toISOString(),
+    new Date(Date.parse(one.ends_at) + 2 * day).toISOString(),
+  );
   const shift = data.shifts.find((s) => s.id === id);
   if (!shift) return null;
   const [h, e] = await Promise.all([
@@ -162,7 +202,13 @@ export async function loadShiftDetail(id: string, me: string): Promise<ShiftDeta
   ]);
   const history = h.error ? [] : ((h.data as { data: ShiftDetail['history'] }).data ?? []);
   const entries = (e.data as ({ profile_id: string } & NonNullable<ShiftDetail['entry']>)[] | null) ?? [];
-  return { data, shift, history, entry: entries.find((x) => x.profile_id === me) ?? null, ozCount: entries.filter((x) => x.out_of_zone).length };
+  return {
+    data,
+    shift,
+    history,
+    entry: entries.find((x) => x.profile_id === me) ?? null,
+    ozCount: entries.filter((x) => x.out_of_zone).length,
+  };
 }
 
 export class RpcError extends Error {
