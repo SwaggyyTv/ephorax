@@ -9,6 +9,7 @@ import { View } from 'react-native';
 import { useAuth } from '../src/auth';
 import { useCurrent } from '../src/current';
 import { useOffline } from '../src/offline/OfflineProvider';
+import { SosCard } from '../src/sos/SosCard';
 import { Button, Card, GroupedList, Screen, Segmented, Sheet, T } from '../src/ui';
 
 export default function Altro() {
@@ -48,6 +49,8 @@ export default function Altro() {
           { key: 'certificazioni', label: t('screens.certificazioni.title'), onPress: () => router.push('/certificazioni') },
         ]}
       />
+      {/* M-18: card SOS (R-85, T-33) */}
+      <SosCard />
       <GroupedList rows={[{ key: 'logout', label: t('common.logout'), onPress: exit, tone: 'bad' }]} />
       <Sheet visible={asking} title={t('common.logout')} onClose={() => setAsking(false)}>
         <T>{t('more.logoutQueue', { n })}</T>

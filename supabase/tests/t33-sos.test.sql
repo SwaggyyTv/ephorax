@@ -34,8 +34,8 @@ select is((select device_at from sos_events where id = tt.sos_of('Marco Polo')),
 -- idempotenza
 select tt.set('op', gen_random_uuid()::text);
 select tt.login('Marco Polo');
-select tt.err('select ' || tt.sos_sql('2026-11-26 10:30', p_op => tt.get('op')::uuid));
-select tt.err('select ' || tt.sos_sql('2026-11-26 10:30', p_op => tt.get('op')::uuid));
+select tt.err('select ' || tt.sos_sql('2026-11-26 10:30', p_op => tt.get('op')::uuid)) as _setup \gset
+select tt.err('select ' || tt.sos_sql('2026-11-26 10:30', p_op => tt.get('op')::uuid)) as _setup \gset
 reset role;
 select is((select count(*)::int from sos_events where client_op_id = tt.get('op')::uuid), 1, 'TC-410 [T-33] stesso client_op_id: un solo SOS');
 

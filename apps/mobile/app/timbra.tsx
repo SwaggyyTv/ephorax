@@ -22,6 +22,7 @@ import { useFix } from '../src/timbra/geo';
 import { useTheme } from '../src/theme';
 import { PushOffBox } from '../src/notifiche/PushOff';
 import { useServiceEnd } from '../src/servizio/ServiceEnd';
+import { SosCard } from '../src/sos/SosCard';
 import { isOvertime, useOvertimeSettings, useOvertimeSnooze } from '../src/timbra/overtime';
 import { Button, Card, Screen, Sheet, T, Toast, typeStyle } from '../src/ui';
 
@@ -549,6 +550,8 @@ export default function Timbra() {
         <T>{oz?.d != null ? t('timbra.oz.text', { d: oz.d }) : t('location.denied')}</T>
         <Button label={t('timbra.oz.confirm')} disabled={busy} onPress={() => oz && void doPunch(oz.at, true)} />
       </Sheet>
+      {/* R-85: SOS su Timbra (T-33) */}
+      <SosCard />
       {svcEnd.ui}
       <Toast text={toast} onHide={() => setToast(null)} />
     </Screen>

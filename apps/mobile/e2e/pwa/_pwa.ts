@@ -87,6 +87,7 @@ export async function notify(name: string, kind: string, payload: Record<string,
 export async function holdSos(page: Page, ms: number): Promise<void> {
   const { TID } = await import('../../../../e2e-support');
   const b = page.getByTestId(TID.sosButton);
+  await b.scrollIntoViewIfNeeded(); // la card SOS può stare sotto la piega dello schermo
   const box = (await b.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
