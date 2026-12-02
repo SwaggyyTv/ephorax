@@ -5,6 +5,7 @@
 **Aggiornato:** 2026-12-01
 
 ## Ultimo passo fatto
+- 02/12: t-33…t-36 in main (CI di t-36 verde: gate e Maestro). Tutti i 33 ticket in `fatti`. Backup di staging verde con ripristino di prova (TC-281). Resta di T-36 solo la parte con Andrea: produzione, EAS/Firebase, tag v1.0.0. TC-330 (PWA) è caduto 3 volte in CI e passato alla quarta: da tenere d'occhio.
 - T-36 parte locale (01/12, ramo `t-36` da `t-35`): TC-418, TC-421 verdi; TC-420 (aggiornamento APK) con unit e flow Maestro in CI. Il resto aspetta Andrea (PER-ANDREA: produzione, EAS, Firebase, tag). D-67.
 - T-35 (01/12, ramo `t-35` da `t-34`): export dei dati di una persona (TC-416) verde; conservazione già verde (t35-retention). Merge in main fatto il 01/12 per t-20…t-31b (CI di main avviata, run 46725512187).
 - T-34 (01/12, ramo `t-34` da `t-33`): verdi in locale TC-413 (×3), TC-414 (×3), TC-415 (×2) e di nuovo t15, t21, t31-approva, t32, t33. La lista manuale di 13 è in PER-ANDREA (serve Andrea con i telefoni). D-66.
