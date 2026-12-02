@@ -38,6 +38,8 @@ test.describe('push nel service worker (Chromium)', () => {
     await setNow(SEED_NOW, page);
     await openApp(page, 'Luca Testa');
     const sw = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'));
+    // attesa: il worker esiste prima di essere attivo, e showNotification vuole una registrazione attiva
+    await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
     const s4 = shiftId('VIP-A', '2026-11-27');
     const url = new URL(`/turni/${s4}`, baseURL).toString();
     // anche una push senza titolo deve mostrare qualcosa (iOS revoca le push silenziose)
