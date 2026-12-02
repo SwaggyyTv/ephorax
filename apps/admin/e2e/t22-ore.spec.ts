@@ -13,6 +13,7 @@ test('TC-83 [T-22] Ore → Fuori zona da verificare → Correggi senza motivo: e
   await page.goto('/ore');
   await page.getByLabel(t('Stato')).selectOption({ label: t('Fuori zona da verificare') });
   const row = page.getByRole('row', { name: /Luca Testa.*VIP-A/ }); // s3, entrata 07:31 fuori zona
+  await expect(row).toHaveCount(1); // attesa: il filtro aggiorna la tabella dopo la nuova query
   await row.getByRole('button', { name: t('Correggi') }).click();
   const m = page.getByRole('dialog');
   await m.getByLabel(t('La posizione era corretta')).check();

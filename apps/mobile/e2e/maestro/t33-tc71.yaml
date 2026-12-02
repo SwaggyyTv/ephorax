@@ -11,6 +11,6 @@ tags: [T-33]
 - assertVisible: 'Inviato alle \d\d:\d\d'
 - tapOn: "Gestito"
 - assertVisible: 'Segnare l''SOS come gestito\? Gli altri vengono avvisati che te ne occupi tu\.'
-- tapOn: { text: "Gestito", index: 1 }
+- tapOn: { id: "sos-resolve-confirm" }
 - assertVisible: 'Gestito da Giulia Bianchi alle \d\d:\d\d'
 - assertNotVisible: { text: "Gestito", enabled: true }

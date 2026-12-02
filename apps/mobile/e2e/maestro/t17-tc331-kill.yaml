@@ -16,7 +16,8 @@ tags: [T-17]
 - tapOn: { id: "tab-timbra", optional: true }
 - assertVisible: { id: "queue-badge", text: "In coda: 2 azioni.*" }
 - setAirplaneMode: disabled
+# attesa: l'emulatore si ricollega in qualche secondo; i primi tentativi falliti seguono il backoff di 12 (5 s, 15 s, …)
 - extendedWaitUntil:
     notVisible: { id: "queue-badge" }
-    timeout: 30000
+    timeout: 60000
 - assertVisible: "In pausa"

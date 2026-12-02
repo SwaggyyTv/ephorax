@@ -7,10 +7,12 @@ import { dirname, join, resolve } from 'node:path';
 import { parse } from 'libpg-query';
 
 const BS = String.fromCharCode(92);
+// variabili psql (:'nome', :"nome", :nome) → un valore qualsiasi; i cast (::tipo) restano
+const psqlVars = (l) => l.replace(/(?<=[\s(,=]):'\w+'/g, "'0'").replace(/(?<=[\s(,=]):[a-z_]\w*(?=[\s),;]|$)/gi, "'0'");
 const expand = (f) =>
   (existsSync(f) ? readFileSync(f, 'utf8') : '')
     .split('\n')
-    .map((l) => (l.startsWith(BS + 'ir ') ? expand(resolve(dirname(f), l.slice(4).trim())) : l.startsWith(BS) ? '' : l.replace(/\\(gset|g)\s*$/, ';')))
+    .map((l) => (l.startsWith(BS + 'ir ') ? expand(resolve(dirname(f), l.slice(4).trim())) : l.startsWith(BS) ? '' : psqlVars(l.replace(/\\(gset|g)\s*$/, ';'))))
     .join('\n');
 
 const dirs = process.argv.slice(2).length ? process.argv.slice(2) : ['supabase/tests', 'supabase/migrations', 'supabase'];

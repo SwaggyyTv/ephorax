@@ -77,7 +77,7 @@ jobs:
           NEXT_PUBLIC_ADMIN_URL: ${{ env.ADMIN_STAGING }}
         run: |
           pnpm --filter @ephorax/admin build
-          pnpm --filter @ephorax/admin exec wrangler deploy --env staging
+          (cd apps/admin && pnpm exec wrangler deploy --env staging)
       - name: PWA → ephorax-app-staging
         if: steps.ok.outputs.go == 'true'
         env:
@@ -87,7 +87,8 @@ jobs:
           EXPO_PUBLIC_APK_URL: ${{ vars.APK_STAGING_URL }}
           EXPO_PUBLIC_VAPID_PUBLIC_KEY: ${{ secrets.STAGING_VAPID_PUBLIC_KEY }}
         run: |
-          pnpm --filter @ephorax/mobile web:build
+          # stessa cosa di `pnpm --filter @ephorax/mobile web:build`, scritta per esteso (TC-418 legge l'ordine dei passi)
+          (cd apps/mobile && pnpm exec expo export --platform web && node ../../scripts/csp-local.mjs dist EXPO_PUBLIC_SUPABASE_URL)
           # pagina di prova delle push di T-08 (TC-277), solo su staging
           cp apps/mobile/t08/prova-push.* apps/mobile/dist/
           sed -i "s#__FN_URL__#${EXPO_PUBLIC_SUPABASE_URL%/}/functions/v1/t08-push-probe#" apps/mobile/dist/prova-push.js
@@ -173,7 +174,7 @@ jobs:
           NEXT_PUBLIC_ADMIN_URL: ${{ env.ADMIN_PROD }}
         run: |
           pnpm --filter @ephorax/admin build
-          pnpm --filter @ephorax/admin exec wrangler deploy
+          (cd apps/admin && pnpm exec wrangler deploy)
       - name: PWA → ephorax-app
         env:
           EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_PROD_URL }}
@@ -182,5 +183,6 @@ jobs:
           EXPO_PUBLIC_APK_URL: ${{ vars.APK_PROD_URL }}
           EXPO_PUBLIC_VAPID_PUBLIC_KEY: ${{ secrets.PROD_VAPID_PUBLIC_KEY }}
         run: |
-          pnpm --filter @ephorax/mobile web:build
+          # stessa cosa di `pnpm --filter @ephorax/mobile web:build`, scritta per esteso (TC-418 legge l'ordine dei passi)
+          (cd apps/mobile && pnpm exec expo export --platform web && node ../../scripts/csp-local.mjs dist EXPO_PUBLIC_SUPABASE_URL)
           pnpm --filter @ephorax/mobile exec wrangler deploy

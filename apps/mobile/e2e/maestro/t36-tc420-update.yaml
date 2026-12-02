@@ -4,6 +4,7 @@ tags: [T-36]
 ---
 - runFlow: { file: _lib/start.yaml, env: { NOW: "2026-11-26 07:40" } }
 - runFlow: { file: _lib/fixture.yaml, env: { NAME: min-android-high } }
+- runFlow: { file: _lib/login.yaml, env: { EMAIL: "${MAESTRO_EMAIL_LUCA}" } }
 - stopApp
 - launchApp: { stopApp: false }
 - assertVisible: "C'è una nuova versione di Ephorax"

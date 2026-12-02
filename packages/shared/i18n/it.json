@@ -213,6 +213,10 @@
     "approva": "Approva",
     "ore": "Ore"
   },
+  "update": {
+    "title": "C'è una nuova versione di Ephorax",
+    "download": "Scarica"
+  },
   "sos": {
     "button": "SOS",
     "hold": "Tieni premuto 2 secondi",

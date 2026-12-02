@@ -1,6 +1,8 @@
 # Seed pulito, orologio (database e telefono) a NOW, app da zero. Variabili: NOW (ora di Roma 'YYYY-MM-DD HH:MM').
 appId: ${MAESTRO_APP_ID}
 ---
+# rete accesa: un flusso fallito in modalità aereo (TC-62, TC-331) non deve far cadere i successivi
+- setAirplaneMode: disabled
 - runScript: { file: ctl.js, env: { CTL: "${MAESTRO_CTL}", P: "/reset" } }
 - runScript: { file: ctl.js, env: { CTL: "${MAESTRO_CTL}", P: "/now?at=${NOW}" } }
 - clearState

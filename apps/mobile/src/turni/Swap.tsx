@@ -68,9 +68,13 @@ function CandidateRow({ c: x, busy, onChoose }: { c: Candidate; busy: boolean; o
           {text}
         </Text>
       </View>
-      <View testID={TID.swapChoose(x.name)} accessible={false}>
-        <Button kind="secondary" label={t('swap.choose')} disabled={blocked || busy} onPress={onChoose} />
-      </View>
+      <Button
+        testID={TID.swapChoose(x.name)}
+        kind="secondary"
+        label={t('swap.choose')}
+        disabled={blocked || busy}
+        onPress={onChoose}
+      />
     </View>
   );
 }

@@ -38,6 +38,8 @@ jobs:
       SB_SERVICE: ${{ (github.event_name == 'schedule' || inputs.target == 'production') && secrets.SUPABASE_PROD_SERVICE_ROLE_KEY || secrets.SUPABASE_STAGING_SERVICE_ROLE_KEY }}
       DB_URL_PROD: ${{ secrets.SUPABASE_PROD_DB_URL }}
       DB_URL_STAGING: ${{ secrets.SUPABASE_STAGING_DB_URL }}
+      # la password vera è quella usata dal deploy (db push): sostituisce quella scritta nella stringa, codificata
+      DB_PW: ${{ (github.event_name == 'schedule' || inputs.target == 'production') && secrets.SUPABASE_PROD_DB_PASSWORD || secrets.SUPABASE_STAGING_DB_PASSWORD }}
       AGE_RECIPIENT: ${{ (github.event_name == 'schedule' || inputs.target == 'production') && secrets.AGE_RECIPIENT || secrets.STAGING_AGE_RECIPIENT }}
       R2_BACKUP_BUCKET: ${{ (github.event_name == 'schedule' || inputs.target == 'production') && vars.R2_BACKUP_BUCKET || vars.R2_STAGING_BACKUP_BUCKET }}
       VERIFY: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'staging' && inputs.verify_restore }}
@@ -46,8 +48,11 @@ jobs:
         id: ok
         run: |
           missing=""
-          if [ "$TARGET" = production ]; then echo "SUPABASE_DB_URL=$DB_URL_PROD" >> $GITHUB_ENV; DBU="$DB_URL_PROD"; else echo "SUPABASE_DB_URL=$DB_URL_STAGING" >> $GITHUB_ENV; DBU="$DB_URL_STAGING"; fi
+          if [ "$TARGET" = production ]; then DBU="$DB_URL_PROD"; else DBU="$DB_URL_STAGING"; fi
+          # stringa del Session pooler + password del deploy (percent-encoded: i caratteri speciali romperebbero l'URL)
+          if [ -n "$DBU" ] && [ -n "$DB_PW" ]; then DBU=$(DBU="$DBU" node -e 'const u=new URL(process.env.DBU); u.password=encodeURIComponent(process.env.DB_PW); console.log(u.toString())'); fi
           [ -n "$DBU" ] && echo "::add-mask::$DBU"
+          echo "SUPABASE_DB_URL=$DBU" >> $GITHUB_ENV
           SUPABASE_DB_URL="$DBU"
           for k in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID SUPABASE_ACCESS_TOKEN SB_URL SB_SERVICE SUPABASE_DB_URL AGE_RECIPIENT R2_BACKUP_BUCKET; do [ -n "${!k}" ] || missing="$missing $k"; done
           if [ -n "$missing" ]; then echo "::warning::backup di $TARGET saltato, mancano:$missing (vedi sviluppo/PER-ANDREA.md)"; echo "go=false" >> $GITHUB_OUTPUT; else echo "go=true" >> $GITHUB_OUTPUT; fi
@@ -70,8 +75,9 @@ jobs:
           node scripts/backup/files.mjs counts "$W/counts.json" # conteggi per la prova di ripristino
           pnpm exec supabase db dump --db-url "$SUPABASE_DB_URL" --role-only -f "$W/roles.sql"
           pnpm exec supabase db dump --db-url "$SUPABASE_DB_URL" -f "$W/schema.sql"
-          # tabelle interne di Storage, vuote e non scrivibili da `postgres` in un progetto nuovo (15)
-          X=storage.buckets_vectors,storage.vector_indexes,storage.iceberg_namespaces,storage.iceberg_tables,storage.buckets_analytics,storage.bucket_lifecycle_states,storage.lifecycle_abandoned_artifacts
+          # tabelle interne di Storage, vuote e non scrivibili da `postgres` in un progetto nuovo (15); auth.custom_oauth_providers:
+          # interna di Auth, vuota (niente OAuth, solo email e password), assente nelle versioni meno recenti dello stack (TC-281)
+          X=auth.custom_oauth_providers,storage.buckets_vectors,storage.vector_indexes,storage.iceberg_namespaces,storage.iceberg_tables,storage.buckets_analytics,storage.bucket_lifecycle_states,storage.lifecycle_abandoned_artifacts
           pnpm exec supabase db dump --db-url "$SUPABASE_DB_URL" --data-only --use-copy -x "$X" -f "$W/data.sql"
           ls -l "$W"
       - name: Compressione, cifratura e caricamento su R2
@@ -100,7 +106,7 @@ jobs:
           R="$RUNNER_TEMP/restore"; mkdir -p "$R/db" "$R/files"
           umask 077; printf '%s\n' "$AGE_IDENTITY" > "$RUNNER_TEMP/age.key"
           get() { pnpm --filter @ephorax/admin exec wrangler r2 object get "$R2_BACKUP_BUCKET/$1" --file "$2" --remote > /dev/null; }
-          open() { get "$1" "$2.age"; age -d -i "$RUNNER_TEMP/age.key" -o "$2" "$2.age"; rm -f "$2.age"; }
+          open() { get "$1.age" "$2.age"; age -d -i "$RUNNER_TEMP/age.key" -o "$2" "$2.age"; rm -f "$2.age"; }
           for f in roles.sql schema.sql data.sql counts.json; do open "db/daily/$DAY/$f.gz" "$R/db/$f.gz"; gunzip -f "$R/db/$f.gz"; done
           mv "$R/db/counts.json" "$R/counts.json"
           AGE_IDENTITY_FILE="$RUNNER_TEMP/age.key" node supabase/scripts/restore-storage.ts --to-dir "$R/files"

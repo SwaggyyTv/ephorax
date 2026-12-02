@@ -6,8 +6,12 @@ tags: [T-18]
 - runFlow: { file: _lib/place.yaml, env: { PROJECT: VIP-A, M: "10" } }
 - runFlow: { file: _lib/login.yaml, env: { EMAIL: "${MAESTRO_EMAIL_MARCO}" } }
 - tapOn: "Pausa"
-- runFlow: { file: _lib/now.yaml, env: { NOW: "2026-11-26 07:50:30" } }
+# 07:50:05 e non :30: l'orologio del telefono continua a correre fino a Conferma (margine per "alle 07:50")
+- runFlow: { file: _lib/now.yaml, env: { NOW: "2026-11-26 07:50:05" } }
 - tapOn: "Riprendi"
+# l'orologio del database è fermo: lo si fa avanzare come quello vero, altrimenti la richiesta di fine (se parte
+# qualche secondo dopo il tocco) cade prima della fine della pausa → INVALID_STATE (R-25)
+- runFlow: { file: _lib/now.yaml, env: { NOW: "2026-11-26 07:50:20" } }
 - tapOn: "Fine turno"
 - assertVisible: 'Terminare il turno\?'
 - tapOn: "Conferma fine turno"
