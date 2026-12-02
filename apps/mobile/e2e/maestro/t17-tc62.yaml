@@ -7,6 +7,8 @@ tags: [T-17]
 - runFlow: { file: _lib/login.yaml, env: { EMAIL: "${MAESTRO_EMAIL_DAVIDE}" } }
 - tapOn: { id: "tab-timbra" }
 - setAirplaneMode: enabled
+# setup: con la modalità aereo i servizi Google possono ridare la posizione del flow precedente; si ripete la posizione
+- runFlow: { file: _lib/place.yaml, env: { PROJECT: VIP-A, M: "10" } }
 - assertVisible: 'Sei offline: potrai timbrare lo stesso\.'
 - tapOn: "Inizia turno.*"
 - assertVisible: { id: "queue-badge", text: 'In coda: 1 azioni\. Partono appena torna la connessione\.' }
