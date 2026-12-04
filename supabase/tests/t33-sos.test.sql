@@ -1,4 +1,5 @@
--- T-33 SOS (R-85; 07 send_sos, resolve_sos; 11 sos, sos_resolved). TC-117 TC-410 TC-411
+-- T-33 SOS (R-85; 07 send_sos, resolve_sos; 11 sos, sos_resolved). TC-117 TC-410 TC-411 TC-429
+-- D-69 S-1 (Andrea, 04/12/2026): allarme a tutti gli operatori in servizio, TL e admin; fuori turno sos_low a chi è fuori servizio
 begin;
 \ir _tt.psql
 select no_plan();
@@ -14,14 +15,18 @@ reset role;
 select is((select shift_id from sos_events where id = tt.sos_of('Luca Testa')), tt.s('s3'), 'TC-410 [T-33] collegato al turno corrente');
 select is(tt.notifs('sos', 'Giulia Bianchi'), 1, 'TC-410 [T-33] sos a Giulia (TL)');
 select is(tt.notifs('sos', 'Massimiliano'), 1, 'TC-410 [T-33] sos agli admin');
-select is(tt.notifs('sos', 'Marco Polo'), 0, 'TC-410 [T-33] non agli altri del turno');
+select is(tt.notifs('sos', 'Marco Polo'), 1, 'TC-410 [T-33] D-69: a Marco (in servizio)');
+select is(tt.notifs('sos', 'Davide Ricci'), 0, 'TC-410 [T-33] D-69: non a Davide (non ha timbrato)');
+select is(tt.notifs('sos_low'), 0, 'TC-410 [T-33] D-69: chi lo manda è in turno, niente sos_low');
+select is((select count(*)::int from sos_alerts where sos_id = tt.sos_of('Luca Testa') and level = 'full'), 4, 'TC-410 [T-33] D-69: 4 destinatari in sos_alerts (Giulia, Marco, 2 admin)');
 select is(tt.audits('sos.sent'), 1, 'TC-410 [T-33] sos.sent nel registro');
--- il TL manda un SOS: solo agli admin
+-- il TL manda un SOS: agli admin e agli operatori in servizio (D-69)
 delete from notifications;
 select tt.login('Giulia Bianchi');
 select is(tt.err('select ' || tt.sos_sql('2026-11-26 10:00', p_nopos => true)), 'ok', 'TC-410 [T-33] Giulia (TL) manda un SOS senza posizione');
 reset role;
-select is(tt.notifs('sos', 'Massimiliano') + tt.notifs('sos', 'Sara Marini'), 2, 'TC-410 [T-33] solo agli admin');
+select is(tt.notifs('sos', 'Massimiliano') + tt.notifs('sos', 'Sara Marini'), 2, 'TC-410 [T-33] agli admin');
+select is(tt.notifs('sos', 'Marco Polo') + tt.notifs('sos', 'Luca Testa'), 2, 'TC-410 [T-33] D-69: e a Marco e Luca (in servizio)');
 select is(tt.notifs('sos', 'Giulia Bianchi'), 0, 'TC-410 [T-33] non a sé stessa');
 select is((select lat from sos_events where id = tt.sos_of('Giulia Bianchi')), null, 'TC-410 [T-33] senza posizione');
 -- dalla coda oltre sos_stale_minutes (10): delayed
@@ -44,7 +49,8 @@ select tt.login('Luca Testa');
 select is(tt.err(format('select resolve_sos(p_sos_id => %L)', tt.sos_of('Luca Testa'))), 'FORBIDDEN', 'TC-411 [T-33] Luca sul proprio → FORBIDDEN');
 reset role;
 select tt.login('Marco Polo');
-select is(tt.err(format('select resolve_sos(p_sos_id => %L)', tt.sos_of('Luca Testa'))), 'FORBIDDEN', 'TC-411 [T-33] Marco (non destinatario) → FORBIDDEN');
+select ok(exists(select 1 from sos_events where id = tt.sos_of('Luca Testa')), 'TC-429 [T-33] D-69: Marco (destinatario) vede l''SOS di Luca');
+select is(tt.err(format('select resolve_sos(p_sos_id => %L)', tt.sos_of('Luca Testa'))), 'FORBIDDEN', 'TC-411 [T-33] Marco (non TL né admin) → FORBIDDEN');
 reset role;
 delete from notifications;
 select tt.login('Giulia Bianchi');
@@ -53,10 +59,34 @@ reset role;
 select is((select resolved_by from sos_events where id = tt.sos_of('Luca Testa')), tt.uid('Giulia Bianchi'), 'TC-117 [T-33] resolved_by = Giulia');
 select is(tt.notifs('sos_resolved', 'Luca Testa'), 1, 'TC-117 [T-33] sos_resolved a Luca');
 select is(tt.notifs('sos_resolved', 'Massimiliano'), 1, 'TC-117 [T-33] e agli admin');
+select is(tt.notifs('sos_resolved', 'Marco Polo'), 1, 'TC-117 [T-33] D-69: e agli altri destinatari');
 select is(tt.notifs('sos_resolved', 'Giulia Bianchi'), 0, 'TC-411 [T-33] non a chi l''ha gestito');
 select is(tt.audits('sos.resolved'), 1, 'TC-411 [T-33] sos.resolved nel registro');
 select tt.login('Massimiliano', 'aal2');
 select is(tt.err(format('select resolve_sos(p_sos_id => %L)', tt.sos_of('Luca Testa'))), 'INVALID_STATE', 'TC-117 [T-33] secondo resolve_sos → INVALID_STATE');
+reset role;
+
+-- ---------- TC-429 [T-33] D-69 S-1: SOS fuori turno ----------
+-- solo Luca resta in servizio (timbratura aperta); Davide manda un SOS il 28/11 alle 03, senza turni in corso
+update time_entries set clock_out_at = tt.utc('2026-11-26 19:30'), closed_by = 'team_leader'
+  where clock_out_at is null and profile_id <> tt.uid('Luca Testa');
+delete from notifications;
+select tt.at('2026-11-28 03:00');
+select tt.login('Davide Ricci');
+select is(tt.err('select ' || tt.sos_sql('2026-11-28 03:00')), 'ok', 'TC-429 [T-33] Davide fuori turno manda un SOS');
+reset role;
+select is((select shift_id from sos_events where id = tt.sos_of('Davide Ricci')), null, 'TC-429 [T-33] nessun turno corrente');
+select is(tt.notifs('sos', 'Massimiliano') + tt.notifs('sos', 'Sara Marini'), 2, 'TC-429 [T-33] allarme pieno agli admin');
+select is(tt.notifs('sos', 'Luca Testa'), 1, 'TC-429 [T-33] allarme pieno a Luca (in servizio)');
+select is(tt.notifs('sos_low', 'Giulia Bianchi') + tt.notifs('sos_low', 'Marco Polo'), 2, 'TC-429 [T-33] notifica normale a Giulia e Marco (fuori servizio)');
+select is(tt.notifs('sos', 'Giulia Bianchi') + tt.notifs('sos', 'Marco Polo') + tt.notifs('sos_low', 'Luca Testa'), 0, 'TC-429 [T-33] nessun doppione');
+select is(tt.notifs('sos') + tt.notifs('sos_low'), 5, 'TC-429 [T-33] mai a chi lo manda');
+select tt.login('Giulia Bianchi');
+select ok(exists(select 1 from sos_events where id = tt.sos_of('Davide Ricci')), 'TC-429 [T-33] Giulia (sos_low) apre M-22b');
+select is((select level from sos_alerts where sos_id = tt.sos_of('Davide Ricci')), 'low', 'TC-429 [T-33] vede solo la propria riga di sos_alerts');
+reset role;
+select tt.login('Davide Ricci');
+select is((select count(*)::int from sos_alerts where sos_id = tt.sos_of('Davide Ricci')), 5, 'TC-429 [T-33] chi l''ha mandato vede chi l''ha ricevuto');
 reset role;
 
 select * from finish();

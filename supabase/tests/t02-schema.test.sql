@@ -45,7 +45,7 @@ select columns_are('public', 'settings', array['key','value'], 'TC-203 [T-02] se
 select tables_are('public', array['profiles','certification_types','operator_certifications','dogs','dog_handlers','project_types',
   'project_type_requirements','projects','shifts','shift_assignments','time_entries','breaks','leave_requests','shift_swaps',
   'expense_reports','expenses','month_closures','chat_channels','chat_members','chat_messages','notifications','push_tokens',
-  'sos_events','audit_log','client_ops','storage_usage','job_runs','settings'], 'TC-203 [T-02] nessuna tabella in più in public');
+  'sos_events','sos_alerts','audit_log','client_ops','storage_usage','job_runs','settings'], 'TC-203 [T-02] nessuna tabella in più in public');
 
 -- ---------- TC-204 [T-02] enum con i valori di 04 (niente planner, D-08) ----------
 select enum_has_labels('public', 'system_role', array['admin','operator'], 'TC-204 [T-02] system_role senza planner');

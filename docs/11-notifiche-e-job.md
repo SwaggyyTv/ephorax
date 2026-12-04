@@ -35,7 +35,8 @@ Toccare la notifica apre il **deep link** indicato. Il percorso è lo stesso, ca
 | `expense_reminder` | operatore | Nota spese di {{month}} | Hai {{count}} spese da inviare | `spese` | normale |
 | `cert_expiring` | operatore | Certificazione in scadenza | {{cert}} di {{name}} scade il {{date}} | `altro/certificazioni` / admin `operatori/{id}` | normale |
 | `cert_expiring_summary` | admin, una volta a settimana (D-59) | Certificazioni in scadenza | {{count}} scadenze nei prossimi {{days}} giorni | admin `operatori` | normale, **senza suono** (Android canale `quiet`, PWA `silent`) |
-| `sos` | TL del turno (se non è chi lo manda), tutti gli admin | SOS | {{name}} ha chiesto aiuto. Tocca per la posizione (in ritardo: "inviato alle {{time}}") | `sos/{sos_id}` | **critica**: suono di allarme, ignora il silenzioso dove il sistema lo consente (iOS: serve l'entitlement Critical Alerts, D-20) |
+| `sos` | tutti gli operatori in servizio, il TL del turno, tutti gli admin (mai chi lo manda; D-69) | SOS | {{name}} ha chiesto aiuto. Tocca per la posizione (in ritardo: "inviato alle {{time}}") | `sos/{sos_id}` | **critica**: suono di allarme, ignora il silenzioso dove il sistema lo consente (iOS: serve l'entitlement Critical Alerts, D-20) |
+| `sos_low` | se chi lo manda è fuori turno: gli operatori fuori servizio (D-69) | SOS | {{name}} ha chiesto aiuto. Tocca per la posizione | `sos/{sos_id}` | normale |
 | `sos_resolved` | chi ha mandato l'SOS e gli altri destinatari | SOS gestito | {{actor}} si sta occupando dell'SOS di {{name}} (a chi l'ha mandato: "{{actor}} si sta occupando del tuo SOS") | `sos/{sos_id}` | alta |
 | `storage_low` | admin | Spazio quasi finito | Restano circa {{days}} giorni: scarica gli archivi e libera lo spazio | admin `spese` (Archivio) | normale |
 | `retention_blocked` | admin | Ore da esportare | Le ore di {{month}} non sono state esportate: esportale prima della cancellazione automatica (R-95) | admin `ore` | normale |

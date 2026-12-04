@@ -1133,6 +1133,46 @@ export type Database = {
           },
         ];
       };
+      sos_alerts: {
+        Row: {
+          level: string;
+          profile_id: string;
+          responded_at: string | null;
+          response: string | null;
+          sos_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          level: string;
+          profile_id: string;
+          responded_at?: string | null;
+          response?: string | null;
+          sos_id: string;
+        };
+        Update: {
+          level?: string;
+          profile_id?: string;
+          responded_at?: string | null;
+          response?: string | null;
+          sos_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'sos_alerts_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'sos_alerts_sos_id_fkey';
+            columns: ['sos_id'];
+            isOneToOne: false;
+            referencedRelation: 'sos_events';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       sos_events: {
         Row: {
           accuracy_m: number | null;
@@ -1508,6 +1548,8 @@ export type Database = {
       is_channel_member: { Args: { p_channel: string }; Returns: boolean };
       is_mfa: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_on_shift: { Args: { p_shift: string }; Returns: boolean };
+      is_sos_recipient: { Args: { p_sos: string }; Returns: boolean };
+      is_sos_sender: { Args: { p_sos: string }; Returns: boolean };
       is_tl_of: { Args: { p_shift: string }; Returns: boolean };
       job_backup_check: { Args: Record<PropertyKey, never>; Returns: number };
       job_cert_expiry: { Args: Record<PropertyKey, never>; Returns: number };
@@ -1712,8 +1754,14 @@ export type Database = {
       setting_int: { Args: { p_default: number; p_key: string }; Returns: number };
       shares_shift_with: { Args: { p_profile: string }; Returns: boolean };
       shift_history: { Args: { p_shift_id: string }; Returns: Json };
-      sos_recipients: { Args: { p_sender: string; p_shift: string }; Returns: string[] };
       sos_shift: { Args: { p_at: string; p_profile: string }; Returns: string };
+      sos_targets: {
+        Args: { p_sender: string; p_shift: string };
+        Returns: {
+          level: string;
+          profile_id: string;
+        }[];
+      };
       start_break: {
         Args: {
           p_client_op_id: string;
