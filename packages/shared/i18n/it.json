@@ -950,6 +950,7 @@
       "cardMeta": "{{mese}} · {{n}} spese · inviata {{data}}",
       "open": "Apri e decidi ›",
       "openRead": "Apri ›",
+      "sentPdf": "PDF della nota inviata",
       "back": "‹ Da approvare",
       "selected": "Selezionate",
       "reimburse": "Da rimborsare all'operatore",

@@ -20,6 +20,18 @@ select ok(exists(select 1 from net.http_request_queue where url like '%/function
 select ok(exists(select 1 from net.http_request_queue where url like '%/functions/v1/archive-expense-report%'
   and convert_from(body, 'utf8') like '%' || tt.report('Sara Marini', '2026-10-01') || '%'), 'TC-397 [T-31b] con l''id della nota');
 
+-- ---------- TC-438 [T-31b] D-68: anche l'invio chiama archive-expense-report (PDF dell'invio) ----------
+select tt.at('2026-11-30 10:00');
+select tt.set('q438', (select count(*) from net.http_request_queue where url like '%/functions/v1/archive-expense-report%')::text);
+select tt.login('Luca Testa');
+select is(tt.err(format('select send_expense_report(p_report_id => %L)', tt.report('Luca Testa', '2026-11-01'))), 'ok', 'TC-438 [T-31b] Luca invia la nota');
+reset role;
+select is((select count(*) from net.http_request_queue where url like '%/functions/v1/archive-expense-report%'), tt.get('q438')::bigint + 1,
+  'TC-438 [T-31b] D-68 una richiesta pg_net all''invio');
+select ok(exists(select 1 from net.http_request_queue where url like '%/functions/v1/archive-expense-report%'
+  and convert_from(body, 'utf8') like '%' || tt.report('Luca Testa', '2026-11-01') || '%'), 'TC-438 [T-31b] con l''id della nota inviata');
+select tt.at('2026-11-26 10:00');
+
 -- ---------- TC-399 [T-31b] mark_archive_downloaded e storage_status solo admin ----------
 update expense_reports set archive_status = 'ready', archive_path = '2026-10/' || profile_id || '.pdf' where id = tt.report('Sara Marini', '2026-10-01');
 insert into storage_usage (day, receipts_mb, archives_mb, db_mb) values ('2026-11-26', 100, 20, 40);

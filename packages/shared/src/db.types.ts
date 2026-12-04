@@ -391,6 +391,7 @@ export type Database = {
           profile_id: string;
           rejection_reason: string | null;
           sent_at: string | null;
+          sent_pdf_path: string | null;
           status: Database['public']['Enums']['report_status'];
         };
         ComputedFields: never;
@@ -407,6 +408,7 @@ export type Database = {
           profile_id: string;
           rejection_reason?: string | null;
           sent_at?: string | null;
+          sent_pdf_path?: string | null;
           status?: Database['public']['Enums']['report_status'];
         };
         Update: {
@@ -422,6 +424,7 @@ export type Database = {
           profile_id?: string;
           rejection_reason?: string | null;
           sent_at?: string | null;
+          sent_pdf_path?: string | null;
           status?: Database['public']['Enums']['report_status'];
         };
         Relationships: [
@@ -1537,6 +1540,7 @@ export type Database = {
           profile_id: string;
           rejection_reason: string | null;
           sent_at: string | null;
+          sent_pdf_path: string | null;
           status: Database['public']['Enums']['report_status'];
         };
         SetofOptions: {

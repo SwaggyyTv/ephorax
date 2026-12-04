@@ -2,7 +2,7 @@
 
 Generato da `sviluppo/catalogo-test.mjs` con `node scripts/catalogo.mjs md`. Non modificare a mano.
 
-Totale: 359 test (341 automatici, 18 manuali). Con accesso esterno (fuori dal gate finché non arriva): 9.
+Totale: 361 test (343 automatici, 18 manuali). Con accesso esterno (fuori dal gate finché non arriva): 9.
 
 Tipi: `unit` Vitest · `pgTAP` database · `integ` RPC via supabase-js · `edge` Edge Functions (Deno) · `e2e-admin` Playwright sul pannello · `e2e-mobile` Maestro su Android · `pwa` Playwright WebKit sull'export web · `build` controllo su build e configurazione · `ci` passo di CI · `manuale` in `PER-ANDREA.md`.
 
@@ -458,6 +458,8 @@ Tipi: `unit` Vitest · `pgTAP` database · `integ` RPC via supabase-js · `edge`
 | TC-397 | pgTAP | trigger archive_on_approve | 04 archive_on_approve, 05 R-78 | `supabase/tests/t31b-archive.test.sql` |  |
 | TC-398 | edge | permessi e stati dell'archivio | 07 archive-expense-report | `supabase/functions/_tests/t31b-archive.test.ts` |  |
 | TC-399 | pgTAP | mark_archive_downloaded e storage_status solo admin | 07 mark_archive_downloaded, storage_status | `supabase/tests/t31b-archive.test.sql` |  |
+| TC-438 | pgTAP | PDF dell'invio: trigger | 04 archive_on_approve, D-68 | `supabase/tests/t31b-archive.test.sql` |  |
+| TC-439 | edge | PDF dell'invio e PDF finale | 07 archive-expense-report, R-78, D-68 | `supabase/functions/_tests/t31b-archive.test.ts` |  |
 | TC-400 | e2e-admin+pwa | banner dello spazio | 05 R-79, 09, 08, 14 T-31b | `apps/admin/e2e/t31b-banner.spec.ts · apps/mobile/e2e/pwa/t31b-banner.spec.ts` |  |
 | TC-401 | pgTAP | job_storage_usage | 05 R-79 | `supabase/tests/t31b-storage.test.sql` |  |
 | TC-402 | unit | backup-storage.ts e restore-storage.ts | 02 Rilascio, 15 Backup | `supabase/scripts/__tests__/t31b-backup-storage.test.ts` |  |

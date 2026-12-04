@@ -26,7 +26,7 @@ select columns_are('public', 'leave_requests', array['id','profile_id','start_da
   'cancelled_by','cancelled_at','cancel_reason','created_at'], 'TC-203 [T-02] leave_requests');
 select columns_are('public', 'shift_swaps', array['id','shift_id','from_profile','to_profile','status','block_reasons','created_at','decided_at'], 'TC-203 [T-02] shift_swaps');
 select columns_are('public', 'expense_reports', array['id','profile_id','period_month','status','sent_at','decided_by','decided_at','rejection_reason',
-  'last_nudged_at','archive_status','archive_path','archive_downloaded_at','archive_backed_up_at'], 'TC-203 [T-02] expense_reports');
+  'last_nudged_at','archive_status','archive_path','archive_downloaded_at','archive_backed_up_at','sent_pdf_path'], 'TC-203 [T-02] expense_reports');
 select columns_are('public', 'expenses', array['id','report_id','profile_id','project_id','shift_id','category','amount_cents','spent_on','vip_advance',
   'receipt_path','receipt_deleted_at','note','status','created_at'], 'TC-203 [T-02] expenses');
 select columns_are('public', 'month_closures', array['month','closed_at','closed_by','reopened_at','reopened_by','reopen_reason'], 'TC-203 [T-02] month_closures');

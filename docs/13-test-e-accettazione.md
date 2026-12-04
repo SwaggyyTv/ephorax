@@ -492,8 +492,10 @@ Casi scritti nella Parte B per coprire ciò che i documenti chiedono e i casi so
 | ID | Dato | Quando | Allora |
 |---|---|---|---|
 | TC-397 | nota `sent` | approvazione; poi un sollecito | una richiesta `pg_net` verso `archive-expense-report` con l'header segreto; nessuna per il sollecito |
-| TC-398 | note `sent`, `approved`, `purged` | senza segreto né JWT; operatore; nota `sent`; nota `purged`; **Genera** da admin aal2 | 401; `FORBIDDEN`; rifiutata; rifiutata; PDF creato |
+| TC-398 | note in bozza, `approved`, `purged` | senza segreto né JWT; operatore; nota in bozza (D-68); nota `purged`; **Genera** da admin aal2 | 401; `FORBIDDEN`; rifiutata; rifiutata; PDF creato |
 | TC-399 | nota `ready` | Luca e admin chiamano le due RPC | Luca `FORBIDDEN`; admin segna `archive_downloaded_at` e legge lo stato |
+| TC-438 | nota di novembre di Luca in bozza, adesso 30/11 | Luca invia la nota | una richiesta `pg_net` verso `archive-expense-report` con l'id della nota (D-68) |
+| TC-439 | nota di ottobre di Giulia inviata, 2 foto | archive-expense-report sulla nota inviata; poi approvata e di nuovo | `sent_pdf_path` = `{mese}/{profile_id}-inviata.pdf` con 3 pagine, `archive_status` resta `none`; poi `archive_path` del PDF finale e il PDF dell'invio cancellato (D-68) |
 | TC-400 | `storage_status` con `warn = true` | apertura, X, nuova apertura; caso database | banner "Spazio scontrini: circa {n} giorni rimasti…" con **Vai agli archivi**; la X lo chiude; ricompare alla nuova apertura; "Database quasi pieno: valuta il passaggio a Supabase Pro" |
 | TC-401 | file in `receipts` e `archives` | `job_storage_usage()` per 8 giorni con condizione vera | una riga al giorno in `storage_usage`; `storage_low` agli admin una volta a settimana |
 | TC-402 | Storage e R2 finti, ultimo backup riuscito ieri | backup; poi restore | solo i file nuovi, cifrati con la chiave pubblica `age`, caricati su R2; `archive_backed_up_at` solo sui PDF caricati; riga `backup` in `job_runs`; il restore decifra e ricarica negli stessi percorsi |

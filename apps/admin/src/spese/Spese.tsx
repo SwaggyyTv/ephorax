@@ -33,6 +33,7 @@ interface Report {
   profile_id: string;
   period_month: string;
   status: Status;
+  sent_pdf_path: string | null;
   person: { full_name: string } | null;
   expenses: Line[];
 }
@@ -61,7 +62,7 @@ export function Spese() {
       sb
         .from('expense_reports')
         .select(
-          'id, profile_id, period_month, status, person:profiles!expense_reports_profile_id_fkey(full_name), expenses(id, category, amount_cents, spent_on, vip_advance, status, receipt_path, receipt_deleted_at, project:projects(code_name))',
+          'id, profile_id, period_month, status, sent_pdf_path, person:profiles!expense_reports_profile_id_fkey(full_name), expenses(id, category, amount_cents, spent_on, vip_advance, status, receipt_path, receipt_deleted_at, project:projects(code_name))',
         )
         .eq('period_month', `${month}-01`),
       sb.from('profiles').select('id').eq('system_role', 'admin').eq('active', true),
@@ -233,6 +234,22 @@ function Receipt({ line, month }: { line: Line; month: string }) {
   ) : null;
 }
 
+/** D-68: il PDF generato all'invio, con tutte le spese e le foto. */
+function SentPdf({ path }: { path: string }) {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    void supabase()
+      .storage.from('archives')
+      .createSignedUrl(path, 600)
+      .then(({ data }) => setUrl(data?.signedUrl ?? null));
+  }, [path]);
+  return url ? (
+    <a href={url} target="_blank" rel="noreferrer">
+      {t('spese.decide.sentPdf')}
+    </a>
+  ) : null;
+}
+
 function Decision({ report, readOnly, mine, onClose, onDone }: { report: Report; readOnly: boolean; mine: boolean; onClose(): void; onDone(): void }) {
   const { requireAal2 } = useAuth();
   // R-75: tutte spuntate di default
@@ -262,6 +279,7 @@ function Decision({ report, readOnly, mine, onClose, onDone }: { report: Report;
     <Modal title={t('spese.decide.card', { nome: report.person?.full_name ?? '' })} onClose={onClose}>
       <div className="split">
         <div className="form">
+          {report.status === 'sent' && report.sent_pdf_path ? <SentPdf path={report.sent_pdf_path} /> : null}
           <ul className="plain-list">
             {report.expenses.map((x) => {
               const cat = t(`expenseCategory.${x.category}`);
