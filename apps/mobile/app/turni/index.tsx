@@ -17,7 +17,6 @@ import { Card, Chip, Screen, T, Toast } from '../../src/ui';
 import { Split, useTablet } from '../../src/ui/Split';
 
 const hm = (iso: string) => formatRome(new Date(iso), 'HH:mm');
-const first = (name: string) => name.split(' ')[0] ?? name;
 
 export function ShiftCard({ s, data, me, onPress }: { s: Shift; data: ShiftData; me: string; onPress(): void }) {
   const { t } = useTranslation();
@@ -28,7 +27,7 @@ export function ShiftCard({ s, data, me, onPress }: { s: Shift; data: ShiftData;
   const name = (id: string) => data.people.find((x) => x.id === id)?.full_name ?? '';
   const others = s.assignments
     .filter((a) => a.profile_id !== me && !a.is_team_leader)
-    .map((a) => first(name(a.profile_id)));
+    .map((a) => name(a.profile_id)); // D-64.2: nome mostrato intero ("Polo M.")
   const dog = mine?.dog_id ? data.dogs.find((g) => g.id === mine.dog_id)?.name : null;
   const isToday = shiftDay(new Date(s.starts_at)) === shiftDay(new Date());
   const line3 = [

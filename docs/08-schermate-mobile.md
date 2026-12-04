@@ -52,7 +52,7 @@ Titolo grande **I miei turni**. In alto a destra: campanella con pallino se ci s
 - Lista dei turni da oggi in avanti (fino a 30 giorni), ordinati per inizio. Card:
   - riga 1: pallino colore progetto + nome progetto · a destra chip "Oggi" (scuro) o "Ven 27";
   - riga 2: `07:30 → 19:30` oppure `07:30 → aperto (presunto 19:30)`;
-  - riga 3 (grigia): "Team leader: Giulia Bianchi · Con te: Marco, Luca";
+  - riga 3 (grigia): "Team leader: Bianchi G. · Con te: Polo M., Testa L." (nomi mostrati, D-64.2);
   - chip: "K9 · Max", "Training, non operativo", "Sei team leader"; a destra "Dettagli ›".
   - tocco → M-03.
 - Card ferie: "Ferie" + chip In attesa (ambra) / Approvate (verde) / Rifiutate (rosso), date.

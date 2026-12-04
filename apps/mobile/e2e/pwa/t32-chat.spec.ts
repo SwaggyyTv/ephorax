@@ -10,7 +10,7 @@ test('TC-409 [T-32] Giulia scrive in VIP-A, Luca lo riceve senza ricaricare; Ann
   await goTab(page, 'Chat');
   const ann = page.getByRole('link', { name: /Annunci/ }).or(page.getByRole('button', { name: /Annunci/ })).first();
   await expect(ann).toContainText(t('Solo lettura'));
-  await expect(page.getByRole('link', { name: /VIP-A · Team/ }).or(page.getByRole('button', { name: /VIP-A · Team/ })).first()).toContainText(/Marco: Ricevuto\. Con Max sul punto 3\./);
+  await expect(page.getByRole('link', { name: /VIP-A · Team/ }).or(page.getByRole('button', { name: /VIP-A · Team/ })).first()).toContainText(/Polo M\.: Ricevuto\. Con Max sul punto 3\./);
   await page.getByRole('link', { name: /VIP-A · Team/ }).or(page.getByRole('button', { name: /VIP-A · Team/ })).first().click();
   await expect(page.getByRole('link', { name: t('‹ Chat') }).or(page.getByRole('button', { name: t('‹ Chat') })).first()).toBeVisible();
   const g = await secondPhone(browser);
