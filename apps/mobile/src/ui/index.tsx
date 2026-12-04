@@ -430,11 +430,14 @@ export function Check({
   checked,
   onChange,
   disabled,
+  hideLabel,
 }: {
   label: string;
   checked: boolean;
   onChange(v: boolean): void;
   disabled?: boolean;
+  /** solo per chi legge lo schermo: il testo è già accanto (riga della spesa in M-25b) */
+  hideLabel?: boolean;
 }) {
   const { c } = useTheme();
   return (
@@ -461,7 +464,7 @@ export function Check({
       >
         {checked ? <Text style={{ color: c['on-ink'], fontSize: 14, lineHeight: 16 }}>✓</Text> : null}
       </View>
-      <Text style={[typeStyle('body'), { color: c.ink, flex: 1 }]}>{label}</Text>
+      {hideLabel ? null : <Text style={[typeStyle('body'), { color: c.ink, flex: 1 }]}>{label}</Text>}
     </Pressable>
   );
 }

@@ -29,13 +29,13 @@ export default function Pianifica() {
   const ds = romeToUtc(day, '00:00').getTime();
   const de = romeToUtc(addLocalDays(day, 1), '00:00').getTime();
   const shifts = (data?.shifts ?? []).filter((s) => Date.parse(s.starts_at) < de && Date.parse(s.ends_at) > ds);
-  // turno nuovo senza ora: 08:00-16:00 come nel pannello (D-46)
+  // turno nuovo senza ora: 05:30-16:00 come nel pannello (D-46, deciso da Andrea il 04/12/2026)
   const blank = (): Draft => ({
     id: null,
     updated_at: null,
     project_id: data?.projects.find((p) => p.active)?.id ?? '',
     day,
-    start: '08:00',
+    start: '05:30',
     end: '16:00',
     open: false,
     k9: false,

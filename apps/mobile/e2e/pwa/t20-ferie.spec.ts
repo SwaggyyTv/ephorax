@@ -16,8 +16,8 @@ test('TC-351 [T-20] Luca chiede ferie, annulla una richiesta in attesa', async (
   await openApp(page, 'Luca Testa');
   await openLeave(page);
   await expect(page.getByText(t('La richiesta va al coordinatore. Non ci sono saldi da gestire.'))).toBeVisible();
-  await page.getByLabel(t('Dal'), { exact: true }).fill('2026-12-21');
-  await page.getByLabel(t('Al'), { exact: true }).fill('2026-12-22');
+  await page.getByLabel(t('Dal'), { exact: true }).fill('21-12-26');
+  await page.getByLabel(t('Al'), { exact: true }).fill('22-12-26');
   await page.getByLabel(t('Nota')).fill('Natale');
   await page.getByRole('button', { name: t('Invia richiesta') }).click();
   const item = page.getByRole('listitem').filter({ hasText: 'Natale' });
