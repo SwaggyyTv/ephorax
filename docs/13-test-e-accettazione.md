@@ -253,6 +253,7 @@ Casi scritti nella Parte B per coprire ciò che i documenti chiedono e i casi so
 | TC-426 | `Platform.OS` android / web | si crea il client Supabase | su Android lo storage è `expo-secure-store`, sul web lo storage del browser; mai AsyncStorage per il token |
 | TC-427 | scadenze nei prossimi 30 giorni; `cert_summary_weekday` lunedì, poi mercoledì | `job_cert_expiry()` lunedì alle 08 due volte; martedì e mercoledì | un `cert_expiring_summary` a ogni admin con il numero delle scadenze, niente agli operatori, niente alla seconda esecuzione; con mercoledì: martedì niente, mercoledì sì (D-59) |
 | TC-428 | A-13 Parametri | si sceglie Mercoledì nel giorno del riepilogo | default Lunedì; "Salvato"; `cert_summary_weekday` = 3 (D-59) |
+| TC-429 | 26/11 10:00: Giulia, Marco, Luca in servizio, Davide no; poi solo Luca in servizio | Luca manda un SOS; il 28/11 alle 03 Davide (fuori turno) manda un SOS | `sos` a Giulia, Marco e agli admin, niente a Davide; i destinatari vedono l'SOS; fuori turno: `sos` agli admin e a Luca, `sos_low` a Giulia e Marco; `sos_alerts` con i livelli (D-69 S-1) |
 
 ### T-07
 
@@ -514,7 +515,7 @@ Casi scritti nella Parte B per coprire ciò che i documenti chiedono e i casi so
 
 | ID | Dato | Quando | Allora |
 |---|---|---|---|
-| TC-410 | Luca su s3 (TL Giulia); Giulia | Luca senza posizione; Giulia; Luca dalla coda 15 min dopo | `sos` a Giulia e agli admin, `sos.sent`; per Giulia solo admin; `delayed = true` |
+| TC-410 | Luca su s3 (TL Giulia); Giulia | Luca senza posizione; Giulia; Luca dalla coda 15 min dopo | `sos` a Giulia, agli admin e agli altri in servizio (Marco; D-69), `sos.sent`; per Giulia agli admin e agli operatori in servizio; `delayed = true` |
 | TC-411 | SOS di Luca | Luca sul proprio; Davide (non destinatario); Giulia | `FORBIDDEN`; `FORBIDDEN`; `sos_resolved` a Luca e agli admin, `sos.resolved` |
 | TC-412 | Luca offline; poi Giulia gestisce | SOS 2 s | "SOS in coda: chiama il 112 se è un'emergenza"; dopo l'invio e la gestione "Giulia Bianchi si sta occupando del tuo SOS."; card SOS in Altro |
 

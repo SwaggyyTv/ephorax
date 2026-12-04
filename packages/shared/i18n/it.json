@@ -137,6 +137,10 @@
       "title": "Certificazioni in scadenza",
       "body": "{{count}} scadenze nei prossimi {{days}} giorni"
     },
+    "sos_low": {
+      "title": "SOS",
+      "body": "{{name}} ha chiesto aiuto. Tocca per la posizione"
+    },
     "sos": {
       "title": "SOS",
       "body": "{{name}} ha chiesto aiuto. Tocca per la posizione (in ritardo: \"inviato alle {{time}}\")",

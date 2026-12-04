@@ -47,6 +47,7 @@ function notificationPath(kind: string, p: Record<string, unknown>): string | nu
     case 'cert_expiring':
       return admin && p.profile_id ? `operatori/${String(p.profile_id)}` : 'altro/certificazioni';
     case 'sos':
+    case 'sos_low':
     case 'sos_resolved':
       return p.sos_id ? `sos/${String(p.sos_id)}` : null;
     case 'chat_message':
@@ -85,7 +86,12 @@ export function notificationContentWith(
   }
   // SOS e chat: solo nomi e nome in codice, mai luoghi o coordinate (11 Regole)
   // 11: il testo di sos ha le due varianti in una riga; nella push va solo quella giusta
-  if (kind === 'sos') body = t(payload.delayed === true && payload.time ? 'body_late' : 'body_now', v);
+  // sos_low (D-69): SOS di chi è fuori turno a chi è fuori servizio, stessi testi come notifica normale
+  if (kind === 'sos' || kind === 'sos_low') {
+    const sos = texts.sos ?? {};
+    title = fill(sos.title, v);
+    body = fill(sos[payload.delayed === true && payload.time ? 'body_late' : 'body_now'], v);
+  }
   if (kind === 'sos_resolved') body = t(payload.self === true ? 'body_self' : 'body_other', v);
   if (kind === 'chat_message') {
     const text = String(payload.text ?? '');

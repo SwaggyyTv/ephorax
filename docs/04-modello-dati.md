@@ -371,6 +371,16 @@ create table sos_events (
   resolved_at  timestamptz
 );
 
+-- D-69 S-1: chi ha ricevuto ogni SOS e a che livello (full = allarme, low = notifica normale); Accetta/Rifiuta (S-2)
+create table sos_alerts (
+  sos_id       uuid not null references sos_events(id) on delete cascade,
+  profile_id   uuid not null references profiles(id),
+  level        text not null check (level in ('full','low')),
+  response     text check (response in ('accepted','declined')),
+  responded_at timestamptz,
+  primary key (sos_id, profile_id)
+);
+
 create table audit_log (
   id          bigint generated always as identity primary key,
   at          timestamptz not null default now(),

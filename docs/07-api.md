@@ -219,10 +219,10 @@ Non è una RPC: Postgres non può firmare URL dello Storage. Il client chiama `s
 ## SOS, utenti, notifiche
 
 ### `send_sos`
-`p_client_op_id`, `p_lat`, `p_lng`, `p_accuracy_m` (nullable), `p_device_at`, `p_device_now`. R-85.
+`p_client_op_id`, `p_lat`, `p_lng`, `p_accuracy_m` (nullable), `p_device_at`, `p_device_now`. R-85: scrive i destinatari in `sos_alerts` (`full` / `low`) e notifica `sos` o `sos_low`.
 
 ### `resolve_sos`
-`p_sos_id`. Admin o TL del turno dell'SOS (i destinatari). Non il proprio. Solo se non è già gestito (`INVALID_STATE`). Imposta `resolved_by`, `resolved_at`; registro `sos.resolved`; notifica `sos_resolved` a chi l'ha mandato e agli altri destinatari. R-85, schermata M-22b.
+`p_sos_id`. Admin o TL del turno dell'SOS (i destinatari). Non il proprio. Solo se non è già gestito (`INVALID_STATE`). Imposta `resolved_by`, `resolved_at`; registro `sos.resolved`; notifica `sos_resolved` a chi l'ha mandato e agli altri destinatari (`sos_alerts`). R-85, schermata M-22b.
 
 ### Creare, disattivare utenti e azzerare l'MFA
 Non sono RPC: servono la service role, che non sta in Postgres. Il pannello chiama direttamente le Edge Functions `invite-user`, `set-user-active` e `reset-mfa` (vedi sotto). (Prima c'era una RPC `admin_create_user` che chiamava la Edge Function: Postgres non può aspettare in modo affidabile una chiamata HTTP dentro una transazione.)
