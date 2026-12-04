@@ -17,7 +17,7 @@ select tt.login('Massimiliano', 'aal2');
 select is(tt.try(format($$ update profiles set phone = '+39 347 000 0000' where id = %L $$, tt.uid('Luca Testa'))), 'ok:1', 'TC-285 [T-10] profilo');
 select is(tt.try(format($$ update operator_certifications set expires_on = '2027-06-30' where profile_id = %L and cert_code = 'driving_license' $$, tt.uid('Luca Testa'))), 'ok:1', 'TC-285 [T-10] certificazione');
 select is(tt.try($$ update dogs set notes = 'nota' where name = 'Zeus' $$), 'ok:1', 'TC-285 [T-10] cane');
-select is(tt.try($$ update dog_handlers set is_primary = not is_primary where dog_id = (select id from dogs where name = 'Zeus') and valid_to is null and profile_id = (select id from profiles where full_name = 'Davide Ricci') $$), 'ok:1', 'TC-285 [T-10] binomio');
+select is(tt.try($$ update dog_handlers set is_primary = not is_primary where dog_id = (select id from dogs where name = 'Zeus') and valid_to is null and profile_id = (select id from profiles where legal_name = 'Davide Ricci') $$), 'ok:1', 'TC-285 [T-10] binomio');
 select is(tt.try($$ update projects set radius_m = 160 where code_name = 'VIP-A' $$), 'ok:1', 'TC-285 [T-10] progetto');
 select is(tt.try($$ update project_types set label_it = 'Scorta' where code = 'escort' $$), 'ok:1', 'TC-285 [T-10] tipo di progetto');
 select is(tt.try($$ update certification_types set label_it = 'Patente B' where code = 'driving_license' $$), 'ok:1', 'TC-285 [T-10] certificazione di catalogo');

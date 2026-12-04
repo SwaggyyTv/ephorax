@@ -13,7 +13,6 @@ import { useTheme } from '../src/theme';
 import { Button, Chip, Screen, T } from '../src/ui';
 
 const hm = (iso: string) => formatRome(new Date(iso), 'HH:mm');
-const first = (name: string) => name.split(' ')[0] ?? name;
 
 export default function Pianifica() {
   const { t } = useTranslation();
@@ -93,7 +92,7 @@ export default function Pianifica() {
             const p = data.projects.find((x) => x.id === s.project_id);
             const n = countConflicts(conflictsOf(draftOf(s), data));
             const names = s.assignments
-              .map((a) => first(data.people.find((x) => x.id === a.profile_id)?.full_name ?? ''))
+              .map((a) => data.people.find((x) => x.id === a.profile_id)?.full_name ?? '') // D-64.2: nome mostrato intero
               .join(', ');
             const dogs = s.assignments
               .flatMap((a) => (a.dog_id ? [data.dogs.find((g) => g.id === a.dog_id)?.name ?? ''] : []))

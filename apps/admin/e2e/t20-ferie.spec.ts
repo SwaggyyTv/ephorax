@@ -8,7 +8,7 @@ test('TC-350 [T-20] approva le ferie di Luca: turni in quei giorni, stato Approv
   await setNow(SEED_NOW, page);
   await login(page, 'Massimiliano', { mfa: true });
   await page.goto('/ferie');
-  const row = page.getByRole('row', { name: /Luca Testa/ });
+  const row = page.getByRole('row', { name: /Testa L\./ });
   const n = sql<{ n: number }>(
     `select count(*)::int n from shift_assignments a join shifts s on s.id = a.shift_id where a.profile_id = '${uid('Luca Testa')}' and (s.starts_at at time zone 'Europe/Rome')::date between '2026-12-03' and '2026-12-04'`,
   )[0]!.n;
@@ -23,7 +23,7 @@ test('TC-350 [T-20] Sara vede la propria richiesta senza Approva: "Serve un altr
   await setNow(SEED_NOW, page);
   await login(page, 'Sara Marini', { mfa: true });
   await page.goto('/ferie');
-  const row = page.getByRole('row', { name: /Sara Marini/ });
+  const row = page.getByRole('row', { name: /Marini S\./ });
   await expect(row.getByText(t('Serve un altro admin'))).toBeVisible();
   await expect(row.getByRole('button', { name: t('Approva') })).toHaveCount(0);
 });
@@ -34,15 +34,15 @@ test('TC-89 [T-20] Ferie → Approvate → Annulla sulle ferie di Luca → motiv
   await login(page, 'Massimiliano', { mfa: true });
   await page.goto('/ferie');
   await page.getByRole('radio', { name: t('Approvate') }).or(page.getByRole('button', { name: t('Approvate') })).first().click();
-  await page.getByRole('row', { name: /Luca Testa/ }).getByRole('button', { name: t('Annulla') }).click();
+  await page.getByRole('row', { name: /Testa L\./ }).getByRole('button', { name: t('Annulla') }).click();
   const m = page.getByRole('dialog');
-  await expect(m.getByText(t('Annullare le ferie di {nome} dal {dal} al {al}? Viene avvisato con il motivo.', { nome: 'Luca Testa', dal: '03/12', al: '04/12' }))).toBeVisible();
+  await expect(m.getByText(t('Annullare le ferie di {nome} dal {dal} al {al}? Viene avvisato con il motivo.', { nome: 'Testa L.', dal: '03/12', al: '04/12' }))).toBeVisible();
   await m.getByRole('button').last().click();
   await expect(m.getByRole('alert')).toBeVisible(); // motivo obbligatorio
   await m.getByLabel(t('Motivo')).fill('Servizio straordinario');
   await m.getByRole('button').last().click();
   await page.getByRole('radio', { name: t('Tutte') }).or(page.getByRole('button', { name: t('Tutte') })).first().click();
-  const row = page.getByRole('row', { name: /Luca Testa/ });
+  const row = page.getByRole('row', { name: /Testa L\./ });
   await expect(row.getByText(t('Annullata'))).toBeVisible();
   await expect(row.getByText(/Servizio straordinario/)).toBeVisible();
   await expect(row.getByText(/Massimiliano/)).toBeVisible();

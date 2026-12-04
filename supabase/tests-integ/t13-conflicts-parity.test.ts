@@ -72,8 +72,8 @@ beforeAll(async () => {
   anonKey = st.ANON_KEY ?? '';
   serviceKey = st.SERVICE_ROLE_KEY ?? '';
   jwtSecret = st.JWT_SECRET ?? '';
-  for (const p of await rest<{ id: string; full_name: string }[]>('profiles?select=id,full_name'))
-    for (const [k, n] of Object.entries(NAMES)) if (p.full_name === n) id[k] = p.id;
+  for (const p of await rest<{ id: string; legal_name: string }[]>('profiles?select=id,legal_name'))
+    for (const [k, n] of Object.entries(NAMES)) if (p.legal_name === n) id[k] = p.id;
   for (const g of await rest<{ id: string; name: string }[]>('dogs?select=id,name')) if (DOGS.includes(g.name.toLowerCase())) id[g.name.toLowerCase()] = g.id;
   for (const p of await rest<{ id: string; code_name: string }[]>('projects?select=id,code_name'))
     for (const [k, n] of Object.entries(PROJECTS)) if (p.code_name === n) id[k] = p.id;

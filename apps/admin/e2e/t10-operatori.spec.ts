@@ -15,11 +15,13 @@ test('TC-89c [T-10] /operatori/scheda?id={Luca} aperto direttamente → scheda d
   for (const tab of ['Scheda', 'Turni', 'Ore e report', 'Spese', 'Ferie']) await expect(page.getByRole('tab', { name: t(tab) })).toBeVisible();
 });
 
-test('TC-287 [T-10] crea un operatore: compare in tabella', async ({ page }) => {
+test('TC-287 [T-10] crea un operatore (nome e cognome, D-64.2): compare in tabella col nome completo', async ({ page }) => {
   await page.goto('/operatori');
   await page.getByRole('button', { name: t('Nuovo operatore') }).click();
   const m = page.getByRole('dialog');
-  await m.getByLabel(t('Nome')).fill('Paolo Neri');
+  // D-64.2: nome e cognome separati
+  await m.getByLabel(t('Nome'), { exact: true }).fill('Paolo');
+  await m.getByLabel(t('Cognome'), { exact: true }).fill('Neri');
   await m.getByLabel(t('Email')).fill(`paolo.neri+${Date.now()}@example.invalid`);
   await m.getByLabel(t('Telefono')).fill('+39 333 000 0001');
   await m.getByRole('button', { name: t('Salva') }).click();

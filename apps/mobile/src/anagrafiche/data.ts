@@ -20,7 +20,11 @@ export interface Dog {
 }
 export interface Person {
   id: string;
-  full_name: string;
+  full_name: string; // nome mostrato (D-64.2)
+  first_name: string;
+  last_name: string;
+  alias: string | null;
+  legal_name: string; // nome completo: solo nella scheda della sezione admin (D-64.2 N2)
   phone: string | null;
   system_role: 'admin' | 'operator';
   is_k9: boolean;
@@ -31,7 +35,7 @@ export interface Person {
 export const todayRome = () => formatRome(new Date(), 'yyyy-MM-dd');
 
 const PERSON =
-  'id, full_name, phone, system_role, is_k9, active, certs:operator_certifications(cert_code, expires_on, type:certification_types(label_it))';
+  'id, full_name, first_name, last_name, alias, legal_name, phone, system_role, is_k9, active, certs:operator_certifications(cert_code, expires_on, type:certification_types(label_it))';
 
 export async function loadPeople(): Promise<Person[]> {
   const { data, error } = await supabase.from('profiles').select(PERSON).order('full_name');
@@ -54,7 +58,7 @@ export async function loadPersonalDogs(): Promise<Dog[]> {
   return data as Dog[];
 }
 
-export async function savePerson(id: string, patch: Partial<Pick<Person, 'full_name' | 'phone'>>) {
+export async function savePerson(id: string, patch: Partial<Pick<Person, 'first_name' | 'last_name' | 'alias' | 'phone'>>) {
   const { error } = await supabase.from('profiles').update(patch).eq('id', id);
   if (error) throw error;
 }

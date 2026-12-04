@@ -23,7 +23,7 @@ test('TC-415 [T-34] Approva: lista e dettaglio della nota affiancati', async ({ 
   await setNow(SEED_NOW, page);
   await openApp(page, 'Massimiliano', { mfa: true });
   await goTab(page, 'Approva');
-  const card = page.getByRole('article', { name: t('Nota spese · {nome}', { nome: 'Giulia Bianchi' }) });
+  const card = page.getByRole('article', { name: t('Nota spese · {nome}', { nome: 'Bianchi G.' }) });
   await card.getByText(t('Apri e decidi ›')).click();
   await expect(card).toBeVisible();
   const detail = page.getByText(t('Le spese senza spunta vengono rifiutate.'));

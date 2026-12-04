@@ -25,12 +25,12 @@ export default function Operatori() {
           <Pressable
             key={p.id}
             role="button"
-            aria-label={p.full_name}
+            aria-label={p.legal_name}
             onPress={() => router.push(`/operatori/scheda?id=${p.id}`)}
             style={{ backgroundColor: c.surface, borderRadius: 16, padding: 16, gap: 6 }}
           >
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              <T v="headline">{p.full_name}</T>
+              <T v="headline">{p.legal_name}</T>
               {!p.active ? <Chip label={t('admin.operatori.inactive')} /> : null}
               {p.is_k9 ? <Chip label={t('admin.operatori.k9')} /> : null}
             </View>

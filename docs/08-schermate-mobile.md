@@ -52,7 +52,7 @@ Titolo grande **I miei turni**. In alto a destra: campanella con pallino se ci s
 - Lista dei turni da oggi in avanti (fino a 30 giorni), ordinati per inizio. Card:
   - riga 1: pallino colore progetto + nome progetto · a destra chip "Oggi" (scuro) o "Ven 27";
   - riga 2: `07:30 → 19:30` oppure `07:30 → aperto (presunto 19:30)`;
-  - riga 3 (grigia): "Team leader: Giulia Bianchi · Con te: Marco, Luca";
+  - riga 3 (grigia): "Team leader: Bianchi G. · Con te: Polo M., Testa L." (nomi mostrati, D-64.2);
   - chip: "K9 · Max", "Training, non operativo", "Sei team leader"; a destra "Dettagli ›".
   - tocco → M-03.
 - Card ferie: "Ferie" + chip In attesa (ambra) / Approvate (verde) / Rifiutate (rosso), date.
@@ -255,4 +255,4 @@ Lista delle timbrature di oggi: nome, ore a destra, "{progetto} · 07:28 → in 
 In fondo, se ce ne sono, i turni di oggi finiti senza nessuna entrata: riga grigia "{progetto} · {orario} · servizio mai aperto" con gli assegnati (`06`, `hours_report` con `never_opened`).
 
 ## M-28 Operatori (elenco e scheda)
-Elenco: nome, chip Non attivo / K9, "{ruolo} · cane Max · Scheda ›". Scheda: Nome, Telefono, Operatore K9 (è la certificazione K9: attivarla aggiunge la certificazione, toglierla la toglie e applica R-81 con conferma), Attivo (solo admin, passa da `set-user-active`; non sulla propria scheda né sull'ultimo admin attivo, `LAST_ADMIN`), certificazioni con scadenza (date picker), turni in arrivo, ore timbrate, stato nota spese (solo admin). Salvataggio automatico al cambio campo, toast "Salvato".
+Elenco: nome, chip Non attivo / K9, "{ruolo} · cane Max · Scheda ›". Scheda (titolo col nome completo, D-64.2 N2): Nome, Cognome, Nome in codice (facoltativo, unico) con "Nell'app: {nome}", Telefono, Operatore K9 (è la certificazione K9: attivarla aggiunge la certificazione, toglierla la toglie e applica R-81 con conferma), Attivo (solo admin, passa da `set-user-active`; non sulla propria scheda né sull'ultimo admin attivo, `LAST_ADMIN`), certificazioni con scadenza (date picker), turni in arrivo, ore timbrate, stato nota spese (solo admin). Salvataggio automatico al cambio campo, toast "Salvato".

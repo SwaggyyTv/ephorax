@@ -8,7 +8,7 @@ import { useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import { useAuth } from '../../src/auth';
-import { chatKey, firstName, loadChannels, loadNames, namesKey } from '../../src/chat/data';
+import { chatKey, authorName, loadChannels, loadNames, namesKey } from '../../src/chat/data';
 import { supabase } from '../../src/supabase';
 import { useTheme } from '../../src/theme';
 import { Chip, Screen, T } from '../../src/ui';
@@ -72,7 +72,7 @@ export default function ChatList() {
           </View>
           <T v="footnote" color={c.muted}>
             {ch.last
-              ? t('chat.last', { author: firstName(names.data?.[ch.last.author_id]), text: ch.last.body })
+              ? t('chat.last', { author: authorName(names.data?.[ch.last.author_id]), text: ch.last.body })
               : t('chat.empty')}
           </T>
         </Pressable>

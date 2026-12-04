@@ -47,7 +47,11 @@ create type channel_kind     as enum ('project','announcements','k9','custom');
 -- ---------- persone ----------
 create table profiles (
   id            uuid primary key references auth.users(id) on delete cascade,
-  full_name     text not null check (length(full_name) between 2 and 80),
+  full_name     text not null check (length(full_name) between 2 and 80), -- NOME MOSTRATO (D-64.2): alias, se c'è, oppure "Cognome N."; lo scrive il trigger profiles_names
+  first_name    text not null,                  -- D-64.2 N1: nome e cognome separati (gli esistenti divisi all'ultimo spazio)
+  last_name     text not null,
+  alias         text check (alias is null or length(btrim(alias)) between 2 and 40), -- nome in codice, unico (N3, ALIAS_TAKEN)
+  legal_name    text generated always as (btrim(first_name || ' ' || last_name)) stored, -- nome completo: solo A-05/A-06, M-28 ed export (N2)
   email         text not null unique,          -- copia di auth.users.email, scritta da invite-user (serve ad A-13)
   phone         text,
   system_role   system_role not null default 'operator',

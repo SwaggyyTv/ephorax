@@ -1,14 +1,14 @@
 -- T-03 profili (docs/03 profiles, guard_profile_update, profile_directory).
--- TC-51 TC-52 TC-118. Dati: seed di T-04. Aiuti tt: vedi t03-rls-core.test.sql (copia identica).
+-- TC-51 TC-52 TC-118 TC-436. Dati: seed di T-04. Aiuti tt: vedi t03-rls-core.test.sql (copia identica).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(12);
+select plan(22);
 
 -- ---------- aiuti ----------
 create schema tt;
 grant usage on schema tt to anon, authenticated;
 create function tt.uid(p text) returns uuid language sql stable security definer set search_path = public as
-  $$ select id from profiles where full_name = p $$;
+  $$ select id from profiles where legal_name = p $$;
 create function tt.shift(p_project text, p_day date) returns uuid language sql stable security definer set search_path = public as
   $$ select s.id from shifts s join projects p on p.id = s.project_id
      where p.code_name = p_project and (s.starts_at at time zone 'Europe/Rome')::date = p_day $$;
@@ -72,7 +72,7 @@ select is((select count(*)::int from profile_directory()), tt.n_profiles(),
 -- La parte "persona senza turni in comune" si prova con Luca, che non lavora mai con Sara.
 reset role;
 select tt.login('Luca Testa');
-select ok(exists(select 1 from profile_directory() where full_name = 'Sara Marini'),
+select ok(exists(select 1 from profile_directory() where full_name = 'Marini S.'),
   'TC-118 [T-03] Luca vede Sara, con cui non ha turni, nella directory');
 select set_eq($$ select jsonb_object_keys(to_jsonb(d)) from profile_directory() d $$,
   $$ values ('id'), ('full_name'), ('is_k9'), ('works_shifts'), ('active') $$,
@@ -80,6 +80,24 @@ select set_eq($$ select jsonb_object_keys(to_jsonb(d)) from profile_directory() 
 reset role;
 select tt.as_anon();
 select throws_ok($$ select * from profile_directory() $$, '42501', null, 'TC-118 [T-03] anon non chiama profile_directory');
+reset role;
+
+-- ---------- TC-436 [T-03] D-64.2 nome mostrato, nome e cognome, nome in codice ----------
+select is((select full_name from profiles where legal_name = 'Giulia Bianchi'), 'Bianchi G.', 'TC-436 [T-03] D-64.2: nome mostrato "Cognome N."');
+select is((select first_name || '|' || last_name from profiles where legal_name = 'Giulia Bianchi'), 'Giulia|Bianchi', 'TC-436 [T-03] nome e cognome divisi all''ultimo spazio');
+select is((select full_name from profiles where legal_name = 'Massimiliano'), 'Massimiliano', 'TC-436 [T-03] senza nome: solo il cognome');
+update profiles set alias = 'Falco' where legal_name = 'Marco Polo';
+select is((select full_name from profiles where legal_name = 'Marco Polo'), 'Falco', 'TC-436 [T-03] con il nome in codice si vede quello');
+select throws_ok($$ update profiles set alias = 'falco' where legal_name = 'Luca Testa' $$, 'P0001', 'ALIAS_TAKEN', 'TC-436 [T-03] nome in codice già usato → ALIAS_TAKEN');
+update profiles set alias = null where legal_name = 'Marco Polo';
+select is((select full_name from profiles where legal_name = 'Marco Polo'), 'Polo M.', 'TC-436 [T-03] tolto il nome in codice torna "Cognome N."');
+update profiles set first_name = 'Anna Maria', last_name = 'De Luca' where legal_name = 'Sara Marini';
+select is((select full_name from profiles where legal_name = 'Anna Maria De Luca'), 'De Luca A.', 'TC-436 [T-03] nome e cognome cambiati');
+update profiles set full_name = 'Sara Marini' where legal_name = 'Anna Maria De Luca';
+select is((select full_name from profiles where legal_name = 'Sara Marini'), 'Marini S.', 'TC-436 [T-03] scrivere full_name vale come nome completo');
+select tt.login('Luca Testa');
+select ok(exists(select 1 from profile_directory() where full_name = 'Polo M.'), 'TC-436 [T-03] profile_directory dà il nome mostrato');
+select ok(not exists(select 1 from profile_directory() where full_name like '%Marco%'), 'TC-436 [T-03] mai il nome completo agli altri');
 reset role;
 
 select * from finish();

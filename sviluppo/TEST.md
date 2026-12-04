@@ -2,7 +2,7 @@
 
 Generato da `sviluppo/catalogo-test.mjs` con `node scripts/catalogo.mjs md`. Non modificare a mano.
 
-Totale: 362 test (344 automatici, 18 manuali). Con accesso esterno (fuori dal gate finché non arriva): 9.
+Totale: 363 test (345 automatici, 18 manuali). Con accesso esterno (fuori dal gate finché non arriva): 9.
 
 Tipi: `unit` Vitest · `pgTAP` database · `integ` RPC via supabase-js · `edge` Edge Functions (Deno) · `e2e-admin` Playwright sul pannello · `e2e-mobile` Maestro su Android · `pwa` Playwright WebKit sull'export web · `build` controllo su build e configurazione · `ci` passo di CI · `manuale` in `PER-ANDREA.md`.
 
@@ -75,6 +75,7 @@ Tipi: `unit` Vitest · `pgTAP` database · `integ` RPC via supabase-js · `edge`
 | TC-235 | pgTAP | bucket archives solo admin in lettura | 03 Storage archives | `supabase/tests/t03-storage.test.sql` |  |
 | TC-236 | pgTAP | utente Auth senza profilo → NOT_AUTHENTICATED | 07 regola 1 | `supabase/tests/t03-rls-core.test.sql` |  |
 | TC-424 | build | config Auth: password min 10, MFA TOTP attiva | 15 Accesso | `scripts/checks/t03-auth-config.test.ts` |  |
+| TC-436 | pgTAP | nome mostrato, nome e cognome, nome in codice | 04 profiles, D-64.2 | `supabase/tests/t03-profiles.test.sql` |  |
 
 ## T-04
 

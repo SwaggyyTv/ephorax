@@ -10,5 +10,5 @@ tags: [T-19]
 - tapOn: "Termina servizio"
 - assertVisible: "Passa il ruolo di team leader"
 - tapOn: { id: "tl-select" }
-- assertVisible: "Luca Testa"
-- assertNotVisible: "Marco Polo"
+- assertVisible: "Testa L."
+- assertNotVisible: "Polo M."

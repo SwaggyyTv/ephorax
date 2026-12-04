@@ -2,7 +2,7 @@
 
 Generato da `node scripts/piano.mjs` da `docs/14`, dal catalogo dei test (`sviluppo/catalogo-test.mjs`, vedi `TEST.md`) e da `sviluppo/piano-dati.mjs` (dipendenze e rischi). Non modificare a mano: si cambiano le fonti e si rigenera.
 
-Ticket: 33. Test: 362 (344 automatici, 18 manuali). Ogni test appartiene a un solo ticket.
+Ticket: 33. Test: 363 (345 automatici, 18 manuali). Ogni test appartiene a un solo ticket.
 
 ## Ordine
 
@@ -45,7 +45,7 @@ Unico scostamento previsto, per non restare fermo ad aspettare Andrea: le prove 
 - **Leggi**: 03.
 - **Produce**: `0002_rls.sql` con le funzioni `auth_role`, `is_admin`, ecc. e le policy della tabella. Bucket `receipts` con le sue policy.
 - **Fatto quando** (docs/14): TC-20, TC-21, TC-22, TC-51…TC-59 e un test "RLS attiva su ogni tabella" passano, più un test che nessuna funzione di `public` è eseguibile da `anon`.
-- **Test automatici** (37): db: TC-20, TC-21, TC-22, TC-49, TC-51, TC-52, TC-53, TC-54, TC-55, TC-56, TC-57, TC-58, TC-59, TC-118, TC-215, TC-216, TC-217, TC-218, TC-219, TC-220, TC-221, TC-222, TC-223, TC-224, TC-225, TC-226, TC-227, TC-228, TC-229, TC-230, TC-231, TC-232, TC-233, TC-234, TC-235, TC-236 · build: TC-424
+- **Test automatici** (38): db: TC-20, TC-21, TC-22, TC-49, TC-51, TC-52, TC-53, TC-54, TC-55, TC-56, TC-57, TC-58, TC-59, TC-118, TC-215, TC-216, TC-217, TC-218, TC-219, TC-220, TC-221, TC-222, TC-223, TC-224, TC-225, TC-226, TC-227, TC-228, TC-229, TC-230, TC-231, TC-232, TC-233, TC-234, TC-235, TC-236, TC-436 · build: TC-424
 - **Dipende da**: T-02.
 - **Rischi e come verificarli presto**:
   - Policy RLS sbagliate passano in silenzio: i 36 pgTAP girano come `authenticated` con `tt.login`; controllare che falliscano davvero prima della policy.

@@ -10,7 +10,7 @@ test('TC-343 [T-19] Marco va in pausa e chiede la fine: Giulia lo vede senza ric
   await moveTo(context, 'VIP-A', 5);
   await openApp(page, 'Giulia Bianchi');
   await goTab(page, 'Servizio');
-  const row = page.getByTestId(TID.teamRow('Marco Polo'));
+  const row = page.getByTestId(TID.teamRow('Polo M.'));
   await expect(row).toContainText(t('In servizio'));
   const m = await secondPhone(browser);
   await setNow(SEED_NOW, m.page);
@@ -22,7 +22,7 @@ test('TC-343 [T-19] Marco va in pausa e chiede la fine: Giulia lo vede senza ric
   await m.page.getByRole('button', { name: t('Riprendi') }).click();
   await m.page.getByRole('button', { name: t('Fine turno') }).click();
   await m.page.getByRole('dialog').getByRole('button', { name: t('Conferma fine turno') }).click();
-  await expect(page.getByTestId(TID.endRequestCard('Marco Polo'))).toContainText(t('{nome} chiede di terminare', { nome: 'Marco Polo' }));
+  await expect(page.getByTestId(TID.endRequestCard('Polo M.'))).toContainText(t('{nome} chiede di terminare', { nome: 'Polo M.' }));
   await expect(row).toContainText(t('Chiede fine'));
   await m.ctx.close();
 });

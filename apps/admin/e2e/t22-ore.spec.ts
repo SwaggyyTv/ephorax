@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
 test('TC-83 [T-22] Ore → Fuori zona da verificare → Correggi senza motivo: errore; con motivo: "Corretta"', async ({ page }) => {
   await page.goto('/ore');
   await page.getByLabel(t('Stato')).selectOption({ label: t('Fuori zona da verificare') });
-  const row = page.getByRole('row', { name: /Luca Testa.*VIP-A/ }); // s3, entrata 07:31 fuori zona
+  const row = page.getByRole('row', { name: /Testa L\..*VIP-A/ }); // s3, entrata 07:31 fuori zona
   await expect(row).toHaveCount(1); // attesa: il filtro aggiorna la tabella dopo la nuova query
   await row.getByRole('button', { name: t('Correggi') }).click();
   const m = page.getByRole('dialog');
@@ -22,7 +22,7 @@ test('TC-83 [T-22] Ore → Fuori zona da verificare → Correggi senza motivo: e
   await m.getByLabel(t('Motivo')).fill('Arrivato in orario, GPS impreciso');
   await m.getByRole('button', { name: t('Salva') }).click();
   await page.getByLabel(t('Stato')).selectOption({ label: t('Tutti') });
-  await expect(page.getByRole('row', { name: /Luca Testa.*VIP-A/ }).filter({ hasText: t('Corretta') })).toHaveCount(1);
+  await expect(page.getByRole('row', { name: /Testa L\..*VIP-A/ }).filter({ hasText: t('Corretta') })).toHaveCount(1);
 });
 
 test('TC-84 [T-22] Chiudi novembre → Correggi sparisce → Riapri con motivo', async ({ page }) => {
@@ -50,17 +50,17 @@ test('TC-362 [T-22] riquadri, filtri nell\'URL, conteggio, Conferma fine, chip d
   await page.goto('/ore');
   for (const s of ['Ore totali in elenco', 'Fuori zona da verificare', 'Correzioni nel registro', 'Servizi mai aperti']) await expect(page.getByText(t(s)).first()).toBeVisible();
   await expect(page.getByTestId(TID.statTile('never_opened'))).toContainText('2'); // s4 e s5 di venerdì
-  await page.getByLabel(t('Operatore')).selectOption({ label: 'Luca Testa' });
+  await page.getByLabel(t('Operatore')).selectOption({ label: 'Testa L.' });
   await page.getByLabel(t('Stato')).selectOption({ label: t('Fuori zona da verificare') });
   await expect(page).toHaveURL(new RegExp(`op=${uid('Luca Testa')}.*status=out_of_zone|status=out_of_zone.*op=${uid('Luca Testa')}`));
   const tot = sql<{ n: number }>(`select count(*)::int n from time_entries where clock_in_at >= '2026-10-31 23:00+00'`)[0]!.n;
   await expect(page.getByText(new RegExp(`\\d+ di ${tot} timbrature`))).toBeVisible();
   await page.getByRole('button', { name: t('Azzera filtri') }).click();
   await expect(page).not.toHaveURL(/status=/);
-  const marco = page.getByRole('row', { name: /Marco Polo.*VIP-A/ }).filter({ hasText: t('Fine richiesta') });
+  const marco = page.getByRole('row', { name: /Polo M\..*VIP-A/ }).filter({ hasText: t('Fine richiesta') });
   await marco.getByRole('button', { name: t('Conferma fine') }).click();
   await expect(marco).toHaveCount(0);
   await expect(page.getByRole('row', { name: /VIP-A/ }).filter({ hasText: t('Servizio mai aperto') }).first()).toContainText('—');
-  await expect(page.getByRole('row', { name: /Luca Testa.*VIP-A/ }).filter({ hasText: t('Fuori zona') }).first()).toBeVisible();
-  await expect(page.getByRole('row', { name: /Luca Testa.*VIP-B/ }).getByText(t('Corretta'))).toBeVisible(); // s6 già corretta nel seed
+  await expect(page.getByRole('row', { name: /Testa L\..*VIP-A/ }).filter({ hasText: t('Fuori zona') }).first()).toBeVisible();
+  await expect(page.getByRole('row', { name: /Testa L\..*VIP-B/ }).getByText(t('Corretta'))).toBeVisible(); // s6 già corretta nel seed
 });

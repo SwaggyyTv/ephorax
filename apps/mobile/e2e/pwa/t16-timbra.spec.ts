@@ -56,7 +56,7 @@ test('TC-321 [T-16] prima dell\'entrata: servizio non aperto, si sblocca quando 
   await expect(page.getByTestId(TID.zoneChip)).toContainText(/In zona, a \d+ m/);
   await expect(page.getByText(t('{luogo}, raggio {r} m', { luogo: 'Hotel Principe', r: 150 }))).toBeVisible();
   const card = page.getByTestId(TID.serviceNotOpenCard);
-  await expect(card).toContainText(t('Servizio non ancora aperto. Lo apre il team leader {nome}. Potrai timbrare subito dopo.', { nome: 'Giulia Bianchi' }));
+  await expect(card).toContainText(t('Servizio non ancora aperto. Lo apre il team leader {nome}. Potrai timbrare subito dopo.', { nome: 'Bianchi G.' }));
   await expect(card).toContainText(t('Se il team leader è già arrivato ma è senza rete, il servizio si apre appena il suo telefono si collega.'));
   // Giulia apre il servizio dal suo telefono
   const g = await secondPhone(browser);

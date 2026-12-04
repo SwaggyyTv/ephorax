@@ -14,7 +14,7 @@ test.beforeEach(async ({ page }) => {
 test('TC-81 [T-14] Nuovo turno con Luca sovrapposto → avviso → Salva comunque → registro', async ({ page }) => {
   await openCalendar(page, 'Settimana');
   await page.getByRole('button', { name: t('Nuovo turno') }).click();
-  await fillEditor(page, { project: 'VIP-B', day: '2026-11-27', start: '10:00', end: '14:00', people: ['Luca Testa'] });
+  await fillEditor(page, { project: 'VIP-B', day: '2026-11-27', start: '10:00', end: '14:00', people: ['Testa L.'] });
   const ed = editor(page);
   await expect(
     ed.getByText(t('{n} avvisi. Puoi salvare lo stesso: chi forza viene registrato nel log.', { n: 1 })),
@@ -40,12 +40,12 @@ test('TC-82 [T-14] Settimana → VIP-A giovedì → pannello con le transizioni'
   await expect(p.getByRole('heading', { name: 'VIP-A' })).toBeVisible();
   await expect(p.getByText(/Giovedì · 07:30 → aperto/)).toBeVisible();
   await expect(p.getByText(t('Transizioni'))).toBeVisible();
-  await expect(p.getByText('Servizio aperto da Giulia Bianchi')).toBeVisible();
+  await expect(p.getByText('Servizio aperto da Bianchi G.')).toBeVisible();
 });
 
 test('TC-304 [T-14] vista Per operatore: chip, blocchetti, ferie, training, clic su cella vuota', async ({ page }) => {
   await openCalendar(page, 'Per operatore');
-  const marco = page.getByRole('row', { name: /Marco Polo/ });
+  const marco = page.getByRole('row', { name: /Polo M\./ });
   await expect(marco.getByText(t('K9'))).toBeVisible();
   await expect(page.getByRole('row', { name: /Massimiliano/ }).getByText(t('admin'))).toBeVisible();
   await expect(page.getByTestId(TID.calendarCell(uid('Marco Polo'), '2026-11-24'))).toContainText(
@@ -61,7 +61,7 @@ test('TC-304 [T-14] vista Per operatore: chip, blocchetti, ferie, training, clic
   await page.getByTestId(TID.calendarCell(uid('Sara Marini'), '2026-11-24')).click();
   const ed = editor(page);
   await expect(ed.getByLabel(t('Giorno'))).toHaveValue('2026-11-24');
-  await expect(ed.getByRole('group', { name: 'Sara Marini' }).getByRole('checkbox')).toBeChecked();
+  await expect(ed.getByRole('group', { name: 'Marini S.' }).getByRole('checkbox')).toBeChecked();
 });
 
 test("TC-305 [T-14] vista Settimana: s5 oltre la mezzanotte, oggi in rosso, linea dell'ora, 05:00, clic vuoto", async ({

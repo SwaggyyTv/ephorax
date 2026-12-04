@@ -18,13 +18,13 @@ Deno.test('TC-282 [T-10] invite-user: aal1, operatore e senza JWT rifiutati', as
 Deno.test('TC-282 [T-10] invite-user da admin aal2: utente Auth, profilo, certificazione k9, registro, email; resend', async () => {
   const since = nowIso();
   const jwt = await jwtFor('Massimiliano', 'aal2');
-  const res = await callFn('invite-user', { full_name: 'Nuovo Operatore', email: EMAIL, system_role: 'operator', is_k9: true }, { jwt });
+  const res = await callFn('invite-user', { first_name: 'Nuovo', last_name: 'Operatore', email: EMAIL, system_role: 'operator', is_k9: true }, { jwt });
   assertEquals(res.status, 200, await res.clone().text());
   await res.body?.cancel();
   const u = sql<{ id: string }>(`select id from auth.users where email = '${EMAIL}'`);
   assertEquals(u.length, 1, 'utente Auth creato');
-  const p = sql<{ email: string; full_name: string }>(`select email, full_name from profiles where id = '${u[0]!.id}'`);
-  assertEquals(p[0], { email: EMAIL, full_name: 'Nuovo Operatore' }, 'profilo con email');
+  const p = sql<{ email: string; legal_name: string; full_name: string }>(`select email, legal_name, full_name from profiles where id = '${u[0]!.id}'`);
+  assertEquals(p[0], { email: EMAIL, legal_name: 'Nuovo Operatore', full_name: 'Operatore N.' }, 'profilo con email; nome mostrato "Cognome N." (D-64.2)');
   assertEquals(sql(`select 1 from operator_certifications where profile_id = '${u[0]!.id}' and cert_code = 'k9'`).length, 1, 'certificazione k9');
   assertEquals(audits('user.created', since).length, 1, 'user.created');
   const box = (await (await fetch(`${mailpit()}/api/v1/search?query=${encodeURIComponent('to:' + EMAIL)}`)).json()) as { messages: unknown[] };

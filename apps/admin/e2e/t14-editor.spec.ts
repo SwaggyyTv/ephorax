@@ -13,7 +13,7 @@ test('TC-307 [T-14] salvare con avvisi chiede conferma', async ({ page }) => {
   await login(page, 'Massimiliano', { mfa: true });
   await openCalendar(page, 'Settimana');
   await page.keyboard.press('n');
-  await fillEditor(page, { project: 'VIP-B', day: '2026-11-27', start: '10:00', end: '14:00', people: ['Luca Testa'] });
+  await fillEditor(page, { project: 'VIP-B', day: '2026-11-27', start: '10:00', end: '14:00', people: ['Testa L.'] });
   await editor(page).getByRole('button', { name: t('Salva comunque ({n})', { n: 1 }) }).click();
   await expect(page.getByRole('dialog').getByText(t('Salvare con {n} avvisi? Verrà registrato che hai forzato.', { n: 1 }))).toBeVisible();
   await page.getByRole('dialog').getByRole('button', { name: t('Annulla') }).click();

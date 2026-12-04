@@ -19,11 +19,11 @@ reset role;
 select is((select status::text from leave_requests where profile_id = tt.uid('Luca Testa') and start_date = '2026-12-20'), 'pending', 'TC-347 [T-20] pending');
 select is(tt.notifs('leave_requested', 'Massimiliano'), 1, 'TC-347 [T-20] leave_requested agli admin');
 select is(tt.audits('leave.requested'), 1, 'TC-347 [T-20] leave.requested nel registro');
-update profiles set works_shifts = false where full_name = 'Massimiliano';
+update profiles set works_shifts = false where legal_name = 'Massimiliano';
 select tt.login('Massimiliano', 'aal2');
 select is(tt.err(tt.rl('2026-12-20', '2026-12-21')), 'FORBIDDEN', 'TC-347 [T-20] admin senza works_shifts → FORBIDDEN');
 reset role;
-update profiles set works_shifts = true where full_name = 'Massimiliano';
+update profiles set works_shifts = true where legal_name = 'Massimiliano';
 
 -- ---------- TC-348 [T-20] cancel_leave e decide_leave ----------
 select tt.set('l', (select id from leave_requests where profile_id = tt.uid('Luca Testa') and start_date = '2026-12-20')::text);
@@ -45,7 +45,7 @@ select is(tt.err(format('select decide_leave(p_leave_id => %L, p_approve => true
 reset role;
 -- Sara unica admin attiva: può decidere la propria, con self_decision nel registro (D-17)
 savepoint sc;
-update profiles set active = false where full_name = 'Massimiliano';
+update profiles set active = false where legal_name = 'Massimiliano';
 select tt.login('Sara Marini', 'aal2');
 select is(tt.err(format('select decide_leave(p_leave_id => %L, p_approve => true)', tt.leave('Sara Marini'))), 'ok', 'TC-348 [T-20] unica admin attiva decide la propria');
 reset role;

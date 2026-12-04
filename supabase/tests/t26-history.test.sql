@@ -24,7 +24,7 @@ select ok((select bool_and(r ?& array['at','action','text']) from tt.h() r), 'TC
 select ok((select bool_and(not (r ?| array['before','after'])) from tt.h() r), 'TC-379 [T-26] senza before/after');
 select ok((select bool_and(a >= b) from (select (r->>'at')::timestamptz a, lead((r->>'at')::timestamptz) over () b from tt.h() r) q where b is not null),
   'TC-379 [T-26] in ordine decrescente');
-select ok(exists(select 1 from tt.h() r where r->>'action' = 'end.requested' and r->>'text' like '%Marco Polo%'), 'TC-379 [T-26] testo di R-90 con il nome');
+select ok(exists(select 1 from tt.h() r where r->>'action' = 'end.requested' and r->>'text' like '%Polo M.%'), 'TC-379 [T-26] testo di R-90 con il nome');
 select tt.login('Luca Testa');
 select is(tt.err(format('select shift_history(p_shift_id => %L)', tt.s('s5'))), 'FORBIDDEN', 'TC-379 [T-26] Luca su s5 → FORBIDDEN');
 reset role;

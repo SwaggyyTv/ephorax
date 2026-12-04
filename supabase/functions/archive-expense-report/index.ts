@@ -37,7 +37,7 @@ Deno.serve(
     if (typeof id !== 'string' || !/^[0-9a-f-]{36}$/.test(id)) throw new AppError('VALIDATION');
     const { data: rep } = await db
       .from('expense_reports')
-      .select('id, profile_id, period_month, status, archive_status, sent_at, sent_pdf_path, decided_at, person:profiles!expense_reports_profile_id_fkey(full_name), approver:profiles!expense_reports_decided_by_fkey(full_name)')
+      .select('id, profile_id, period_month, status, archive_status, sent_at, sent_pdf_path, decided_at, person:profiles!expense_reports_profile_id_fkey(full_name:legal_name), approver:profiles!expense_reports_decided_by_fkey(full_name:legal_name)')
       .eq('id', id)
       .maybeSingle();
     if (!rep) throw new AppError('NOT_FOUND');

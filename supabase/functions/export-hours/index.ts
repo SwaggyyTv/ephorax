@@ -235,7 +235,14 @@ Deno.serve(
       p_status: body.p_status ?? null,
     });
     if (error) throw new AppError(error.message === 'FORBIDDEN' ? 'FORBIDDEN' : 'VALIDATION');
-    const rows = (data as { data: { rows: Row[] } }).data.rows;
+    const rows = (data as { data: { rows: (Row & { profile_id: string })[] } }).data.rows;
+    // D-64.2 N2: nei documenti esterni il nome completo, non quello mostrato nell'app
+    const ids = [...new Set(rows.map((r) => r.profile_id))];
+    if (ids.length) {
+      const { data: people } = await db.from('profiles').select('id, legal_name').in('id', ids);
+      const legal = new Map(((people ?? []) as { id: string; legal_name: string }[]).map((p) => [p.id, p.legal_name]));
+      for (const r of rows) r.profile = legal.get(r.profile_id) ?? r.profile;
+    }
     const bytes = format === 'xlsx' ? await xlsx(rows, from, to) : await pdf(rows, from, to);
     // R-95: un mese intero esportato (senza filtri) resta nel registro, così la conservazione sa che è stato esportato
     if (!body.p_profile_id && !body.p_project_id && !body.p_status)

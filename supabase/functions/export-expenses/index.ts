@@ -140,7 +140,7 @@ Deno.serve(
     if (typeof month !== 'string' || !/^\d{4}-\d{2}-01$/.test(month) || (format !== 'xlsx' && format !== 'pdf')) throw new AppError('VALIDATION');
     const { data, error } = await db
       .from('expenses')
-      .select('id, report_id, category, amount_cents, spent_on, vip_advance, person:profiles!expenses_profile_id_fkey(full_name), project:projects(code_name), report:expense_reports!inner(period_month)')
+      .select('id, report_id, category, amount_cents, spent_on, vip_advance, person:profiles!expenses_profile_id_fkey(full_name:legal_name), project:projects(code_name), report:expense_reports!inner(period_month)')
       .eq('status', 'approved')
       .eq('report.period_month', month);
     if (error) throw new Error(error.message);

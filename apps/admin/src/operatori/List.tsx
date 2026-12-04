@@ -54,7 +54,7 @@ export function OperatorsTable({
                   e.preventDefault();
                 }}
               >
-                {op.full_name}
+                {op.legal_name}
               </a>
               {!op.active ? <span className="chip chip-muted">{t('admin.operatori.inactive')}</span> : null}
             </td>

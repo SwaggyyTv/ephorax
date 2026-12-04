@@ -32,7 +32,8 @@ export async function loadNames(): Promise<Record<string, string>> {
   if (error) throw error;
   return Object.fromEntries(((data ?? []) as { id: string; full_name: string }[]).map((p) => [p.id, p.full_name]));
 }
-export const firstName = (full: string | undefined) => (full ?? '').split(' ')[0] ?? '';
+/** Autore nella chat: il nome mostrato intero (D-64.2, "Rossi M." o il nome in codice). */
+export const authorName = (shown: string | undefined) => shown ?? '';
 
 /** M-16: canali con l'ultimo messaggio e il pallino "non letto". */
 export async function loadChannels(me: string): Promise<ChannelRow[]> {

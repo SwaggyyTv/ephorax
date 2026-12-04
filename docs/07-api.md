@@ -53,6 +53,7 @@ Chiamata dal client: `supabase.rpc('nome', { p_x: ... })`. Ogni input ha uno sch
 | `RECEIPT_REQUIRED` | Lo scontrino è obbligatorio. |
 | `SWAP_BLOCKED` | Il cambio non è possibile. (detail: motivi) |
 | `REASON_REQUIRED` | Scrivi il motivo. |
+| `ALIAS_TAKEN` | Questo nome in codice è già usato. |
 | `FUTURE_TIME` | L'orario non può essere nel futuro. |
 | `STALE` | Il turno è stato modificato da un altro. Ricarica. |
 | `ASSIGNMENT_HAS_ENTRY` | Questa persona ha già timbrato sul turno: non si può togliere. |

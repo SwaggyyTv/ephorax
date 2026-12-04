@@ -7,15 +7,15 @@ tags: [T-33]
 - runFlow: { file: _lib/login.yaml, env: { EMAIL: "${MAESTRO_EMAIL_GIULIA}" } }
 # il link della notifica sos su Android (11): ephorax://sos/{id}
 - openLink: "ephorax://sos/00000000-0000-4000-8000-000000000071"
-- assertVisible: "SOS di Luca Testa"
+- assertVisible: "SOS di Testa L."
 - assertVisible: 'Inviato alle \d\d:\d\d'
 - tapOn: { id: "sos-close" }
-- assertVisible: 'Chiudere l''SOS al posto di Luca Testa\? Scrivi il motivo: verrà registrato\.'
+- assertVisible: 'Chiudere l''SOS al posto di Testa L.\? Scrivi il motivo: verrà registrato\.'
 - tapOn: "Motivo"
 - inputText: "Luca con me, tutto a posto"
 - hideKeyboard
 - tapOn: { id: "sos-reason-next" }
 - assertVisible: 'Confermi la chiusura\? L''SOS risulterà finito per tutti\.'
 - tapOn: { id: "sos-resolve-confirm" }
-- assertVisible: 'Chiuso da Giulia Bianchi alle \d\d:\d\d'
+- assertVisible: 'Chiuso da Bianchi G. alle \d\d:\d\d'
 - assertNotVisible: { id: "sos-close" }

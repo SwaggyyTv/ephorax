@@ -98,6 +98,7 @@ language sql immutable set search_path = pg_catalog as $$
     ('error', 'RECEIPT_REQUIRED', 'Lo scontrino è obbligatorio.'),
     ('error', 'SWAP_BLOCKED', 'Il cambio non è possibile. (detail: motivi)'),
     ('error', 'REASON_REQUIRED', 'Scrivi il motivo.'),
+    ('error', 'ALIAS_TAKEN', 'Questo nome in codice è già usato.'),
     ('error', 'FUTURE_TIME', 'L''orario non può essere nel futuro.'),
     ('error', 'STALE', 'Il turno è stato modificato da un altro. Ricarica.'),
     ('error', 'ASSIGNMENT_HAS_ENTRY', 'Questa persona ha già timbrato sul turno: non si può togliere.'),

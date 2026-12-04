@@ -25,7 +25,7 @@ test('TC-292 [T-11] un secondo cane personale per Marco è rifiutato', async ({ 
   const m = page.getByRole('dialog');
   await m.getByLabel(t('Nome')).fill('Rex');
   await m.getByLabel(t('Personale')).check();
-  await m.getByLabel(/proprietario/i).selectOption({ label: 'Marco Polo' });
+  await m.getByLabel(/proprietario/i).selectOption({ label: 'Polo M.' });
   await m.getByRole('button', { name: t('Salva') }).click();
   await expect(m.getByRole('alert')).toBeVisible();
   expect(sql(`select 1 from dogs where name = 'Rex'`)).toHaveLength(0);
