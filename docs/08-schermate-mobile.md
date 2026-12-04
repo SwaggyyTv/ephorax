@@ -205,7 +205,7 @@ Card per certificazione: nome, chip "Valida" (verde) / "In scadenza" (ambra, ent
 Lista delle notifiche (ultime 100), non lette in grassetto, tocco → deep link e segna letta. **Segna tutte come lette**.
 
 ## M-22 SOS (pressione prolungata)
-Pulsante SOS: alla pressione parte un anello rosso che si riempie in 2 s con vibrazione leggera (niente vibrazione sulla PWA iPhone). Rilascio prima: annulla, nessun invio. Completato: vibrazione forte, foglio rosso "SOS inviato a team leader e admin. Resta dove sei se puoi." con **Chiama 112** e **Chiudi**. Offline: "SOS in coda: chiama il 112 se è un'emergenza". Quando qualcuno lo segna come gestito, chi l'ha mandato vede "{nome} si sta occupando del tuo SOS."
+Pulsante SOS: alla pressione parte un anello rosso che si riempie in 2 s con vibrazione leggera (niente vibrazione sulla PWA iPhone). Rilascio prima: annulla, nessun invio. Completato: vibrazione forte, foglio rosso "SOS inviato a team leader e admin. Resta dove sei se puoi." con **Chiama 112** e **Chiudi**. Offline: "SOS in coda: chiama il 112 se è un'emergenza". Senza rete la card mostra anche, subito sotto, **Chiama 112**, che apre il telefono sul 112 senza tenere premuto (D-69 S-5). Quando qualcuno lo segna come gestito, chi l'ha mandato vede "{nome} si sta occupando del tuo SOS."
 
 ## M-22b SOS ricevuto (`sos/[sosId]`)
 Si apre toccando la notifica `sos` (o `sos_resolved`). Schermata rossa chiara, leggibile in un colpo d'occhio:
