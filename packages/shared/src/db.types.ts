@@ -1177,6 +1177,7 @@ export type Database = {
         Row: {
           accuracy_m: number | null;
           client_op_id: string;
+          closed_reason: string | null;
           created_at: string;
           delayed: boolean;
           device_at: string;
@@ -1184,6 +1185,9 @@ export type Database = {
           lat: number | null;
           lng: number | null;
           profile_id: string;
+          report: string | null;
+          report_at: string | null;
+          report_by: string | null;
           resolved_at: string | null;
           resolved_by: string | null;
           shift_id: string | null;
@@ -1192,6 +1196,7 @@ export type Database = {
         Insert: {
           accuracy_m?: number | null;
           client_op_id: string;
+          closed_reason?: string | null;
           created_at?: string;
           delayed?: boolean;
           device_at: string;
@@ -1199,6 +1204,9 @@ export type Database = {
           lat?: number | null;
           lng?: number | null;
           profile_id: string;
+          report?: string | null;
+          report_at?: string | null;
+          report_by?: string | null;
           resolved_at?: string | null;
           resolved_by?: string | null;
           shift_id?: string | null;
@@ -1206,6 +1214,7 @@ export type Database = {
         Update: {
           accuracy_m?: number | null;
           client_op_id?: string;
+          closed_reason?: string | null;
           created_at?: string;
           delayed?: boolean;
           device_at?: string;
@@ -1213,6 +1222,9 @@ export type Database = {
           lat?: number | null;
           lng?: number | null;
           profile_id?: string;
+          report?: string | null;
+          report_at?: string | null;
+          report_by?: string | null;
           resolved_at?: string | null;
           resolved_by?: string | null;
           shift_id?: string | null;
@@ -1221,6 +1233,13 @@ export type Database = {
           {
             foreignKeyName: 'sos_events_profile_id_fkey';
             columns: ['profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'sos_events_report_by_fkey';
+            columns: ['report_by'];
             isOneToOne: false;
             referencedRelation: 'profiles';
             referencedColumns: ['id'];
@@ -1699,6 +1718,7 @@ export type Database = {
       register_push_token: { Args: { p_platform: string; p_token: string; p_web_keys?: Json }; Returns: Json };
       reopen_expense_report: { Args: { p_report_id: string }; Returns: Json };
       reopen_month: { Args: { p_month: string; p_reason: string }; Returns: Json };
+      report_sos: { Args: { p_sos_id: string; p_text: string }; Returns: Json };
       request_end: {
         Args: {
           p_client_op_id: string;
@@ -1725,7 +1745,7 @@ export type Database = {
         Args: { p_arrival_at?: string; p_mode: Database['public']['Enums']['oz_resolution']; p_time_entry_id: string };
         Returns: Json;
       };
-      resolve_sos: { Args: { p_sos_id: string }; Returns: Json };
+      resolve_sos: { Args: { p_reason?: string; p_sos_id: string }; Returns: Json };
       respond_sos: { Args: { p_response: string; p_sos_id: string }; Returns: Json };
       respond_swap: { Args: { p_accept: boolean; p_swap_id: string }; Returns: Json };
       revoke_leave: { Args: { p_leave_id: string; p_reason: string }; Returns: Json };

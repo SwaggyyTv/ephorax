@@ -1,7 +1,9 @@
 // M-22b SOS ricevuto (08; R-85): si apre dalla notifica sos / sos_resolved (deep link sos/{id}). Titolo "SOS di {nome}",
 // "Inviato alle {ora}" (+ "arrivato in ritardo"), turno e progetto (nome in codice) con il team leader, "Precisione {n} m"
-// o "Posizione non disponibile", Apri in Mappe (D-25), Chiama {nome}, Chiama 112, Gestito (admin e TL del turno, non sul
-// proprio) con la conferma → resolve_sos. Gestito: card grigia "Gestito da {nome} alle {ora}". Realtime su sos_events.
+// o "Posizione non disponibile", Apri in Mappe (D-25), Chiama {nome}, Chiama 112. Realtime su sos_events.
+// D-69 S-6: chiude chi l'ha mandato; admin e TL del turno al suo posto con motivo e seconda conferma (resolve_sos);
+// chiuso: card grigia "Chiuso da {nome} alle {ora}". Il report lo scrive chi ha accettato per primo, un admin lo
+// completa (report_sos).
 // T-33, TC-71. D-69 S-2: chi l'ha ricevuto (sos_alerts) risponde Accetta / Rifiuta (respond_sos); chi l'ha mandato e gli
 // admin vedono "Accettato da: …".
 import { TID, errorText, formatTime } from '@ephorax/shared';
@@ -15,7 +17,7 @@ import { loadNames, namesKey } from '../../src/chat/data';
 import { mapsUrl } from '../../src/maps';
 import { supabase } from '../../src/supabase';
 import { useTheme } from '../../src/theme';
-import { Button, Card, Screen, Sheet, T } from '../../src/ui';
+import { Button, Card, Field, Screen, Sheet, T } from '../../src/ui';
 
 interface Sos {
   id: string;
@@ -28,6 +30,9 @@ interface Sos {
   delayed: boolean;
   resolved_by: string | null;
   resolved_at: string | null;
+  closed_reason: string | null;
+  report: string | null;
+  report_by: string | null;
   shift: { project: { code_name: string } | null } | null;
 }
 
@@ -41,7 +46,7 @@ async function loadSos(id: string) {
   const { data, error } = await supabase
     .from('sos_events')
     .select(
-      'id, profile_id, shift_id, lat, lng, accuracy_m, device_at, delayed, resolved_by, resolved_at, shift:shifts(project:projects(code_name))',
+      'id, profile_id, shift_id, lat, lng, accuracy_m, device_at, delayed, resolved_by, resolved_at, closed_reason, report, report_by, shift:shifts(project:projects(code_name))',
     )
     .eq('id', id)
     .maybeSingle();
@@ -78,7 +83,9 @@ export default function SosScreen() {
   const key = ['sos', 'detail', id];
   const q = useQuery({ queryKey: key, enabled: !!id && !!me, queryFn: () => loadSos(id) });
   const names = useQuery({ queryKey: namesKey, enabled: !!me, queryFn: loadNames, staleTime: 5 * 60_000 });
-  const [asking, setAsking] = useState(false);
+  const [step, setStep] = useState<'self' | 'reason' | 'again' | null>(null);
+  const [reason, setReason] = useState('');
+  const [report, setReport] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -113,14 +120,18 @@ export default function SosScreen() {
   if (!d) return <Screen />;
   const s = d.sos;
   const name = names.data?.[s.profile_id] ?? '';
-  const canResolve = !s.resolved_at && s.profile_id !== me && (profile?.system_role === 'admin' || d.tl === me);
+  const isAdmin = profile?.system_role === 'admin';
+  const own = s.profile_id === me;
+  const canResolve = !s.resolved_at && (own || isAdmin || d.tl === me);
 
   const mine = d.alerts.find((a) => a.profile_id === me) ?? null;
   const acceptedBy = d.alerts
     .filter((a) => a.response === 'accepted')
     .sort((a, b) => (a.responded_at ?? '').localeCompare(b.responded_at ?? ''))
-    .map((a) => names.data?.[a.profile_id] ?? '')
-    .filter(Boolean);
+    .map((a) => a.profile_id);
+  const acceptedNames = acceptedBy.map((p) => names.data?.[p] ?? '').filter(Boolean);
+  const canReport = !!s.resolved_at && (isAdmin || acceptedBy[0] === me);
+  const reportText = report ?? s.report ?? '';
 
   async function respond(response: 'accepted' | 'declined') {
     setBusy(true);
@@ -134,10 +145,20 @@ export default function SosScreen() {
   async function resolve() {
     setBusy(true);
     setErr(null);
-    const { error } = await supabase.rpc('resolve_sos', { p_sos_id: s.id });
+    const { error } = await supabase.rpc('resolve_sos', { p_sos_id: s.id, p_reason: own ? null : reason.trim() });
     setBusy(false);
-    setAsking(false);
+    setStep(null);
     if (error) setErr(errorText(error.message));
+    await qc.invalidateQueries({ queryKey: key });
+  }
+
+  async function saveReport() {
+    setBusy(true);
+    setErr(null);
+    const { error } = await supabase.rpc('report_sos', { p_sos_id: s.id, p_text: reportText.trim() });
+    setBusy(false);
+    if (error) setErr(errorText(error.message));
+    else setReport(null);
     await qc.invalidateQueries({ queryKey: key });
   }
 
@@ -185,7 +206,7 @@ export default function SosScreen() {
           </View>
         </View>
       ) : null}
-      {acceptedBy.length ? <T>{t('sos.acceptedBy', { nomi: acceptedBy.join(', ') })}</T> : null}
+      {acceptedNames.length ? <T>{t('sos.acceptedBy', { nomi: acceptedNames.join(', ') })}</T> : null}
       {hasPos ? (
         <Button
           label={t('sos.maps')}
@@ -212,15 +233,66 @@ export default function SosScreen() {
           <T muted>
             {t('sos.resolvedBy', { nome: names.data?.[s.resolved_by] ?? '', ora: formatTime(new Date(s.resolved_at)) })}
           </T>
+          {s.closed_reason ? <T muted>{s.closed_reason}</T> : null}
         </Card>
       ) : null}
+      {s.report && s.report_by ? (
+        <Card>
+          <T v="headline">{t('sos.reportBy', { nome: names.data?.[s.report_by] ?? '' })}</T>
+          <T>{s.report}</T>
+        </Card>
+      ) : null}
+      {canReport ? (
+        <View style={{ gap: 8 }}>
+          <Field
+            label={t('sos.reportHint')}
+            multiline
+            maxLength={2000}
+            value={reportText}
+            onChangeText={setReport}
+            style={{ height: 120, paddingTop: 12, textAlignVertical: 'top' }}
+          />
+          <Button
+            label={t('sos.reportSave')}
+            disabled={busy || report === null || reportText.trim().length < 5}
+            onPress={() => void saveReport()}
+          />
+        </View>
+      ) : null}
       {canResolve ? (
-        <Button kind="secondary" label={t('sos.resolve')} disabled={busy} onPress={() => setAsking(true)} />
+        <Button
+          testID={TID.sosClose}
+          kind="secondary"
+          label={t('sos.resolve')}
+          disabled={busy}
+          onPress={() => setStep(own ? 'self' : 'reason')}
+        />
       ) : null}
       {err ? <T color={c.bad}>{err}</T> : null}
-      <Sheet visible={asking} title={t('sos.button')} cancelLabel={t('common.cancel')} onClose={() => setAsking(false)}>
-        <T>{t('sos.confirm')}</T>
-        <Button testID={TID.sosResolveConfirm} label={t('sos.resolve')} disabled={busy} onPress={() => void resolve()} />
+      <Sheet visible={step !== null} title={t('sos.button')} cancelLabel={t('common.cancel')} onClose={() => setStep(null)}>
+        {step === 'self' ? <T>{t('sos.confirmSelf')}</T> : null}
+        {step === 'reason' ? (
+          <>
+            <T>{t('sos.confirm', { nome: name })}</T>
+            <Field label={t('sos.reason')} value={reason} onChangeText={setReason} maxLength={500} />
+            <Button
+              testID={TID.sosReasonNext}
+              label={t('sos.resolve')}
+              disabled={reason.trim().length < 5}
+              onPress={() => setStep('again')}
+            />
+          </>
+        ) : null}
+        {step === 'again' ? <T>{t('sos.confirmAgain')}</T> : null}
+        {step === 'self' || step === 'again' ? (
+          <Button
+            testID={TID.sosResolveConfirm}
+            kind="danger"
+            label={t('sos.resolve')}
+            disabled={busy}
+            onPress={() => void resolve()}
+          />
+        ) : null}
       </Sheet>
     </Screen>
   );

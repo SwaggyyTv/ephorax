@@ -2,7 +2,7 @@
 
 Generato da `node scripts/piano.mjs` da `docs/14`, dal catalogo dei test (`sviluppo/catalogo-test.mjs`, vedi `TEST.md`) e da `sviluppo/piano-dati.mjs` (dipendenze e rischi). Non modificare a mano: si cambiano le fonti e si rigenera.
 
-Ticket: 33. Test: 350 (332 automatici, 18 manuali). Ogni test appartiene a un solo ticket.
+Ticket: 33. Test: 359 (341 automatici, 18 manuali). Ogni test appartiene a un solo ticket.
 
 ## Ordine
 
@@ -132,7 +132,7 @@ Unico scostamento previsto, per non restare fermo ad aspettare Andrea: le prove 
 - **Leggi**: 09 A-13, 10 (Radius schema).
 - **Produce**: Progetti con mappa Leaflet e raggio (D-25), tipi e requisiti, parametri.
 - **Fatto quando** (docs/14): nuovo progetto crea anche il canale chat del progetto; la mappa mostra il punto e il cerchio del raggio; il pannello non chiama servizi esterni oltre a Supabase e alle tile di OpenStreetMap.
-- **Test automatici** (3): db: TC-293 · e2e-admin: TC-294, TC-295
+- **Test automatici** (4): db: TC-293 · e2e-admin: TC-294, TC-295, TC-428
 - **Dipende da**: T-07, T-03.
 - **Rischi e come verificarli presto**:
   - Mappa Leaflet: niente servizi esterni oltre a Supabase e alle tile OSM (CSP). Il test conta le richieste di rete.
@@ -253,7 +253,7 @@ Unico scostamento previsto, per non restare fermo ad aspettare Andrea: le prove 
 
 - **Leggi**: 11 Job; 05 R-33, R-82..
 - **Fatto quando** (docs/14): TC-50, TC-104, TC-120, TC-121; scadenze certificazioni a 30, 7, 0 giorni.
-- **Test automatici** (9): db: TC-50, TC-104, TC-120, TC-121, TC-375, TC-376, TC-377, TC-423 · pwa: TC-378
+- **Test automatici** (10): db: TC-50, TC-104, TC-120, TC-121, TC-375, TC-427, TC-376, TC-377, TC-423 · pwa: TC-378
 - **Dipende da**: T-24.
 - **Rischi e come verificarli presto**:
   - Job con `app_now()`: si fanno girare spostando l'orologio del database, mai aspettando.
@@ -308,7 +308,7 @@ Unico scostamento previsto, per non restare fermo ad aspettare Andrea: le prove 
 
 - **Leggi**: 05 R-85; 06 SOS; 08 M-22, M-22b; 07 `send_sos`, `resolve_sos`..
 - **Fatto quando** (docs/14): TC-69, TC-71, TC-117; notifica critica a TL e admin; dalla notifica si apre M-22b con posizione, **Apri in Mappe** e **Gestito**.
-- **Test automatici** (6): db: TC-117, TC-410, TC-411 · maestro: TC-69, TC-71 · pwa: TC-69, TC-71, TC-412
+- **Test automatici** (13): db: TC-117, TC-410, TC-411, TC-429, TC-431, TC-433, TC-434 · maestro: TC-69, TC-71 · pwa: TC-69, TC-71, TC-412, TC-430, TC-432, TC-435
 - **Dipende da**: T-24, T-19.
 - **Rischi e come verificarli presto**:
   - Notifica critica: su Android canale ad alta priorità; su iPhone la PWA non ha notifiche critiche (si verifica in MAN-01).

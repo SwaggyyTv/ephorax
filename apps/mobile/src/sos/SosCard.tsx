@@ -3,7 +3,10 @@
 // rilasciato prima non manda niente. Completato: foglio rosso "SOS inviato…" (offline: "SOS in coda…") con Chiama 112
 // e Chiudi, posizione la più precisa entro 5 s (o senza), send_sos dalla coda (12; idempotente). Quando qualcuno lo
 // gestisce: "{nome} si sta occupando del tuo SOS." (Realtime su sos_events). Su Timbra e in Altro. T-33, TC-69, TC-412.
-import { TID } from '@ephorax/shared';
+// D-69 S-6: finché il suo SOS è aperto chi l'ha mandato vede "Il tuo SOS è attivo." e **Chiudi l'SOS** (apre M-22b,
+// dove lo chiude con una conferma); chiuso da altri: "Chiuso da {nome} alle {ora}" per 24 ore.
+import { TID, formatTime } from '@ephorax/shared';
+import { router } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -32,8 +35,8 @@ interface Mine {
   alerts: { profile_id: string; response: string | null; responded_at: string | null }[];
 }
 
-/** "{nome} si sta occupando del tuo SOS." per l'ultimo SOS: chi l'ha accettato per primo (D-69 S-2) finché è aperto,
- *  chi l'ha gestito nelle 24 ore dopo la gestione. */
+/** Ultimo SOS di chi l'ha mandato: aperto → "Il tuo SOS è attivo.", chi l'ha accettato per primo (D-69 S-2) e
+ *  Chiudi l'SOS (S-6); chiuso da altri → "Chiuso da {nome} alle {ora}" nelle 24 ore dopo. */
 function Handling() {
   const { t } = useTranslation();
   const { c } = useTheme();
@@ -87,9 +90,19 @@ function Handling() {
   const first = (s.alerts ?? [])
     .filter((a) => a.response === 'accepted')
     .sort((a, b) => (a.responded_at ?? '').localeCompare(b.responded_at ?? ''))[0];
-  const who = s.resolved_by ?? first?.profile_id ?? null;
-  if (!who) return null;
-  return <T color={c.bad}>{t('sos.handling', { nome: names.data?.[who] ?? '' })}</T>;
+  if (s.resolved_at) {
+    if (!s.resolved_by || s.resolved_by === me) return null;
+    return (
+      <T muted>{t('sos.resolvedBy', { nome: names.data?.[s.resolved_by] ?? '', ora: formatTime(new Date(s.resolved_at)) })}</T>
+    );
+  }
+  return (
+    <View style={{ gap: 8 }}>
+      <T color={c.bad}>{t('sos.active')}</T>
+      {first ? <T color={c.bad}>{t('sos.handling', { nome: names.data?.[first.profile_id] ?? '' })}</T> : null}
+      <Button kind="secondary" label={t('sos.resolve')} onPress={() => router.push(`/sos/${s.id}`)} />
+    </View>
+  );
 }
 
 export function SosCard() {

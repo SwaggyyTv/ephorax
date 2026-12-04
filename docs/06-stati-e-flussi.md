@@ -92,7 +92,7 @@ aperto ──close_month──▶ chiuso ──reopen_month(motivo)──▶ ape
 ## SOS (`sos_events`)
 
 ```
-aperto (resolved_at null) ──resolve_sos (admin o TL del turno)──▶ gestito
+aperto (resolved_at null) ──resolve_sos (chi l'ha mandato; admin o TL del turno con motivo, D-69 S-6)──▶ chiuso
 ```
 Un SOS gestito non si riapre. Uno nuovo si manda con un'altra pressione.
 

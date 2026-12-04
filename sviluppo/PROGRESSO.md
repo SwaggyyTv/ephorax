@@ -2,9 +2,10 @@
 
 **Parte:** D · Il codice (B chiusa il 28/11, C chiusa il 28/11)
 **Ticket:** T-01…T-08, T-10, T-11, T-13, T-16 in `fatti`; T-12, T-14, T-15, T-17 nel codice (D-44, D-46, D-49). T-18 su main. T-19…T-25 fatti nel codice, ognuno sul suo ramo `t-xx` (catena: t-25 contiene tutti i precedenti); merge in ordine dopo la CI di ciascuno.
-**Aggiornato:** 2026-12-01
+**Aggiornato:** 2026-12-04
 
 ## Ultimo passo fatto
+- 04/12 (decisioni di Andrea): rami in catena `decisioni-0412` (D-46, D-54, D-61.6) → `d59-scadenze` (riepilogo settimanale agli admin) → `sos-s1-destinatari` (S-1) → `sos-s5-112` (S-5) → `sos-s2-risposte` (S-2 Accetta/Rifiuta) → `sos-s6-chiusura` (S-6 chiusura con motivo + report). CI di decisioni-0412: gate verde, Maestro in corso; CI di sos-s6-chiusura avviata (contiene tutto). Merge in ordine quando verdi. Aspettano Andrea: spese (3 domande), D-64.2 (N1–N3), librerie SOS (WebRTC, notifee, FCM), S-9.
 - 02/12: t-33…t-36 in main (CI di t-36 verde: gate e Maestro). Tutti i 33 ticket in `fatti`. Backup di staging verde con ripristino di prova (TC-281). Resta di T-36 solo la parte con Andrea: produzione, EAS/Firebase, tag v1.0.0. TC-330: causa trovata dalla trace (lo Shell smontava il navigatore → expo-router tornava a "/"), corretta in fix-t17-shell, CI verde.
 - T-36 parte locale (01/12, ramo `t-36` da `t-35`): TC-418, TC-421 verdi; TC-420 (aggiornamento APK) con unit e flow Maestro in CI. Il resto aspetta Andrea (PER-ANDREA: produzione, EAS, Firebase, tag). D-67.
 - T-35 (01/12, ramo `t-35` da `t-34`): export dei dati di una persona (TC-416) verde; conservazione già verde (t35-retention). Merge in main fatto il 01/12 per t-20…t-31b (CI di main avviata, run 46725512187).

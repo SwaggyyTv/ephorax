@@ -123,7 +123,8 @@ export const rpcSchemas: Record<string, z.ZodObject<z.ZodRawShape>> = {
   }),
   // SOS
   send_sos: z.object({ ...queued, p_lat: coord, p_lng: coord, p_accuracy_m: coord }),
-  resolve_sos: z.object({ p_sos_id: uuid }),
+  resolve_sos: z.object({ p_sos_id: uuid, p_reason: z.string().max(500).nullish() }), // D-69 S-6: motivo se non è il proprio
+  report_sos: z.object({ p_sos_id: uuid, p_text: z.string().min(5).max(2000) }), // D-69 S-6
   respond_sos: z.object({ p_sos_id: uuid, p_response: z.enum(['accepted', 'declined']) }), // D-69 S-2
   // Notifiche e chat
   mark_notifications_read: z.object({ p_ids: z.array(uuid).nullable(), p_all: z.boolean().nullable() }),

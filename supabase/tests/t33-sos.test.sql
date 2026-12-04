@@ -1,4 +1,4 @@
--- T-33 SOS (R-85; 07 send_sos, resolve_sos; 11 sos, sos_resolved). TC-117 TC-410 TC-411 TC-429 TC-431
+-- T-33 SOS (R-85; 07 send_sos, resolve_sos; 11 sos, sos_resolved). TC-117 TC-410 TC-411 TC-429 TC-431 TC-433 TC-434
 -- D-69 S-1 (Andrea, 04/12/2026): allarme a tutti gli operatori in servizio, TL e admin; fuori turno sos_low a chi è fuori servizio
 begin;
 \ir _tt.psql
@@ -59,29 +59,47 @@ select is((select count(*)::int from sos_alerts where sos_id = tt.sos_of('Luca T
 reset role;
 
 -- ---------- TC-411 / TC-117 [T-33] resolve_sos ----------
-select tt.login('Luca Testa');
-select is(tt.err(format('select resolve_sos(p_sos_id => %L)', tt.sos_of('Luca Testa'))), 'FORBIDDEN', 'TC-411 [T-33] Luca sul proprio → FORBIDDEN');
-reset role;
 select tt.login('Marco Polo');
 select ok(exists(select 1 from sos_events where id = tt.sos_of('Luca Testa')), 'TC-429 [T-33] D-69: Marco (destinatario) vede l''SOS di Luca');
 select is(tt.err(format('select resolve_sos(p_sos_id => %L)', tt.sos_of('Luca Testa'))), 'FORBIDDEN', 'TC-411 [T-33] Marco (non TL né admin) → FORBIDDEN');
 reset role;
 delete from notifications;
 select tt.login('Giulia Bianchi');
-select is(tt.err(format('select resolve_sos(p_sos_id => %L)', tt.sos_of('Luca Testa'))), 'ok', 'TC-117 [T-33] Giulia gestisce l''SOS di Luca');
+select is(tt.err(format('select resolve_sos(p_sos_id => %L)', tt.sos_of('Luca Testa'))), 'REASON_REQUIRED', 'TC-411 [T-33] D-69 S-6: la TL senza motivo → REASON_REQUIRED');
+select is(tt.err(format('select resolve_sos(p_sos_id => %L, p_reason => %L)', tt.sos_of('Luca Testa'), ' ok ')), 'REASON_REQUIRED', 'TC-411 [T-33] motivo troppo corto → REASON_REQUIRED');
+select is(tt.err(format('select resolve_sos(p_sos_id => %L, p_reason => %L)', tt.sos_of('Luca Testa'), 'Luca è con me, tutto a posto')), 'ok', 'TC-117 [T-33] Giulia chiude l''SOS di Luca con il motivo');
 reset role;
 select is((select resolved_by from sos_events where id = tt.sos_of('Luca Testa')), tt.uid('Giulia Bianchi'), 'TC-117 [T-33] resolved_by = Giulia');
+select is((select closed_reason from sos_events where id = tt.sos_of('Luca Testa')), 'Luca è con me, tutto a posto', 'TC-411 [T-33] motivo salvato');
+select is((select (after->>'reason') from audit_log where action = 'sos.resolved'), 'Luca è con me, tutto a posto', 'TC-411 [T-33] motivo nel registro');
 select is(tt.notifs('sos_resolved', 'Luca Testa'), 1, 'TC-117 [T-33] sos_resolved a Luca');
 select is(tt.notifs('sos_resolved', 'Massimiliano'), 1, 'TC-117 [T-33] e agli admin');
 select is(tt.notifs('sos_resolved', 'Marco Polo'), 1, 'TC-117 [T-33] D-69: e agli altri destinatari');
 select is(tt.notifs('sos_resolved', 'Giulia Bianchi'), 0, 'TC-411 [T-33] non a chi l''ha gestito');
 select is(tt.audits('sos.resolved'), 1, 'TC-411 [T-33] sos.resolved nel registro');
 select tt.login('Massimiliano', 'aal2');
-select is(tt.err(format('select resolve_sos(p_sos_id => %L)', tt.sos_of('Luca Testa'))), 'INVALID_STATE', 'TC-117 [T-33] secondo resolve_sos → INVALID_STATE');
+select is(tt.err(format('select resolve_sos(p_sos_id => %L, p_reason => %L)', tt.sos_of('Luca Testa'), 'chiusura doppia')), 'INVALID_STATE', 'TC-117 [T-33] secondo resolve_sos → INVALID_STATE');
 reset role;
 select tt.login('Marco Polo');
 select is(tt.err(format('select respond_sos(p_sos_id => %L, p_response => %L)', tt.sos_of('Luca Testa'), 'declined')), 'INVALID_STATE', 'TC-431 [T-33] SOS chiuso → INVALID_STATE');
 reset role;
+
+-- ---------- TC-433 [T-33] D-69 S-6: report_sos (chi ha accettato per primo; l'admin completa) ----------
+select tt.login('Davide Ricci');
+select is(tt.err(format('select report_sos(p_sos_id => %L, p_text => %L)', tt.sos_of('Luca Testa'), 'Non c''ero')), 'FORBIDDEN', 'TC-433 [T-33] report_sos: Davide (non ha accettato) → FORBIDDEN');
+reset role;
+select tt.login('Giulia Bianchi');
+select is(tt.err(format('select report_sos(p_sos_id => %L, p_text => %L)', tt.sos_of('Luca Testa'), 'Arrivata io')), 'FORBIDDEN', 'TC-433 [T-33] Giulia (TL, non ha accettato per prima) → FORBIDDEN');
+reset role;
+select tt.login('Marco Polo');
+select is(tt.err(format('select report_sos(p_sos_id => %L, p_text => %L)', tt.sos_of('Luca Testa'), 'ok')), 'VALIDATION', 'TC-433 [T-33] report troppo corto → VALIDATION');
+select is(tt.err(format('select report_sos(p_sos_id => %L, p_text => %L)', tt.sos_of('Luca Testa'), 'Luca è caduto, nessuna ferita. Gestito da Giulia.')), 'ok', 'TC-433 [T-33] Marco (primo ad accettare) scrive il report');
+reset role;
+select is((select report_by from sos_events where id = tt.sos_of('Luca Testa')), tt.uid('Marco Polo'), 'TC-433 [T-33] report di Marco');
+select tt.login('Massimiliano', 'aal2');
+select is(tt.err(format('select report_sos(p_sos_id => %L, p_text => %L)', tt.sos_of('Luca Testa'), 'Luca è caduto, nessuna ferita. Gestito da Giulia. Avvisata la famiglia.')), 'ok', 'TC-433 [T-33] l''admin completa il report');
+reset role;
+select is((select report_by from sos_events where id = tt.sos_of('Luca Testa')), tt.uid('Massimiliano'), 'TC-433 [T-33] report completato dall''admin');
 
 -- ---------- TC-429 [T-33] D-69 S-1: SOS fuori turno ----------
 -- solo Luca resta in servizio (timbratura aperta); Davide manda un SOS il 28/11 alle 03, senza turni in corso
@@ -105,6 +123,18 @@ reset role;
 select tt.login('Davide Ricci');
 select is((select count(*)::int from sos_alerts where sos_id = tt.sos_of('Davide Ricci')), 5, 'TC-429 [T-33] chi l''ha mandato vede chi l''ha ricevuto');
 reset role;
+
+-- ---------- TC-434 [T-33] D-69 S-6: chi l'ha mandato chiude il proprio SOS, senza motivo ----------
+select tt.login('Massimiliano', 'aal2');
+select is(tt.err(format('select report_sos(p_sos_id => %L, p_text => %L)', tt.sos_of('Davide Ricci'), 'Ancora aperto')), 'INVALID_STATE', 'TC-434 [T-33] report su SOS aperto → INVALID_STATE');
+reset role;
+delete from notifications;
+select tt.login('Davide Ricci');
+select is(tt.err(format('select resolve_sos(p_sos_id => %L)', tt.sos_of('Davide Ricci'))), 'ok', 'TC-434 [T-33] Davide chiude il proprio SOS');
+reset role;
+select is((select resolved_by from sos_events where id = tt.sos_of('Davide Ricci')), tt.uid('Davide Ricci'), 'TC-434 [T-33] chiuso da Davide');
+select is(tt.notifs('sos_resolved', 'Davide Ricci'), 0, 'TC-434 [T-33] niente a chi lo chiude');
+select is(tt.notifs('sos_resolved'), 5, 'TC-434 [T-33] sos_resolved a tutti quelli che l''hanno ricevuto');
 
 select * from finish();
 rollback;

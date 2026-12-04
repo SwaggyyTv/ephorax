@@ -148,10 +148,10 @@
       "body_late": "{{name}} ha chiesto aiuto, inviato alle {{time}}. Tocca per la posizione"
     },
     "sos_resolved": {
-      "title": "SOS gestito",
-      "body": "{{actor}} si sta occupando dell'SOS di {{name}} (a chi l'ha mandato: \"{{actor}} si sta occupando del tuo SOS\")",
-      "body_other": "{{actor}} si sta occupando dell'SOS di {{name}}",
-      "body_self": "{{actor}} si sta occupando del tuo SOS"
+      "title": "SOS chiuso",
+      "body": "{{actor}} ha chiuso l'SOS di {{name}} (a chi l'ha mandato: \"{{actor}} ha chiuso il tuo SOS\")",
+      "body_other": "{{actor}} ha chiuso l'SOS di {{name}}",
+      "body_self": "{{actor}} ha chiuso il tuo SOS"
     },
     "storage_low": {
       "title": "Spazio quasi finito",
@@ -240,9 +240,17 @@
     "noPosition": "Posizione non disponibile",
     "maps": "Apri in Mappe",
     "call": "Chiama {{nome}}",
-    "resolve": "Gestito",
-    "confirm": "Segnare l'SOS come gestito? Gli altri vengono avvisati che te ne occupi tu.",
-    "resolvedBy": "Gestito da {{nome}} alle {{ora}}",
+    "resolve": "Chiudi l'SOS",
+    "confirm": "Chiudere l'SOS al posto di {{nome}}? Scrivi il motivo: verrà registrato.",
+    "reason": "Motivo",
+    "confirmAgain": "Confermi la chiusura? L'SOS risulterà finito per tutti.",
+    "confirmSelf": "Chiudere il tuo SOS? Chi l'ha ricevuto viene avvisato che è finito.",
+    "active": "Il tuo SOS è attivo.",
+    "resolvedBy": "Chiuso da {{nome}} alle {{ora}}",
+    "report": "Report",
+    "reportHint": "Cosa è successo e chi l'ha gestito",
+    "reportSave": "Salva il report",
+    "reportBy": "Report di {{nome}}",
     "notFound": "SOS non trovato.",
     "accept": "Accetta",
     "decline": "Rifiuta",

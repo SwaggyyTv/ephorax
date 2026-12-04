@@ -93,7 +93,7 @@ Dati di partenza: `supabase/seed.sql` (vedi `04-modello-dati.md`), "adesso" = gi
 | TC-114 | mese di 19 mesi fa chiuso ma non esportato | `job_retention()` | nessuna timbratura cancellata, notifica `retention_blocked`; dopo `export-hours` del mese il job cancella e scrive `retention.purged` |
 | TC-115 | Sara unica admin attiva | `set-user-active` su Sara stessa; `update profiles set system_role = 'operator'` su di lei | `LAST_ADMIN` in entrambi i casi |
 | TC-116 | adesso = ven 27 07:00, Luca offline preme Inizia turno su s4, poi un admin lo toglie da s4 | arriva `punch_in` con `p_offline = true` | risposta `{ ok: false, error }`, riga in `client_ops`, registro `punch.rejected`, notifica `punch_rejected` a Giulia e agli admin; la stessa chiamata ripetuta dà la stessa risposta |
-| TC-117 | SOS di Luca su s3 | Giulia `resolve_sos`, poi un admin `resolve_sos` | primo: gestito, `sos_resolved` a Luca e agli admin; secondo: `INVALID_STATE` |
+| TC-117 | SOS di Luca su s3 | Giulia `resolve_sos` con il motivo, poi un admin `resolve_sos` | primo: chiuso, `sos_resolved` a Luca e agli admin; secondo: `INVALID_STATE` (D-69 S-6) |
 | TC-118 | Davide | `profile_directory()` | tutti i profili, anche Sara con cui non ha turni; nessun telefono né email |
 | TC-119 | adesso = sab 28 10:00, nessuna entrata su s4 | `hours_report` con `never_opened` | s4 per Giulia, Marco e Luca con `flags = ['never_opened']` |
 | TC-120 | ultimo backup riuscito in `job_runs` 40 ore fa | `job_backup_check()` alle 10 | `backup_missing` agli admin, una volta sola quel giorno |
@@ -117,7 +117,7 @@ Dati di partenza: `supabase/seed.sql` (vedi `04-modello-dati.md`), "adesso" = gi
 | TC-68 | Chiedi cambio K9 → candidati bloccati in rosso, idonei in verde |
 | TC-69 | SOS rilasciato a 1 s → niente; tenuto 2 s → foglio "SOS inviato" |
 | TC-70 | Admin sezione operatore (Altro → Sezione) → schede da operatore |
-| TC-71 | Notifica `sos` toccata → M-22b con posizione e **Apri in Mappe** → **Gestito** → card "Gestito da {nome}" |
+| TC-71 | Notifica `sos` toccata → M-22b con posizione e **Apri in Mappe** → **Chiudi l'SOS** con motivo e seconda conferma → card "Chiuso da {nome}" (D-69 S-6) |
 | TC-72 | Giulia: Termina servizio → Passa il ruolo: chi ha chiesto di finire non compare nella select |
 
 ## End-to-end pannello (Playwright, `apps/admin/e2e`)
@@ -515,12 +515,15 @@ Casi scritti nella Parte B per coprire ciò che i documenti chiedono e i casi so
 | ID | Dato | Quando | Allora |
 |---|---|---|---|
 | TC-410 | Luca su s3 (TL Giulia); Giulia | Luca senza posizione; Giulia; Luca dalla coda 15 min dopo | `sos` a Giulia, agli admin e agli altri in servizio (Marco; D-69), `sos.sent`; per Giulia agli admin e agli operatori in servizio; `delayed = true` |
-| TC-411 | SOS di Luca | Luca sul proprio; Marco (destinatario, non TL né admin); Giulia | `FORBIDDEN`; `FORBIDDEN`; `sos_resolved` a Luca, agli admin e agli altri destinatari, `sos.resolved` |
-| TC-412 | Luca offline; poi Giulia gestisce | SOS 2 s | "SOS in coda: chiama il 112 se è un'emergenza"; dopo l'invio e la gestione "Giulia Bianchi si sta occupando del tuo SOS."; card SOS in Altro |
+| TC-411 | SOS di Luca | Marco (destinatario, non TL né admin); Giulia senza motivo, con motivo corto, con motivo | `FORBIDDEN`; `REASON_REQUIRED`; `REASON_REQUIRED`; chiuso, motivo salvato e nel registro, `sos_resolved` a Luca, agli admin e agli altri destinatari, non a Giulia (D-69 S-6) |
+| TC-412 | Luca offline; poi Giulia gestisce | SOS 2 s | "SOS in coda: chiama il 112 se è un'emergenza"; dopo l'invio "Il tuo SOS è attivo."; chiuso da Giulia "Chiuso da Giulia Bianchi alle …" (D-69 S-6); card SOS in Altro |
 | TC-429 | 26/11 10:00: Giulia, Marco, Luca in servizio, Davide no; poi solo Luca in servizio | Luca manda un SOS; il 28/11 alle 03 Davide (fuori turno) manda un SOS | `sos` a Giulia, Marco e agli admin, niente a Davide; i destinatari vedono l'SOS; fuori turno: `sos` agli admin e a Luca, `sos_low` a Giulia e Marco; `sos_alerts` con i livelli (D-69 S-1) |
 | TC-430 | Luca su Timbra (PWA) | va offline, poi torna online | senza rete la card SOS mostra subito **Chiama 112** (senza tenere premuto); con la rete sparisce (D-69 S-5) |
 | TC-431 | SOS di Luca su s3 (Marco in servizio, Davide no) | Marco risponde "forse", poi Rifiuta, poi Accetta; Davide Accetta; dopo Gestito Marco risponde | `VALIDATION`; risposte salvate (vale l'ultima); Davide `FORBIDDEN`; Luca vede chi ha accettato; SOS gestito `INVALID_STATE` (D-69 S-2) |
 | TC-432 | Luca manda un SOS (PWA); Marco in servizio su un secondo telefono | Marco apre `/sos/{id}` e tocca **Accetta** | Marco vede "Hai accettato: chi l'ha mandato sa che arrivi."; nella card SOS di Luca "Marco Polo si sta occupando del tuo SOS." (D-69 S-2) |
+| TC-433 | SOS di Luca chiuso da Giulia; Marco ha accettato per primo | Davide e Giulia scrivono il report; Marco con 2 caratteri, poi un testo; un admin lo completa | `FORBIDDEN`; `FORBIDDEN`; `VALIDATION`; report di Marco; poi report_by = admin (D-69 S-6) |
+| TC-434 | SOS di Davide fuori turno, aperto | un admin scrive il report; Davide chiude il proprio SOS senza motivo | report su SOS aperto `INVALID_STATE`; chiuso da Davide, `sos_resolved` ai 5 destinatari e non a Davide (D-69 S-6) |
+| TC-435 | Luca ha mandato un SOS (PWA) | tocca **Chiudi l'SOS** nella card, poi conferma in M-22b | card con "Il tuo SOS è attivo."; dopo la conferma l'SOS è chiuso da Luca e la card non lo mostra più (D-69 S-6) |
 
 ### T-34
 
