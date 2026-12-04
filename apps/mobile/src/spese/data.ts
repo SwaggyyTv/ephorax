@@ -24,13 +24,12 @@ export interface Report {
   status: ReportStatus;
   sent_at: string | null;
   rejection_reason: string | null;
-  last_nudged_at: string | null;
 }
 
-export interface Nudge {
-  id: string;
-  created_at: string;
-  admin: string;
+/** D-68 S1: una nota in bozza con righe, già inviabile (R-74). */
+export interface Pending {
+  month: string;
+  count: number;
 }
 
 /** Mese locale di Roma ('2026-11-01') di un istante (R-70). */
@@ -55,7 +54,7 @@ export const canSendOn = (month: string, now: Date) => formatRome(now, 'yyyy-MM-
 export async function loadMonth(me: string, month: string): Promise<{ report: Report | null; expenses: Expense[] }> {
   const r = await supabase
     .from('expense_reports')
-    .select('id, period_month, status, sent_at, rejection_reason, last_nudged_at')
+    .select('id, period_month, status, sent_at, rejection_reason')
     .eq('profile_id', me)
     .eq('period_month', month)
     .maybeSingle();
@@ -74,21 +73,19 @@ export async function loadMonth(me: string, month: string): Promise<{ report: Re
   return { report, expenses: e.data as unknown as Expense[] };
 }
 
-/** M-13 riquadro Sollecito: le notifiche expense_nudge di quel mese (R-77). */
-export async function loadNudges(me: string, month: string): Promise<Nudge[]> {
+/** D-68 S1 (al posto dei solleciti, R-77): note in bozza con almeno una riga che si possono già inviare (R-74). */
+export async function loadPending(me: string, now: Date): Promise<Pending[]> {
   const { data, error } = await supabase
-    .from('notifications')
-    .select('id, created_at, payload')
+    .from('expense_reports')
+    .select('period_month, expenses(count)')
     .eq('profile_id', me)
-    .eq('kind', 'expense_nudge')
-    .order('created_at', { ascending: false });
+    .eq('status', 'draft')
+    .order('period_month');
   if (error) throw error;
-  const key = month.slice(0, 7);
-  const name = monthName(month);
-  type Row = { id: string; created_at: string; payload: { admin?: string; month?: string; month_key?: string } };
-  return (data as Row[])
-    .filter((n) => n.payload.month_key === key || n.payload.month === key || n.payload.month?.startsWith(name))
-    .map((n) => ({ id: n.id, created_at: n.created_at, admin: n.payload.admin ?? '' }));
+  type Row = { period_month: string; expenses: { count: number }[] };
+  return (data as unknown as Row[])
+    .map((r) => ({ month: r.period_month, count: r.expenses[0]?.count ?? 0 }))
+    .filter((r) => r.count > 0 && canSendOn(r.month, now));
 }
 
 export interface ExpenseContext {

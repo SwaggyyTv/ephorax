@@ -25,7 +25,7 @@ select tt.set('s384', tt.expense_sql('Giulia Bianchi', '2026-10-30 12:00', p_now
 select tt.login('Giulia Bianchi');
 select is((tt.call(tt.get('s384')))->>'error', 'REPORT_LOCKED', 'TC-384 [T-30] dalla coda: { ok: false, REPORT_LOCKED }');
 reset role;
-select is(tt.notifs('expense_late', 'Massimiliano'), 1, 'TC-384 [T-30] expense_late agli admin');
+select is((select count(*)::int from notifications where kind::text like 'expense%' or (kind = 'punch_rejected' and payload->>'rpc' = 'add_expense')), 0, 'TC-384 [T-30] D-68 nessuna notifica agli admin');
 select is((select count(*)::int from client_ops where client_op_id = tt.get('op384')::uuid), 1, 'TC-384 [T-30] riga in client_ops');
 
 -- ---------- TC-122 [T-30] file non caricato → RECEIPT_REQUIRED ----------

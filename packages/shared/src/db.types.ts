@@ -391,6 +391,7 @@ export type Database = {
           profile_id: string;
           rejection_reason: string | null;
           sent_at: string | null;
+          sent_pdf_path: string | null;
           status: Database['public']['Enums']['report_status'];
         };
         ComputedFields: never;
@@ -407,6 +408,7 @@ export type Database = {
           profile_id: string;
           rejection_reason?: string | null;
           sent_at?: string | null;
+          sent_pdf_path?: string | null;
           status?: Database['public']['Enums']['report_status'];
         };
         Update: {
@@ -422,6 +424,7 @@ export type Database = {
           profile_id?: string;
           rejection_reason?: string | null;
           sent_at?: string | null;
+          sent_pdf_path?: string | null;
           status?: Database['public']['Enums']['report_status'];
         };
         Relationships: [
@@ -1537,6 +1540,7 @@ export type Database = {
           profile_id: string;
           rejection_reason: string | null;
           sent_at: string | null;
+          sent_pdf_path: string | null;
           status: Database['public']['Enums']['report_status'];
         };
         SetofOptions: {
@@ -1575,7 +1579,6 @@ export type Database = {
       job_claim: { Args: { p_job: string; p_key: string }; Returns: boolean };
       job_cleanup_ops: { Args: Record<PropertyKey, never>; Returns: number };
       job_end_request_reminder: { Args: Record<PropertyKey, never>; Returns: number };
-      job_expense_reminder: { Args: Record<PropertyKey, never>; Returns: number };
       job_overtime: { Args: Record<PropertyKey, never>; Returns: number };
       job_retention: { Args: Record<PropertyKey, never>; Returns: number };
       job_storage_usage: { Args: Record<PropertyKey, never>; Returns: number };
@@ -1662,7 +1665,6 @@ export type Database = {
       notify: { Args: { p_kind: string; p_payload: Json; p_profile: string }; Returns: undefined };
       notify_skew: { Args: { p_profile: string; p_skew_s: number }; Returns: undefined };
       notify_system: { Args: { p_kind: string; p_payload: Json; p_profile: string }; Returns: undefined };
-      nudge_expense_report: { Args: { p_all?: boolean; p_report_id?: string }; Returns: Json };
       op_replay: { Args: { p_op: string }; Returns: Json };
       op_save: { Args: { p_op: string; p_result: Json; p_rpc: string }; Returns: Json };
       op_time: {
@@ -1715,6 +1717,7 @@ export type Database = {
         Returns: Json;
       };
       receipt_in_use: { Args: { p_path: string }; Returns: boolean };
+      receipt_sent: { Args: { p_path: string }; Returns: boolean };
       register_push_token: { Args: { p_platform: string; p_token: string; p_web_keys?: Json }; Returns: Json };
       reopen_expense_report: { Args: { p_report_id: string }; Returns: Json };
       reopen_month: { Args: { p_month: string; p_reason: string }; Returns: Json };

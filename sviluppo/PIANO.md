@@ -2,7 +2,7 @@
 
 Generato da `node scripts/piano.mjs` da `docs/14`, dal catalogo dei test (`sviluppo/catalogo-test.mjs`, vedi `TEST.md`) e da `sviluppo/piano-dati.mjs` (dipendenze e rischi). Non modificare a mano: si cambiano le fonti e si rigenera.
 
-Ticket: 33. Test: 360 (342 automatici, 18 manuali). Ogni test appartiene a un solo ticket.
+Ticket: 33. Test: 362 (344 automatici, 18 manuali). Ogni test appartiene a un solo ticket.
 
 ## Ordine
 
@@ -278,7 +278,8 @@ Unico scostamento previsto, per non restare fermo ad aspettare Andrea: le prove 
 
 ## T-31 Spese: approvazione, solleciti, export
 
-- **Leggi**: 05 R-75…R-77; 08 M-25, M-26; 09 A-10; 07 `export-expenses`, `job_expense_reminder()`..
+- **Leggi**: 05 R-75…R-77; 08 M-25, M-26; 09 A-10; 07 `export-expenses`.
+- **Produce**: Solleciti tolti da D-68.
 - **Fatto quando** (docs/14): TC-46, TC-47, TC-48, TC-96, TC-85.
 - **Test automatici** (11): db: TC-46, TC-47, TC-48, TC-96, TC-391, TC-392, TC-393 · e2e-admin: TC-85, TC-396 · edge: TC-394 · pwa: TC-395
 - **Dipende da**: T-30, T-23 (export).
@@ -289,7 +290,7 @@ Unico scostamento previsto, per non restare fermo ad aspettare Andrea: le prove 
 
 - **Leggi**: 05 R-78, R-79; 04 (trigger `archive_on_approve`); 07 `archive-expense-report`, `purge-receipts`, `storage_status`; 09 A-10 (Archivio); 02 (Rilascio: backup); 15 (Conservazione, Backup e ripristino)..
 - **Fatto quando** (docs/14): TC-106…TC-109c, TC-89b; banner che ricompare a ogni apertura e si chiude con la X; backup notturno di database **e file** cifrato su R2, con `archive_backed_up_at` e la riga `backup` in `job_runs`; un ripristino di prova riuscito. Prima di attivare la cancellazione in produzione: PDF di prova approvato dal commercialista (D-23).
-- **Test automatici** (17): edge: TC-106, TC-107, TC-107b, TC-108, TC-398 · db: TC-109, TC-109b, TC-109c, TC-397, TC-399, TC-401 · e2e-admin: TC-89b, TC-400 · pwa: TC-400 · unit: TC-402 · build: TC-403 · ci: TC-404, TC-405*
+- **Test automatici** (19): edge: TC-106, TC-107, TC-107b, TC-108, TC-398, TC-439 · db: TC-109, TC-109b, TC-109c, TC-397, TC-399, TC-438, TC-401 · e2e-admin: TC-89b, TC-400 · pwa: TC-400 · unit: TC-402 · build: TC-403 · ci: TC-404, TC-405*
 - **Dipende da**: T-31, T-08 (PDF). Accessi R2 e chiave age, Supabase staging (TC-281, TC-405). Accessi chiesti dai test: r2, supabase-staging.
 - **Rischi e come verificarli presto**:
   - Cancellazione degli scontrini solo dopo PDF scaricato **e** backup su R2 (TC-107, TC-107b).

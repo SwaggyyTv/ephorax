@@ -1,8 +1,8 @@
 'use client';
-// A-10 Note spese (09): "Note spese di {mese}", Sollecita chi non ha inviato (nudge_expense_report p_all, R-77), Esporta
+// A-10 Note spese (09): "Note spese di {mese}" (solo note inviate: le bozze non si vedono né si sollecitano, D-68), Esporta
 // Excel / PDF (export-expenses). Riquadri: Da rimborsare agli operatori, Da fatturare al VIP (R-76, righe approvate),
 // Note in attesa di approvazione. Tabella: Operatore, Stato, Spese, Totale, Da fatturare al VIP, azione ("Apri e decidi ›",
-// Sollecita invio, "Apri ›"). Clic → modale con il dettaglio di M-26 e l'anteprima degli scontrini a destra
+// "Apri ›"). Clic → modale con il dettaglio di M-26 e l'anteprima degli scontrini a destra
 // (decide_expense_report, R-75). La propria nota in sola lettura: "Serve un altro admin per decidere" (D-17).
 // Scheda Archivio (?tab=archivio, R-78) in Archivio.tsx (T-31b). T-31, TC-85, TC-396.
 import { errorText, formatLocalDate, formatMoney, formatRome, t, TID } from '@ephorax/shared';
@@ -33,6 +33,7 @@ interface Report {
   profile_id: string;
   period_month: string;
   status: Status;
+  sent_pdf_path: string | null;
   person: { full_name: string } | null;
   expenses: Line[];
 }
@@ -52,7 +53,6 @@ export function Spese() {
   const [otherAdmin, setOtherAdmin] = useState(true);
   const [error, setError] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
 
@@ -62,13 +62,13 @@ export function Spese() {
       sb
         .from('expense_reports')
         .select(
-          'id, profile_id, period_month, status, person:profiles!expense_reports_profile_id_fkey(full_name), expenses(id, category, amount_cents, spent_on, vip_advance, status, receipt_path, receipt_deleted_at, project:projects(code_name))',
+          'id, profile_id, period_month, status, sent_pdf_path, person:profiles!expense_reports_profile_id_fkey(full_name), expenses(id, category, amount_cents, spent_on, vip_advance, status, receipt_path, receipt_deleted_at, project:projects(code_name))',
         )
         .eq('period_month', `${month}-01`),
       sb.from('profiles').select('id').eq('system_role', 'admin').eq('active', true),
     ]);
     if (r.error || ad.error) return setError(true);
-    const list = (r.data as unknown as Report[]).filter((x) => x.expenses.length || x.status !== 'draft');
+    const list = (r.data as unknown as Report[]).filter((x) => x.status !== 'draft'); // D-68: anche la propria bozza resta sul telefono
     list.sort((a, b) => (a.person?.full_name ?? '').localeCompare(b.person?.full_name ?? ''));
     setRows(list);
     setOtherAdmin((ad.data as { id: string }[]).some((x) => x.id !== me));
@@ -77,23 +77,7 @@ export function Spese() {
   useEffect(() => {
     void reload();
   }, [reload]);
-  useEffect(() => {
-    if (!toast) return;
-    const h = setTimeout(() => setToast(null), 4000);
-    return () => clearTimeout(h);
-  }, [toast]);
 
-  async function nudge(id: string | null) {
-    if (!(await requireAal2())) return;
-    setMsg(null);
-    setBusy(true);
-    const { data, error: e } = await supabase().rpc('nudge_expense_report', { p_report_id: id, p_all: id === null });
-    setBusy(false);
-    if (e) return setMsg(errorText(e.message));
-    const n = (data as { data?: { nudged_count?: number } } | null)?.data?.nudged_count ?? 0;
-    setToast(id === null ? t('spese.decide.nudged', { n }) : t('spese.decide.nudgedOne'));
-    await reload();
-  }
   async function doExport(format: 'xlsx' | 'pdf') {
     if (!(await requireAal2())) return;
     setBusy(true);
@@ -152,9 +136,6 @@ export function Spese() {
           <span>{t('spese.panel.month')}</span>
           <input type="month" value={month} aria-label={t('spese.panel.month')} onChange={(e) => e.target.value && router.replace(`/spese?month=${e.target.value}`)} />
         </label>
-        <button type="button" className="btn btn-warn" disabled={busy} onClick={() => void nudge(null)}>
-          {t('spese.decide.nudgeAll')}
-        </button>
         <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => void doExport('xlsx')}>
           {t('admin.report.xlsx')}
         </button>
@@ -162,11 +143,6 @@ export function Spese() {
           {t('admin.report.pdf')}
         </button>
       </div>
-      {toast ? (
-        <div className="notice" role="status">
-          {toast}
-        </div>
-      ) : null}
       {error ? <LoadError onRetry={() => void reload()} /> : null}
       {msg ? (
         <p role="alert" className="error">
@@ -208,11 +184,7 @@ export function Spese() {
                       <td>{formatMoney(sum(r.expenses))}</td>
                       <td>{formatMoney(sum(r.expenses, (x) => x.vip_advance))}</td>
                       <td>
-                        {r.status === 'draft' ? (
-                          <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => void nudge(r.id)}>
-                            {t('spese.decide.nudge')}
-                          </button>
-                        ) : (
+                        {r.status === 'draft' ? null : (
                           <a href="#" onClick={link(() => setOpen(r.id))}>
                             {t(r.status === 'sent' && !mine ? 'spese.decide.open' : 'spese.decide.openRead')}
                           </a>
@@ -262,6 +234,22 @@ function Receipt({ line, month }: { line: Line; month: string }) {
   ) : null;
 }
 
+/** D-68: il PDF generato all'invio, con tutte le spese e le foto. */
+function SentPdf({ path }: { path: string }) {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    void supabase()
+      .storage.from('archives')
+      .createSignedUrl(path, 600)
+      .then(({ data }) => setUrl(data?.signedUrl ?? null));
+  }, [path]);
+  return url ? (
+    <a href={url} target="_blank" rel="noreferrer">
+      {t('spese.decide.sentPdf')}
+    </a>
+  ) : null;
+}
+
 function Decision({ report, readOnly, mine, onClose, onDone }: { report: Report; readOnly: boolean; mine: boolean; onClose(): void; onDone(): void }) {
   const { requireAal2 } = useAuth();
   // R-75: tutte spuntate di default
@@ -291,6 +279,7 @@ function Decision({ report, readOnly, mine, onClose, onDone }: { report: Report;
     <Modal title={t('spese.decide.card', { nome: report.person?.full_name ?? '' })} onClose={onClose}>
       <div className="split">
         <div className="form">
+          {report.status === 'sent' && report.sent_pdf_path ? <SentPdf path={report.sent_pdf_path} /> : null}
           <ul className="plain-list">
             {report.expenses.map((x) => {
               const cat = t(`expenseCategory.${x.category}`);

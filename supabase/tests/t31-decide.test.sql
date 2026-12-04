@@ -37,7 +37,7 @@ reset role;
 select is((select count(*)::int from expenses where report_id = tt.report('Giulia Bianchi', '2026-10-01') and status = 'approved'), 2, 'TC-46 [T-31] 2 approved');
 select is((select status::text from expenses where id = tt.exp('Giulia Bianchi', 'taxi')), 'rejected', 'TC-46 [T-31] Taxi rejected');
 select is((select status::text from expense_reports where id = tt.report('Giulia Bianchi', '2026-10-01')), 'approved', 'TC-46 [T-31] nota approved');
-select is(tt.notifs('expense_report_decided', 'Giulia Bianchi'), 1, 'TC-391 [T-31] expense_report_decided a Giulia');
+select is(tt.notifs('expense_report_decided', 'Giulia Bianchi'), 0, 'TC-391 [T-31] D-68 nessuna notifica a Giulia');
 select is(tt.audits('expense_report.decided'), 1, 'TC-391 [T-31] expense_report.decided nel registro');
 select tt.login('Massimiliano', 'aal2');
 select is(tt.err(tt.dec(tt.report('Giulia Bianchi', '2026-10-01'), true, array[tt.exp('Giulia Bianchi', 'meals')], null)), 'INVALID_STATE', 'TC-391 [T-31] decisione su nota non sent → INVALID_STATE');
