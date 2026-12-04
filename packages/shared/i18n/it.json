@@ -243,7 +243,12 @@
     "resolve": "Gestito",
     "confirm": "Segnare l'SOS come gestito? Gli altri vengono avvisati che te ne occupi tu.",
     "resolvedBy": "Gestito da {{nome}} alle {{ora}}",
-    "notFound": "SOS non trovato."
+    "notFound": "SOS non trovato.",
+    "accept": "Accetta",
+    "decline": "Rifiuta",
+    "accepted": "Hai accettato: chi l'ha mandato sa che arrivi.",
+    "declined": "Hai rifiutato.",
+    "acceptedBy": "Accettato da: {{nomi}}"
   },
   "chat": {
     "readOnly": "Solo lettura",

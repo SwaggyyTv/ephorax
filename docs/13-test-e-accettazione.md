@@ -209,7 +209,7 @@ Casi scritti nella Parte B per coprire ciò che i documenti chiedono e i casi so
 | TC-234 | scontrino di Luca collegato a una spesa e uno orfano | Luca, Marco, admin aal2 leggono; Luca cancella | Luca e admin leggono, Marco no; Luca cancella solo l'orfano |
 | TC-235 | un PDF in `archives` | Luca e admin aal2 leggono; Luca e admin scrivono e cancellano | solo l'admin legge; nessun utente scrive o cancella |
 | TC-236 | utente in `auth.users` senza riga in `profiles` | chiama una RPC | `NOT_AUTHENTICATED`; `select` senza righe |
-| TC-424 | `supabase/config.toml` | si legge la config | `minimum_password_length = 10`, MFA TOTP abilitata in iscrizione e verifica |
+| TC-424 | `supabase/config.jsonc` | si legge la config | `minimum_password_length = 10`, MFA TOTP abilitata in iscrizione e verifica |
 
 ### T-04
 
@@ -251,10 +251,6 @@ Casi scritti nella Parte B per coprire ciò che i documenti chiedono e i casi so
 | TC-261 | sessione valida, ultima apertura salvata 31 giorni fa | apertura della PWA | logout e M-01 con "Per sicurezza, dopo 30 giorni senza aprire l'app devi accedere di nuovo." |
 | TC-263 | `prefers-color-scheme: dark` | apertura di Turni | sfondo `#000000`, testo `#F5F5F7` |
 | TC-426 | `Platform.OS` android / web | si crea il client Supabase | su Android lo storage è `expo-secure-store`, sul web lo storage del browser; mai AsyncStorage per il token |
-| TC-427 | scadenze nei prossimi 30 giorni; `cert_summary_weekday` lunedì, poi mercoledì | `job_cert_expiry()` lunedì alle 08 due volte; martedì e mercoledì | un `cert_expiring_summary` a ogni admin con il numero delle scadenze, niente agli operatori, niente alla seconda esecuzione; con mercoledì: martedì niente, mercoledì sì (D-59) |
-| TC-428 | A-13 Parametri | si sceglie Mercoledì nel giorno del riepilogo | default Lunedì; "Salvato"; `cert_summary_weekday` = 3 (D-59) |
-| TC-429 | 26/11 10:00: Giulia, Marco, Luca in servizio, Davide no; poi solo Luca in servizio | Luca manda un SOS; il 28/11 alle 03 Davide (fuori turno) manda un SOS | `sos` a Giulia, Marco e agli admin, niente a Davide; i destinatari vedono l'SOS; fuori turno: `sos` agli admin e a Luca, `sos_low` a Giulia e Marco; `sos_alerts` con i livelli (D-69 S-1) |
-| TC-430 | Luca su Timbra (PWA) | va offline, poi torna online | senza rete la card SOS mostra subito **Chiama 112** (senza tenere premuto); con la rete sparisce (D-69 S-5) |
 
 ### T-07
 
@@ -309,6 +305,7 @@ Casi scritti nella Parte B per coprire ciò che i documenti chiedono e i casi so
 | TC-293 | admin aal2 | insert di VIP-C | canale `project` "VIP-C · Team" |
 | TC-294 | admin | modale progetto: clic sulla mappa, cursore raggio, coordinate a mano | punto e cerchio del raggio, attribuzione "© OpenStreetMap"; nessuna richiesta di rete oltre Supabase e `tile.openstreetmap.org` |
 | TC-295 | admin | modifica requisiti di un tipo; nuova certificazione; parametro riposo minimo | salvati; `label_en` = `label_it`; registro `settings.updated` "Parametro rest_min_minutes: 660 → 600" |
+| TC-428 | A-13 Parametri | si sceglie Mercoledì nel giorno del riepilogo | default Lunedì; "Salvato"; `cert_summary_weekday` = 3 (D-59) |
 
 ### T-13
 
@@ -451,7 +448,8 @@ Casi scritti nella Parte B per coprire ciò che i documenti chiedono e i casi so
 
 | ID | Dato | Quando | Allora |
 |---|---|---|---|
-| TC-375 | certificazioni che scadono tra 30, 29, 7, 0 giorni e una K9 | `job_cert_expiry()` alle 08 e alle 09 di Roma, due volte | `cert_expiring` all'operatore (non agli admin, D-59) per 30, 7, 0; niente per 29 e K9; niente alle 09 e alla seconda esecuzione |
+| TC-375 | certificazioni che scadono tra 30, 29, 7, 0 giorni e una K9 | `job_cert_expiry()` alle 08 e alle 09 di Roma, due volte | `cert_expiring` a chi ha la certificazione (non agli admin, D-59) per 30, 7, 0; niente per 29 e K9; niente alle 09 e alla seconda esecuzione |
+| TC-427 | scadenze nei prossimi 30 giorni; `cert_summary_weekday` lunedì, poi mercoledì | `job_cert_expiry()` lunedì alle 08 due volte; martedì e mercoledì | un `cert_expiring_summary` a ogni admin con il numero delle scadenze, niente agli operatori, niente alla seconda esecuzione; con mercoledì: martedì niente, mercoledì sì (D-59) |
 | TC-376 | migrazioni applicate | si legge `cron.job` | un job per ogni funzione `job_*` con la frequenza di 07 |
 | TC-377 | 25/10/2026, due ore UTC che a Roma sono le 08 | `job_cert_expiry()` a entrambe | una sola esecuzione (`job_runs`) |
 | TC-378 | adesso gio 26 23:31 | Marco su Timbra; Giulia su Servizio | Marco: "Il turno doveva finire alle 19:30…" con **Termina ora** e **Sto ancora lavorando** (nasconde per 30 min); Giulia: "Servizio oltre la fine presunta di 4 ore…" |
@@ -517,8 +515,12 @@ Casi scritti nella Parte B per coprire ciò che i documenti chiedono e i casi so
 | ID | Dato | Quando | Allora |
 |---|---|---|---|
 | TC-410 | Luca su s3 (TL Giulia); Giulia | Luca senza posizione; Giulia; Luca dalla coda 15 min dopo | `sos` a Giulia, agli admin e agli altri in servizio (Marco; D-69), `sos.sent`; per Giulia agli admin e agli operatori in servizio; `delayed = true` |
-| TC-411 | SOS di Luca | Luca sul proprio; Davide (non destinatario); Giulia | `FORBIDDEN`; `FORBIDDEN`; `sos_resolved` a Luca e agli admin, `sos.resolved` |
+| TC-411 | SOS di Luca | Luca sul proprio; Marco (destinatario, non TL né admin); Giulia | `FORBIDDEN`; `FORBIDDEN`; `sos_resolved` a Luca, agli admin e agli altri destinatari, `sos.resolved` |
 | TC-412 | Luca offline; poi Giulia gestisce | SOS 2 s | "SOS in coda: chiama il 112 se è un'emergenza"; dopo l'invio e la gestione "Giulia Bianchi si sta occupando del tuo SOS."; card SOS in Altro |
+| TC-429 | 26/11 10:00: Giulia, Marco, Luca in servizio, Davide no; poi solo Luca in servizio | Luca manda un SOS; il 28/11 alle 03 Davide (fuori turno) manda un SOS | `sos` a Giulia, Marco e agli admin, niente a Davide; i destinatari vedono l'SOS; fuori turno: `sos` agli admin e a Luca, `sos_low` a Giulia e Marco; `sos_alerts` con i livelli (D-69 S-1) |
+| TC-430 | Luca su Timbra (PWA) | va offline, poi torna online | senza rete la card SOS mostra subito **Chiama 112** (senza tenere premuto); con la rete sparisce (D-69 S-5) |
+| TC-431 | SOS di Luca su s3 (Marco in servizio, Davide no) | Marco risponde "forse", poi Rifiuta, poi Accetta; Davide Accetta; dopo Gestito Marco risponde | `VALIDATION`; risposte salvate (vale l'ultima); Davide `FORBIDDEN`; Luca vede chi ha accettato; SOS gestito `INVALID_STATE` (D-69 S-2) |
+| TC-432 | Luca manda un SOS (PWA); Marco in servizio su un secondo telefono | Marco apre `/sos/{id}` e tocca **Accetta** | Marco vede "Hai accettato: chi l'ha mandato sa che arrivi."; nella card SOS di Luca "Marco Polo si sta occupando del tuo SOS." (D-69 S-2) |
 
 ### T-34
 

@@ -124,6 +124,7 @@ export const rpcSchemas: Record<string, z.ZodObject<z.ZodRawShape>> = {
   // SOS
   send_sos: z.object({ ...queued, p_lat: coord, p_lng: coord, p_accuracy_m: coord }),
   resolve_sos: z.object({ p_sos_id: uuid }),
+  respond_sos: z.object({ p_sos_id: uuid, p_response: z.enum(['accepted', 'declined']) }), // D-69 S-2
   // Notifiche e chat
   mark_notifications_read: z.object({ p_ids: z.array(uuid).nullable(), p_all: z.boolean().nullable() }),
   mark_channel_read: z.object({ p_channel_id: uuid, p_seen: z.boolean() }),

@@ -2,7 +2,7 @@
 
 Generato da `sviluppo/catalogo-test.mjs` con `node scripts/catalogo.mjs md`. Non modificare a mano.
 
-Totale: 350 test (332 automatici, 18 manuali). Con accesso esterno (fuori dal gate finché non arriva): 9.
+Totale: 356 test (338 automatici, 18 manuali). Con accesso esterno (fuori dal gate finché non arriva): 9.
 
 Tipi: `unit` Vitest · `pgTAP` database · `integ` RPC via supabase-js · `edge` Edge Functions (Deno) · `e2e-admin` Playwright sul pannello · `e2e-mobile` Maestro su Android · `pwa` Playwright WebKit sull'export web · `build` controllo su build e configurazione · `ci` passo di CI · `manuale` in `PER-ANDREA.md`.
 
@@ -189,6 +189,7 @@ Tipi: `unit` Vitest · `pgTAP` database · `integ` RPC via supabase-js · `edge`
 | TC-293 | pgTAP | nuovo progetto crea il canale | 04 Canali chat, 14 T-12 | `supabase/tests/t12-projects.test.sql` |  |
 | TC-294 | e2e-admin | mappa Leaflet del progetto | 09 A-13 Progetti, D-25, 14 T-12 | `apps/admin/e2e/t12-progetti.spec.ts` |  |
 | TC-295 | e2e-admin | tipi, certificazioni, parametri | 09 A-13, 05 R-90 | `apps/admin/e2e/t12-impostazioni.spec.ts` |  |
+| TC-428 | e2e-admin | giorno del riepilogo delle scadenze in Parametri | 09 A-13, D-59 | `apps/admin/e2e/t12-impostazioni.spec.ts` |  |
 
 ## T-13
 
@@ -393,6 +394,7 @@ Tipi: `unit` Vitest · `pgTAP` database · `integ` RPC via supabase-js · `edge`
 | TC-120 | pgTAP | job_backup_check: backup_missing una volta | 13 | `supabase/tests/t25-jobs.test.sql` |  |
 | TC-121 | pgTAP | job_cleanup_ops: notifiche oltre 90 giorni | 13 | `supabase/tests/t25-jobs.test.sql` |  |
 | TC-375 | pgTAP | job_cert_expiry a 30, 7, 0 giorni | 05 R-82, 14 T-25 | `supabase/tests/t25-jobs.test.sql` |  |
+| TC-427 | pgTAP | riepilogo settimanale delle scadenze agli admin | 05 R-82, D-59 | `supabase/tests/t25-jobs.test.sql` |  |
 | TC-376 | pgTAP | pianificazione pg_cron | 07 Job pianificati | `supabase/tests/t25-jobs.test.sql` |  |
 | TC-377 | pgTAP | cambio d'ora senza doppi invii | 07 job_runs | `supabase/tests/t25-jobs.test.sql` |  |
 | TC-378 | pwa | promemoria in app | 05 R-33, 08 M-05, M-09 | `apps/mobile/e2e/pwa/t25-promemoria.spec.ts` |  |
@@ -482,6 +484,10 @@ Tipi: `unit` Vitest · `pgTAP` database · `integ` RPC via supabase-js · `edge`
 | TC-410 | pgTAP | send_sos | 05 R-85, 07 send_sos | `supabase/tests/t33-sos.test.sql` |  |
 | TC-411 | pgTAP | chi gestisce un SOS | 07 resolve_sos | `supabase/tests/t33-sos.test.sql` |  |
 | TC-412 | pwa | SOS in coda e gestito | 08 M-22, M-18 | `apps/mobile/e2e/pwa/t33-sos.spec.ts` |  |
+| TC-429 | pgTAP | SOS: destinatari in servizio e fuori turno | 05 R-85, D-69 S-1 | `supabase/tests/t33-sos.test.sql` |  |
+| TC-430 | pwa | senza rete la card SOS mostra Chiama 112 | 08 M-22, D-69 S-5 | `apps/mobile/e2e/pwa/t33-sos.spec.ts` |  |
+| TC-431 | pgTAP | respond_sos: Accetta / Rifiuta | 07 respond_sos, D-69 S-2 | `supabase/tests/t33-sos.test.sql` |  |
+| TC-432 | pwa | Accetta da M-22b; chi l'ha mandato vede chi arriva | 08 M-22b, D-69 S-2 | `apps/mobile/e2e/pwa/t33-sos.spec.ts` |  |
 
 ## T-34
 

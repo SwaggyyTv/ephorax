@@ -29,9 +29,11 @@ interface Mine {
   id: string;
   resolved_by: string | null;
   resolved_at: string | null;
+  alerts: { profile_id: string; response: string | null; responded_at: string | null }[];
 }
 
-/** "{nome} si sta occupando del tuo SOS." per l'ultimo SOS gestito nelle ultime 24 ore. */
+/** "{nome} si sta occupando del tuo SOS." per l'ultimo SOS: chi l'ha accettato per primo (D-69 S-2) finché è aperto,
+ *  chi l'ha gestito nelle 24 ore dopo la gestione. */
 function Handling() {
   const { t } = useTranslation();
   const { c } = useTheme();
@@ -44,7 +46,7 @@ function Handling() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('sos_events')
-        .select('id, resolved_by, resolved_at')
+        .select('id, resolved_by, resolved_at, alerts:sos_alerts(profile_id, response, responded_at)')
         .eq('profile_id', me)
         .order('created_at', { ascending: false })
         .limit(1);
@@ -56,7 +58,7 @@ function Handling() {
   });
   const names = useQuery({
     queryKey: namesKey,
-    enabled: !!q.data?.resolved_by,
+    enabled: !!q.data,
     queryFn: loadNames,
     staleTime: 5 * 60_000,
   });
@@ -69,14 +71,25 @@ function Handling() {
         { event: '*', schema: 'public', table: 'sos_events', filter: `profile_id=eq.${me}` },
         () => void qc.invalidateQueries({ queryKey: mineKey }),
       )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'sos_alerts' },
+        () => void qc.invalidateQueries({ queryKey: mineKey }),
+      )
       .subscribe();
     return () => {
       void supabase.removeChannel(ch);
     };
   }, [me, qc]);
   const s = q.data;
-  if (!s?.resolved_by || !s.resolved_at || Date.now() - Date.parse(s.resolved_at) > 24 * 3600_000) return null;
-  return <T color={c.bad}>{t('sos.handling', { nome: names.data?.[s.resolved_by] ?? '' })}</T>;
+  if (!s) return null;
+  if (s.resolved_at && Date.now() - Date.parse(s.resolved_at) > 24 * 3600_000) return null;
+  const first = (s.alerts ?? [])
+    .filter((a) => a.response === 'accepted')
+    .sort((a, b) => (a.responded_at ?? '').localeCompare(b.responded_at ?? ''))[0];
+  const who = s.resolved_by ?? first?.profile_id ?? null;
+  if (!who) return null;
+  return <T color={c.bad}>{t('sos.handling', { nome: names.data?.[who] ?? '' })}</T>;
 }
 
 export function SosCard() {

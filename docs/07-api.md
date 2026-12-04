@@ -221,6 +221,9 @@ Non è una RPC: Postgres non può firmare URL dello Storage. Il client chiama `s
 ### `send_sos`
 `p_client_op_id`, `p_lat`, `p_lng`, `p_accuracy_m` (nullable), `p_device_at`, `p_device_now`. R-85: scrive i destinatari in `sos_alerts` (`full` / `low`) e notifica `sos` o `sos_low`.
 
+### `respond_sos`
+`p_sos_id`, `p_response` (`accepted` | `declined`). Solo chi l'ha ricevuto (riga in `sos_alerts`, altrimenti `FORBIDDEN`), finché l'SOS non è gestito (`INVALID_STATE`); risposta non valida `VALIDATION`. Si può cambiare risposta. Scrive `response` e `responded_at` (D-69 S-2, schermata M-22b).
+
 ### `resolve_sos`
 `p_sos_id`. Admin o TL del turno dell'SOS (i destinatari). Non il proprio. Solo se non è già gestito (`INVALID_STATE`). Imposta `resolved_by`, `resolved_at`; registro `sos.resolved`; notifica `sos_resolved` a chi l'ha mandato e agli altri destinatari (`sos_alerts`). R-85, schermata M-22b.
 

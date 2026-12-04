@@ -213,6 +213,7 @@ Si apre toccando la notifica `sos` (o `sos_resolved`). Schermata rossa chiara, l
 - turno e progetto (nome in codice), team leader;
 - posizione: "Precisione {n} m" oppure "Posizione non disponibile"; pulsante nero **Apri in Mappe** con le coordinate dell'SOS (D-25);
 - **Chiama {nome}** (apre il telefono sul suo numero) e **Chiama 112**;
+- per chi l'ha ricevuto (`sos_alerts`) e finché l'SOS è aperto: **Accetta** e **Rifiuta** → `respond_sos`; dopo la risposta "Hai accettato: chi l'ha mandato sa che arrivi." oppure "Hai rifiutato.", e si può cambiare idea. Chi l'ha mandato e gli admin vedono "Accettato da: {nomi}" in ordine di risposta; nella card SOS di chi l'ha mandato compare "{nome} si sta occupando del tuo SOS." con il primo che ha accettato (D-69 S-2);
 - **Gestito** (solo admin e TL del turno, non sul proprio) → `resolve_sos`, conferma "Segnare l'SOS come gestito? Gli altri vengono avvisati che te ne occupi tu.";
 - se già gestito: card grigia "Gestito da {nome} alle {ora}", niente pulsante. Si aggiorna in tempo reale (`07`, Realtime).
 
