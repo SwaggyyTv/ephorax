@@ -254,6 +254,7 @@ Casi scritti nella Parte B per coprire ciò che i documenti chiedono e i casi so
 | TC-427 | scadenze nei prossimi 30 giorni; `cert_summary_weekday` lunedì, poi mercoledì | `job_cert_expiry()` lunedì alle 08 due volte; martedì e mercoledì | un `cert_expiring_summary` a ogni admin con il numero delle scadenze, niente agli operatori, niente alla seconda esecuzione; con mercoledì: martedì niente, mercoledì sì (D-59) |
 | TC-428 | A-13 Parametri | si sceglie Mercoledì nel giorno del riepilogo | default Lunedì; "Salvato"; `cert_summary_weekday` = 3 (D-59) |
 | TC-429 | 26/11 10:00: Giulia, Marco, Luca in servizio, Davide no; poi solo Luca in servizio | Luca manda un SOS; il 28/11 alle 03 Davide (fuori turno) manda un SOS | `sos` a Giulia, Marco e agli admin, niente a Davide; i destinatari vedono l'SOS; fuori turno: `sos` agli admin e a Luca, `sos_low` a Giulia e Marco; `sos_alerts` con i livelli (D-69 S-1) |
+| TC-430 | Luca su Timbra (PWA) | va offline, poi torna online | senza rete la card SOS mostra subito **Chiama 112** (senza tenere premuto); con la rete sparisce (D-69 S-5) |
 
 ### T-07
 

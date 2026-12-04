@@ -176,6 +176,10 @@ export function SosCard() {
         </Pressable>
       </View>
       <Handling />
+      {/* D-69 S-5: senza rete si passa subito al 112, senza tenere premuto */}
+      {!online ? (
+        <Button kind="danger" label={t('sos.call112')} onPress={() => void Linking.openURL('tel:112')} />
+      ) : null}
       <Sheet visible={sheet !== null} title={t('sos.button')} onClose={() => setSheet(null)}>
         <T color={c.bad}>{sheet === 'queued' ? t('sos.queued') : t('sos.sent')}</T>
         <View style={{ gap: 8 }}>

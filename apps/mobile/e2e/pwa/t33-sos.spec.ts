@@ -1,4 +1,4 @@
-// T-33 SOS (08 M-22, M-22b, M-18; R-85…). TC-69 TC-71 TC-412
+// T-33 SOS (08 M-22, M-22b, M-18; R-85…). TC-69 TC-71 TC-412 TC-430
 // L'orologio della pagina non si ferma qui: l'anello dei 2 s usa il tempo vero. Si ferma solo quello del database.
 import { expect, test } from '@playwright/test';
 import { goTab, holdSos, moveTo, openApp, resetDb, secondPhone, setNow, SEED_NOW, sql, t, uid } from './_pwa';
@@ -57,4 +57,16 @@ test('TC-412 [T-33] SOS offline in coda; dopo l\'invio e la gestione "Giulia Bia
   const { exec } = await import('./_pwa');
   exec(`update sos_events set resolved_by = '${uid('Giulia Bianchi')}', resolved_at = now() where profile_id = '${uid('Luca Testa')}'`);
   await expect(page.getByText(t('{nome} si sta occupando del tuo SOS.', { nome: 'Giulia Bianchi' }))).toBeVisible({ timeout: 15_000 });
+});
+
+test('TC-430 [T-33] D-69 S-5: senza rete la card SOS mostra subito "Chiama 112"', async ({ page, context }) => {
+  await openApp(page, 'Luca Testa');
+  await goTab(page, 'Timbra');
+  const call = page.getByRole('button', { name: t('Chiama 112') });
+  await expect(page.getByRole('button', { name: t('SOS') })).toBeVisible();
+  await expect(call).toHaveCount(0);
+  await context.setOffline(true);
+  await expect(call).toBeVisible({ timeout: 15_000 });
+  await context.setOffline(false);
+  await expect(call).toHaveCount(0, { timeout: 15_000 });
 });
