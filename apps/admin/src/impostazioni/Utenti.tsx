@@ -59,7 +59,7 @@ export function Utenti() {
       {ops ? <OperatorsTable ops={ops} dogs={dogs} types={types} today={today} showEmail extra={actions} /> : null}
       {confirm ? (
         <Modal title={t('admin.utenti.resetMfa')} onClose={() => setConfirm(null)}>
-          <p>{t('admin.utenti.resetMfaText', { nome: confirm.full_name })}</p>
+          <p>{t('admin.utenti.resetMfaText', { nome: confirm.legal_name })}</p>
           <div className="modal-actions">
             <button className="btn btn-secondary" type="button" onClick={() => setConfirm(null)}>
               {t('common.cancel')}

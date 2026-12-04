@@ -42,5 +42,5 @@ test('TC-88 [T-23] Esporta Excel: una riga per operatore × progetto', async ({ 
   });
   const pairs = rows.filter((r) => !/Totale/.test(r));
   expect(new Set(pairs).size).toBe(pairs.length);
-  for (const p of ['Polo M.|VIP-A', 'Bianchi G.|VIP-B', 'Testa L.|VIP-B']) expect(pairs).toContain(p);
+  for (const p of ['Marco Polo|VIP-A', 'Giulia Bianchi|VIP-B', 'Luca Testa|VIP-B']) // export: nome completo (D-64.2 N2) expect(pairs).toContain(p);
 });
