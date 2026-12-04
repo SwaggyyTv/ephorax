@@ -1,8 +1,8 @@
-// M-14 Foglio "Nuova spesa" (08; R-70, R-71, R-72). Importo in centesimi interi (le cifre digitate sono centesimi),
+// M-14 Foglio "Nuova spesa" (08; R-70, R-71, R-72). Importo scritto in euro (D-61.6), alla RPC in centesimi interi,
 // progetto del turno attivo oppure tra quelli dei miei turni degli ultimi 31 giorni, categorie a pillole, foto dello
 // scontrino obbligatoria (tocco = fotocamera, tieni premuto = galleria), anticipo VIP, nota. La spesa va nella coda
 // (12): prima il file nel bucket receipts, poi add_expense con lo stesso expense_id. T-30, TC-66, TC-389, TC-390.
-import { errorText, formatMoney, formatRome } from '@ephorax/shared';
+import { errorText, formatRome } from '@ephorax/shared';
 import { radius } from '@ephorax/tokens';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -11,13 +11,12 @@ import { newOpId } from '../ids';
 import { useOffline } from '../offline/OfflineProvider';
 import { useTheme } from '../theme';
 import { Button, Field, Select, Sheet, T, typeStyle } from '../ui';
+import { amountText, centsFromEuro } from './amount';
 import type { ExpenseContext } from './data';
 import { useReceiptPicker, type Receipt } from './receipt';
 
 export const CATEGORIES = ['fuel', 'meals', 'taxi', 'hotel', 'parking', 'dog', 'other'] as const;
 
-/** Le cifre digitate sono centesimi: "1250" → 1250 (12,50 €); "12,00" → 1200. Massimo 5.000 € (R-71). */
-export const centsFromInput = (s: string) => Math.min(500_000, Number(s.replace(/\D/g, '').slice(0, 7) || '0'));
 
 export function NewExpense({
   visible,
@@ -37,7 +36,8 @@ export function NewExpense({
   const { t } = useTranslation();
   const { c } = useTheme();
   const off = useOffline();
-  const [cents, setCents] = useState(0);
+  const [amount, setAmount] = useState('');
+  const cents = centsFromEuro(amount);
   const [category, setCategory] = useState<(typeof CATEGORIES)[number] | null>(null);
   const { height } = useWindowDimensions();
   const [project, setProject] = useState('');
@@ -53,7 +53,7 @@ export function NewExpense({
   const ready = !!receipt && !!category && cents > 0 && (!!ctx?.active || !!chosen) && !busy;
 
   function reset() {
-    setCents(0);
+    setAmount('');
     setCategory(null);
     setProject('');
     setReceipt(null);
@@ -113,11 +113,11 @@ export function NewExpense({
             placeholderTextColor={c.muted}
             inputMode="decimal"
             keyboardType="decimal-pad"
-            value={cents ? formatMoney(cents).replace(/\s?€$/, '') : ''}
-            onChangeText={(s) => setCents(centsFromInput(s))}
+            value={amount}
+            onChangeText={(s) => setAmount((p) => amountText(p, s))}
             style={{ fontSize: 56, fontWeight: '300', color: c.ink, textAlign: 'center', minWidth: 160 }}
           />
-          {cents ? <Text style={{ fontSize: 56, fontWeight: '300', color: c.ink }}> €</Text> : null}
+          {amount ? <Text style={{ fontSize: 56, fontWeight: '300', color: c.ink }}> €</Text> : null}
         </View>
 
         {ctx?.active ? (

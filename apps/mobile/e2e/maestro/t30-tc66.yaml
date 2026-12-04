@@ -8,7 +8,7 @@ tags: [T-30]
 - tapOn: { id: "tab-spese" }
 - tapOn: "Aggiungi spesa"
 - tapOn: "0,00 €"
-- inputText: "1250"
+- inputText: "12,50" # D-61.6 (Andrea, 04/12/2026): importo in euro
 - tapOn: "Taxi"
 - assertVisible: { text: "Aggiungi alla nota di novembre", enabled: false }
 - scrollUntilVisible: { element: "Disponibile dopo la foto dello scontrino" }

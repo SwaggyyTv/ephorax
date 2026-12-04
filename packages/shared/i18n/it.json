@@ -1003,7 +1003,7 @@
     "from": "Dal",
     "to": "Al",
     "note": "Nota",
-    "dateHint": "AAAA-MM-GG",
+    "dateHint": "GG-MM-AA",
     "send": "Invia richiesta",
     "hint": "La richiesta va al coordinatore. Non ci sono saldi da gestire.",
     "mine": "Le mie richieste",

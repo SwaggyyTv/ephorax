@@ -129,6 +129,7 @@ export function DecisionDetail({
                 {open ? (
                   <Check
                     label={`${cat} ${formatMoney(r.amount_cents)}`}
+                    hideLabel
                     checked={sel.has(r.id)}
                     onChange={(v) => {
                       const n = new Set(sel);

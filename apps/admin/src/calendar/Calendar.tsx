@@ -95,8 +95,8 @@ export function Calendar() {
     [data],
   );
   const openEditor = useCallback((draft: Draft) => setSide({ kind: 'editor', draft, key: Date.now() }), []);
-  // nuovo turno senza un punto preciso: oggi (o il lunedì della settimana mostrata), 08:00-16:00 (D-46)
-  const newShift = useCallback(() => openEditor(blank(days.includes(today) ? today : monday, '08:00', '16:00')), [openEditor, blank, days, today, monday]);
+  // nuovo turno senza un punto preciso: oggi (o il lunedì della settimana mostrata), 05:30-16:00 (D-46, Andrea 04/12/2026)
+  const newShift = useCallback(() => openEditor(blank(days.includes(today) ? today : monday, '05:30', '16:00')), [openEditor, blank, days, today, monday]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -196,7 +196,7 @@ export function Calendar() {
             shifts={weekShifts}
             warnings={warnings}
             onPick={(id) => setSide({ kind: 'shift', id })}
-            onEmpty={(pid, day) => openEditor(blank(day, '08:00', '16:00', [pid]))}
+            onEmpty={(pid, day) => openEditor(blank(day, '05:30', '16:00', [pid]))}
           />
         )}
       </div>

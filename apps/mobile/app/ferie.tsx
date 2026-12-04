@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { useAuth } from '../src/auth';
+import { isoFromInput } from '../src/dates';
 import { dm, loadMyLeaves, type Leave } from '../src/ferie/data';
 import { useTheme } from '../src/theme';
 import { supabase } from '../src/supabase';
@@ -46,8 +47,11 @@ export default function Ferie() {
     return !error;
   }
   async function send() {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to)) return setErr(errorText('VALIDATION'));
-    if (await rpc('request_leave', { p_start: from, p_end: to, p_note: note || null })) {
+    // D-54: Dal e Al si scrivono GG-MM-AA (24-12-26); alla RPC vanno come data ISO
+    const start = isoFromInput(from);
+    const end = isoFromInput(to);
+    if (!start || !end) return setErr(errorText('VALIDATION'));
+    if (await rpc('request_leave', { p_start: start, p_end: end, p_note: note || null })) {
       setFrom('');
       setTo('');
       setNote('');
@@ -63,8 +67,22 @@ export default function Ferie() {
       <View style={{ alignSelf: 'flex-start' }}>
         <Button kind="link" label={t('leave.back')} onPress={() => router.replace('/altro')} />
       </View>
-      <Field label={t('leave.from')} value={from} onChangeText={setFrom} inputMode="numeric" />
-      <Field label={t('leave.to')} value={to} onChangeText={setTo} inputMode="numeric" />
+      <Field
+        label={t('leave.from')}
+        placeholder={`${t('leave.from')} (${t('leave.dateHint')})`}
+        value={from}
+        onChangeText={setFrom}
+        inputMode="numeric"
+        maxLength={10}
+      />
+      <Field
+        label={t('leave.to')}
+        placeholder={`${t('leave.to')} (${t('leave.dateHint')})`}
+        value={to}
+        onChangeText={setTo}
+        inputMode="numeric"
+        maxLength={10}
+      />
       <Field label={t('leave.note')} value={note} onChangeText={setNote} maxLength={300} />
       <Button label={t('leave.send')} disabled={busy || !from || !to} onPress={() => void send()} />
       <T v="footnote" muted>
