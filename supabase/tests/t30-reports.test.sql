@@ -17,7 +17,7 @@ select is(tt.err(format('select send_expense_report(p_report_id => %L)', tt.repo
 reset role;
 select is((select status::text from expense_reports where id = tt.report('Luca Testa', '2026-11-01')), 'sent', 'TC-386 [T-30] nota sent');
 select is((select count(*)::int from expenses where report_id = tt.report('Luca Testa', '2026-11-01') and status <> 'sent'), 0, 'TC-386 [T-30] righe sent');
-select is(tt.notifs('expense_report_sent', 'Massimiliano'), 1, 'TC-386 [T-30] expense_report_sent agli admin');
+select is(tt.notifs('expense_report_sent', 'Massimiliano'), 0, 'TC-386 [T-30] D-68 nessuna notifica agli admin');
 select is(tt.audits('expense_report.sent'), 1, 'TC-386 [T-30] expense_report.sent nel registro');
 
 -- nota vuota → REPORT_EMPTY

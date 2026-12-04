@@ -195,11 +195,8 @@ Crea la nota del mese se manca (R-70). Nota non `draft`: `REPORT_LOCKED`. Ritorn
 ### `decide_expense_report`
 `p_report_id`, `p_approve boolean`, `p_approved_expense_ids uuid[]` (con approve), `p_reason text` (obbligatorio con reject). Solo admin, solo nota `sent`, non la propria (`SELF_DECISION`). R-75.
 
-### `nudge_expense_report`
-`p_report_id` oppure `p_all boolean`. Solo admin. R-77. Ritorna `{ nudged_count }`.
-
 ### Vedere lo scontrino
-Non è una RPC: Postgres non può firmare URL dello Storage. Il client chiama `supabase.storage.from('receipts').createSignedUrl(receipt_path, 600)`. Chi può lo decide la policy di lettura del bucket (proprietario o admin, `03`). (Prima c'era una RPC `receipt_url`.)
+Non è una RPC: Postgres non può firmare URL dello Storage. Il client chiama `supabase.storage.from('receipts').createSignedUrl(receipt_path, 600)`. Chi può lo decide la policy di lettura del bucket (proprietario, oppure admin se la spesa non è in bozza, D-68; `03`). (Prima c'era una RPC `receipt_url`.)
 
 ---
 
@@ -269,7 +266,6 @@ Job pianificati: **funzioni SQL** chiamate da pg_cron, non Edge Functions (non s
 |---|---|---|
 | `job_overtime()` | ogni 10 minuti | R-33 |
 | `job_cert_expiry()` | ogni ora, agisce alle 08 di Roma | R-82 |
-| `job_expense_reminder()` | ogni ora, agisce alle 09 di Roma nei giorni 1, 2, 3 | R-77 automatico |
 | `job_end_request_reminder()` | ogni 10 minuti | richieste di fine in attesa da più di 30 min dall'ultimo avviso → di nuovo `end_requested` a TL e admin (D-09) |
 | `job_swap_expiry()` | ogni 10 minuti | Cambi `pending` su turni iniziati → `cancelled`, notifica `swap_cancelled` |
 | `job_retention()` | ogni giorno alle 03 UTC, agisce il 1° del mese | R-95: solo mesi chiusi ed esportati, altrimenti `retention_blocked` agli admin |

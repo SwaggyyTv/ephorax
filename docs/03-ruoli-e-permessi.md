@@ -72,7 +72,6 @@ Regole per tutte le funzioni di supporto e per le policy:
 | Accettare cambio turno | ✓ destinatario | ✓ destinatario | |
 | Caricare spese, inviare la nota | se `works_shifts` | ✓ | |
 | Approvare o rifiutare note spese | ✓ | — | Non la propria (D-17) |
-| Sollecitare l'invio della nota | ✓ | — | |
 | Vedere scontrini | ✓ tutti | Suo | URL firmato creato dal client con la Storage API (policy del bucket) |
 | Report ore, export | ✓ | — | |
 | Export spese | ✓ | — | |
@@ -108,7 +107,7 @@ Tutte le policy di SELECT includono `is_active_user()`. RLS non limita le **colo
 | `time_entries`, `breaks` | admin: tutte. TL: quelle dei suoi turni. Operatore: le sue. (`breaks` ha `shift_id` e `profile_id` copiati, così la policy non fa join) | nessuno: RPC |
 | `leave_requests` | admin: tutte. Operatore: le sue | nessuno: RPC |
 | `shift_swaps` | admin: tutte. Operatore: dove è `from` o `to` | nessuno: RPC |
-| `expense_reports`, `expenses` | admin: tutte. Operatore: le sue. TL: spese con `shift_id` dei suoi turni (per il report di servizio) | nessuno: RPC |
+| `expense_reports`, `expenses` | Operatore: le sue. Admin: tutte tranne le bozze. TL: spese non in bozza con `shift_id` dei suoi turni (per il report di servizio). Le bozze le vede solo chi le fa (D-68) | nessuno: RPC |
 | `chat_channels` | `is_channel_member(id)` | admin |
 | `chat_members` (solo stato di lettura) | le proprie righe | nessuno: RPC `mark_channel_read` |
 | `chat_messages` | `is_channel_member(channel_id)` | insert: `author_id = auth.uid()` e `is_channel_member` e (canale non `read_only` oppure admin). Mai update/delete |

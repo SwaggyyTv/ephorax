@@ -88,7 +88,7 @@ select set_eq(
   $$ values ('timezone'::text,'"Europe/Rome"'::jsonb),('retention_months','18'),('rest_min_minutes','660'),
             ('cert_expiry_warning_days','30'),('end_reminder_after_minutes','240'),('end_reminder_snooze_minutes','30'),
             ('punch_window_before_minutes','120'),('punch_window_after_minutes','360'),('gps_accuracy_cap_m','50'),
-            ('clock_skew_threshold_seconds','300'),('expense_reminder_days','[1,2,3]'),
+            ('clock_skew_threshold_seconds','300'),
             ('online_device_at_tolerance_seconds','120'),('max_offline_age_hours','24'),('sos_stale_minutes','10'),
             ('project_chat_access_days','30'),('end_request_reminder_minutes','30'),('min_android_version','"1.0.0"'),
             ('storage_limit_mb','1024'),('db_limit_mb','500'),('storage_warning_months','2'),

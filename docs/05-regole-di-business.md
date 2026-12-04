@@ -199,21 +199,18 @@ Vincoli: entrata e uscita non nel futuro; l'uscita si può svuotare solo se era 
 
 **R-73 Modifica.** Le righe si aggiungono ed eliminano solo con la nota in `draft`. Con la nota `sent` o `approved` nessuna modifica: errore `REPORT_LOCKED`.
 
-**R-74 Invio.** Una volta al mese, **solo dall'ultimo giorno del mese** (giorno locale Europe/Rome) in poi (decisione D-15 del 26/11/2026). Prima, il pulsante è disabilitato con il testo "Potrai inviarla dal {ultimo giorno}" e la nota resta in bozza, così le spese di fine mese entrano tutte. Invio anticipato: errore `REPORT_TOO_EARLY`. Foglio di riepilogo (numero spese, totale, di cui da fatturare al VIP) → **Invia al coordinatore**. Nota vuota: errore `REPORT_EMPTY`. `status = 'sent'`, tutte le righe `sent`. Notifica `expense_report_sent` agli admin.
+**R-74 Invio.** Una volta al mese, **solo dall'ultimo giorno del mese** (giorno locale Europe/Rome) in poi (decisione D-15 del 26/11/2026). Prima, il pulsante è disabilitato con il testo "Potrai inviarla dal {ultimo giorno}" e la nota resta in bozza, così le spese di fine mese entrano tutte. Invio anticipato: errore `REPORT_TOO_EARLY`. Foglio di riepilogo (numero spese, totale, di cui da fatturare al VIP) → **Invia al coordinatore**. Nota vuota: errore `REPORT_EMPTY`. `status = 'sent'`, tutte le righe `sent`. Nessuna notifica (D-68). Finché la nota è in bozza, righe e scontrini sono già sul server come copia di sicurezza ma li vede solo l'operatore: admin e TL li vedono dall'invio (D-68 S3).
 Una spesa dell'ultimo giorno salvata dopo l'invio (es. arrivata dalla coda): `REPORT_LOCKED`, il telefono la tiene in "Non inviate" con il messaggio "La nota di {mese} è già stata inviata. Avvisa il coordinatore." e notifica gli admin, che possono rifiutare la nota per farla correggere.
 
 **R-75 Decisione admin.**
 Solo con la nota `sent` (altrimenti `INVALID_STATE`), mai la propria (D-17).
 - **Approva**: ogni riga ha una spunta, tutte spuntate di default. Gli id spuntati devono appartenere alla nota (`VALIDATION`). Le non spuntate diventano `rejected`, le altre `approved`. Almeno una spuntata, altrimenti errore `NOTHING_SELECTED` ("Seleziona almeno una spesa oppure rifiuta la nota"). Nota `approved`.
 - **Rifiuta la nota**: motivo obbligatorio. Tutte le righe `rejected`, nota `rejected`. L'operatore vede il motivo e **Correggi e reinvia** → nota e righe tornano `draft`.
-Notifica `expense_report_decided`.
+Nessuna notifica (D-68): l'operatore vede l'esito nella scheda Spese.
 
 **R-76 Totali.** Da rimborsare all'operatore = somma approvate con `vip_advance = false`. Da fatturare al VIP = somma approvate con `vip_advance = true`.
 
-**R-77 Solleciti.**
-- Manuale: admin preme **Sollecita invio** (una persona) o **Sollecita chi non ha inviato** (tutte le note `draft` con almeno una riga del mese). Notifica `expense_nudge`: "{admin} ti chiede di inviare la nota spese di {mese}." `last_nudged_at = now`.
-- Automatico: nei giorni 1, 2 e 3 del mese successivo, alle 09:00, a chi ha la nota del mese precedente in `draft` con almeno una riga.
-- Nella scheda Spese dell'operatore il sollecito compare come riquadro "Sollecito" con **Invia ora**.
+**R-77 Promemoria** (D-68 S1, Andrea 04/12/2026: niente solleciti né notifiche sulle spese). Nella scheda Spese, per ogni nota in bozza con almeno una riga che si può già inviare (R-74), riquadro ambra "Hai {n} spese di {mese} da inviare" con **Invia ora**. Gli admin non sollecitano: le bozze non le vedono.
 
 **R-78 Archivio mensile degli scontrini** (D-04). Quando una nota passa a `approved`, il trigger `archive_on_approve` (`04`) chiama la Edge Function `archive-expense-report`, che genera **un PDF per operatore e mese**, una nota per chiamata:
 - intestazione (operatore, mese, data di approvazione, chi ha approvato);

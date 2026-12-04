@@ -278,7 +278,8 @@ Unico scostamento previsto, per non restare fermo ad aspettare Andrea: le prove 
 
 ## T-31 Spese: approvazione, solleciti, export
 
-- **Leggi**: 05 R-75…R-77; 08 M-25, M-26; 09 A-10; 07 `export-expenses`, `job_expense_reminder()`..
+- **Leggi**: 05 R-75…R-77; 08 M-25, M-26; 09 A-10; 07 `export-expenses`.
+- **Produce**: Solleciti tolti da D-68.
 - **Fatto quando** (docs/14): TC-46, TC-47, TC-48, TC-96, TC-85.
 - **Test automatici** (11): db: TC-46, TC-47, TC-48, TC-96, TC-391, TC-392, TC-393 · e2e-admin: TC-85, TC-396 · edge: TC-394 · pwa: TC-395
 - **Dipende da**: T-30, T-23 (export).

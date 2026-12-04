@@ -7,7 +7,7 @@
 -- qui va permesso, perché si prova la policy di delete e non il trigger.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(21);
+select plan(22);
 
 -- ---------- aiuti ----------
 create schema tt;
@@ -103,8 +103,10 @@ select is_empty(format($$ select 1 from storage.objects where bucket_id = 'recei
   'TC-234 [T-03] Marco non legge gli scontrini di Luca');
 reset role;
 select tt.login('Massimiliano', 'aal2');
-select ok(exists(select 1 from storage.objects where bucket_id = 'receipts' and name = tt.receipt('Luca Testa', 'draft')),
-  'TC-234 [T-03] admin aal2 legge gli scontrini di Luca');
+select ok(not exists(select 1 from storage.objects where bucket_id = 'receipts' and name = tt.receipt('Luca Testa', 'draft')),
+  'TC-234 [T-03] D-68 admin aal2 non legge lo scontrino di una spesa in bozza');
+select ok(exists(select 1 from storage.objects where bucket_id = 'receipts' and name = tt.receipt('Giulia Bianchi', 'sent')),
+  'TC-234 [T-03] admin aal2 legge lo scontrino di una spesa inviata');
 reset role;
 
 -- ---------- TC-235 [T-03] bucket archives solo admin in lettura ----------

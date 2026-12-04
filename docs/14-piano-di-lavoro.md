@@ -123,7 +123,7 @@ Leggi: 05 R-70…R-74; 07 spese; 08 M-13, M-14, M-15; 12 (coda per `add_expense`
 Fatto quando: TC-44, TC-45, TC-59, TC-66, TC-67, TC-97, TC-122. Spesa offline con foto arriva al ritorno della rete, nel mese in cui è stata fatta.
 
 **T-31 Spese: approvazione, solleciti, export**
-Leggi: 05 R-75…R-77; 08 M-25, M-26; 09 A-10; 07 `export-expenses`, `job_expense_reminder()`.
+Leggi: 05 R-75…R-77; 08 M-25, M-26; 09 A-10; 07 `export-expenses`. Solleciti tolti da D-68.
 Fatto quando: TC-46, TC-47, TC-48, TC-96, TC-85.
 
 **T-31b Archivio scontrini e spazio**

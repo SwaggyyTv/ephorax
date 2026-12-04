@@ -130,7 +130,7 @@ Postgres (Supabase)
    │  trigger: insert su notifications → webhook (header segreto) → Edge Function push
    │  trigger di audit sulle anagrafiche modificate direttamente dal pannello
    ▼
-pg_cron → funzioni SQL job_* (promemoria, scadenze, solleciti, conservazione)
+pg_cron → funzioni SQL job_* (promemoria, scadenze, conservazione)
 Edge Functions: push, invite-user, set-user-active, reset-mfa, export-hours, export-expenses,
                 archive-expense-report, purge-receipts
 Storage bucket "receipts" (privato, niente sovrascrittura, URL firmati 10 minuti creati dal client)

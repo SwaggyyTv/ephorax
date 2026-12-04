@@ -433,12 +433,12 @@ Tipi: `unit` Vitest · `pgTAP` database · `integ` RPC via supabase-js · `edge`
 |---|---|---|---|---|---|
 | TC-46 | pgTAP | nota con 3 righe, approvate 2 | 13 | `supabase/tests/t31-decide.test.sql` |  |
 | TC-47 | pgTAP | rifiuto senza motivo → REASON_REQUIRED | 13 | `supabase/tests/t31-decide.test.sql` |  |
-| TC-48 | pgTAP | nudge p_all solo a chi ha bozza con righe | 13 | `supabase/tests/t31-nudge.test.sql` |  |
+| TC-48 | pgTAP | l'admin non vede note, righe e scontrini in bozza; li vede dopo l'invio | 13, D-68 | `supabase/tests/t31-nudge.test.sql` |  |
 | TC-96 | pgTAP | Sara sulla propria nota → SELF_DECISION | 13 | `supabase/tests/t31-decide.test.sql` |  |
 | TC-85 | e2e-admin | Note spese → togli una spunta → Approva → totali | 13 | `apps/admin/e2e/t31-spese.spec.ts` |  |
 | TC-391 | pgTAP | decide_expense_report | 05 R-75, 06 | `supabase/tests/t31-decide.test.sql` |  |
-| TC-392 | pgTAP | sollecito singolo | 05 R-77, 07 nudge_expense_report | `supabase/tests/t31-nudge.test.sql` |  |
-| TC-393 | pgTAP | job_expense_reminder | 05 R-77 automatico, 11 | `supabase/tests/t31-nudge.test.sql` |  |
+| TC-392 | pgTAP | il TL non vede le bozze del turno | 03, 07 service_summary, D-68 | `supabase/tests/t31-nudge.test.sql` |  |
+| TC-393 | pgTAP | niente solleciti né notifiche sulle spese | 05 R-77, 11, D-68 | `supabase/tests/t31-nudge.test.sql` |  |
 | TC-394 | edge | export-expenses | 07 export-expenses | `supabase/functions/_tests/t31-export-expenses.test.ts` |  |
 | TC-395 | pwa | M-25 e M-26 | 08 M-25, M-26 | `apps/mobile/e2e/pwa/t31-approva.spec.ts` |  |
 | TC-396 | e2e-admin | A-10 note spese | 09 A-10 | `apps/admin/e2e/t31-spese.spec.ts` |  |

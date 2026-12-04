@@ -51,7 +51,7 @@ Dati di partenza: `supabase/seed.sql` (vedi `04-modello-dati.md`), "adesso" = gi
 | TC-45 | nota inviata | `add_expense` | `REPORT_LOCKED` |
 | TC-46 | nota con 3 righe, approvate 2 | `decide_expense_report` | 2 `approved`, 1 `rejected`, nota `approved` |
 | TC-47 | rifiuto senza motivo | `decide_expense_report(false)` | `REASON_REQUIRED` |
-| TC-48 | admin | `nudge_expense_report(p_all)` | notifiche solo a chi ha bozza con righe |
+| TC-48 | admin | legge note, righe e scontrini in bozza; poi l'operatore invia | non li vede; dopo l'invio sì (D-68) |
 | TC-49 | utente disattivato | qualsiasi RPC | `NOT_AUTHENTICATED` |
 | TC-50 | job alle 23:31 di giovedì, s3 fine presunta 19:30 | `job_overtime()` | `overtime_reminder` a Giulia e a chi è in servizio, una sola volta |
 | TC-51 | operatore Luca | `update profiles set works_shifts = false` / `is_k9 = true` su sé stesso | rifiutato da `guard_profile_update` |
@@ -468,11 +468,11 @@ Casi scritti nella Parte B per coprire ciò che i documenti chiedono e i casi so
 | ID | Dato | Quando | Allora |
 |---|---|---|---|
 | TC-383 | Luca senza turno attivo | percorso diverso; importo 0 e 500001; progetto non suo; VIP-A; `device_at` 30/11 23:30 Roma inviato l'1/12; `device_at` futuro | `VALIDATION` × 4; spesa e nota del mese creata; `spent_on` = 30/11 nella nota di novembre; `FUTURE_TIME` |
-| TC-384 | nota di ottobre di Giulia inviata | `add_expense` di ottobre con `p_offline = true` | `{ ok: false, error: REPORT_LOCKED }`, `expense_late` agli admin, riga in `client_ops` |
+| TC-384 | nota di ottobre di Giulia inviata | `add_expense` di ottobre con `p_offline = true` | `{ ok: false, error: REPORT_LOCKED }`, nessuna notifica (D-68), riga in `client_ops` |
 | TC-385 | spesa di Luca in bozza; spesa di Giulia inviata | Marco cancella quella di Luca; Luca la sua; Giulia la sua | `FORBIDDEN`; cancellata e il file diventa cancellabile; `REPORT_LOCKED` |
-| TC-386 | adesso lun 30/11 | nota vuota; nota di un altro; nota di Luca; reopen di una `sent`; reopen di una `rejected` | `REPORT_EMPTY`; `FORBIDDEN`; `sent` con righe `sent`, `expense_report_sent` agli admin, `expense_report.sent`; `INVALID_STATE`; `draft` con righe `draft`, `expense_report.reopened` |
+| TC-386 | adesso lun 30/11 | nota vuota; nota di un altro; nota di Luca; reopen di una `sent`; reopen di una `rejected` | `REPORT_EMPTY`; `FORBIDDEN`; `sent` con righe `sent`, nessuna notifica (D-68), `expense_report.sent`; `INVALID_STATE`; `draft` con righe `draft`, `expense_report.reopened` |
 | TC-387 | righe approvate e rifiutate, VIP e non; foto 4000×3000 | `totals`; `compressReceipt` | da rimborsare e da fatturare come R-76; JPEG lato lungo 1600, qualità 0.7 |
-| TC-388 | Luca con sollecito; Giulia con nota di ottobre inviata; Sara senza spese di novembre | Spese | totale e chip; riquadro Sollecito con **Invia ora**; "Inviata {data}…"; "Ancora nessuna spesa."; selettore mese in sola lettura |
+| TC-388 | Luca con la nota di novembre in bozza; Giulia con nota di ottobre inviata; Sara senza spese di novembre | Spese il 26/11 e l'1/12 | totale e chip; nessun promemoria il 26/11; l'1/12 "Hai 1 spese di novembre da inviare" con **Invia ora** (D-68); "Inviata {data}…"; "Ancora nessuna spesa."; selettore mese in sola lettura |
 | TC-389 | Marco con turno attivo; Luca senza; Sara senza turni recenti | Nuova spesa | "VIP-A · turno in corso, collegato in automatico"; select con i progetti degli ultimi 31 giorni; "Nessun progetto recente: chiedi al coordinatore" |
 | TC-390 | Luca offline il 30/11 alle 23:50 | Nuova spesa con foto, poi rete l'1/12 | file caricato e spesa nella nota di novembre |
 
@@ -480,12 +480,12 @@ Casi scritti nella Parte B per coprire ciò che i documenti chiedono e i casi so
 
 | ID | Dato | Quando | Allora |
 |---|---|---|---|
-| TC-391 | nota di ottobre di Giulia `sent` | id di un'altra nota; nessun id; Luca; rifiuto con motivo; decisione su nota non `sent` | `VALIDATION`; `NOTHING_SELECTED`; `FORBIDDEN`; tutte `rejected`, `expense_report_decided`, `expense_report.decided`; `INVALID_STATE` |
-| TC-392 | nota di novembre di Luca in bozza | Massimiliano sollecita Luca; Luca sollecita | `expense_nudge` "Massimiliano ti chiede di inviare la nota spese di novembre.", `last_nudged_at`, `expense.nudge`; `FORBIDDEN` |
-| TC-393 | note di novembre in bozza con righe | `job_expense_reminder()` l'1, 2, 3 e 4 dicembre alle 09 e alle 10, due volte | `expense_reminder` l'1, 2, 3 alle 09, una volta al giorno; niente il 4 né alle 10 |
+| TC-391 | nota di ottobre di Giulia `sent` | id di un'altra nota; nessun id; Luca; rifiuto con motivo; decisione su nota non `sent` | `VALIDATION`; `NOTHING_SELECTED`; `FORBIDDEN`; tutte `rejected`, nessuna notifica (D-68), `expense_report.decided`; `INVALID_STATE` |
+| TC-392 | spesa in bozza di un operatore collegata a un turno con TL | il TL legge le spese e `service_summary` | la spesa non si vede; `expenses_cents` = 0 (D-68) |
+| TC-393 | seed | si cercano `nudge_expense_report`, `job_expense_reminder`, i job pg_cron e le notifiche | non esistono; nessun job sulle spese; nessuna notifica `expense_*` (D-68 S1) |
 | TC-394 | note approvate di ottobre | admin aal2 in Excel e PDF; operatore | sezioni "Da rimborsare" e "Da fatturare al VIP", solo approvate, codice scontrino e link al pannello, nessun URL firmato; operatore `FORBIDDEN` |
-| TC-395 | Massimiliano sezione admin | Approva → nota di Giulia → togli Taxi → Approva 1 spese; poi tutto approvato | card note inviate e non inviate con **Sollecita invio**; totali Selezionate, Da rimborsare, Da fatturare al VIP; scontrino a tutto schermo; card verde "Tutto approvato" |
-| TC-396 | Sara admin con nota propria | Sollecita chi non ha inviato; Sara apre la propria | toast con il numero; la propria in sola lettura con "Serve un altro admin per decidere"; riquadri dei totali |
+| TC-395 | Massimiliano sezione admin | Approva → nota di Giulia → togli Taxi → Approva 1 spese; poi tutto approvato | card delle note inviate, nessuna nota in bozza (D-68); totali Selezionate, Da rimborsare, Da fatturare al VIP; scontrino a tutto schermo; card verde "Tutto approvato" |
+| TC-396 | Sara admin con nota propria | novembre (solo bozze); Sara apre la propria di ottobre | nessuna nota e nessun sollecito (D-68); la propria in sola lettura con "Serve un altro admin per decidere"; riquadri dei totali |
 
 ### T-31b
 

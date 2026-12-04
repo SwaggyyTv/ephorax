@@ -105,8 +105,8 @@ select is((select count(*)::int from client_ops where created_at > tt.utc('2026-
 
 -- ---------- TC-376 [T-25] pianificazione pg_cron ----------
 select is((select count(*)::int from cron.job where command ilike '%job_overtime%'), 1, 'TC-376 [T-25] job_overtime pianificato');
-select is((select count(distinct f)::int from unnest(array['job_overtime','job_cert_expiry','job_expense_reminder','job_end_request_reminder','job_swap_expiry',
-  'job_retention','job_cleanup_ops','job_storage_usage','job_backup_check']) f where exists(select 1 from cron.job where command ilike '%' || f || '%')), 9,
+select is((select count(distinct f)::int from unnest(array['job_overtime','job_cert_expiry','job_end_request_reminder','job_swap_expiry',
+  'job_retention','job_cleanup_ops','job_storage_usage','job_backup_check']) f where exists(select 1 from cron.job where command ilike '%' || f || '%')), 8,
   'TC-376 [T-25] un job pg_cron per ogni funzione job_*');
 select is((select schedule from cron.job where command ilike '%job_overtime%'), '*/10 * * * *', 'TC-376 [T-25] job_overtime ogni 10 min');
 select ok((select schedule from cron.job where command ilike '%job_retention%') ~ '^0 3 (1|\*) \* \*$', 'TC-376 [T-25] job_retention alle 03:00 UTC (07: ogni giorno, agisce il 1°)');

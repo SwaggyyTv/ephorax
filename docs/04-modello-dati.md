@@ -483,7 +483,6 @@ insert into settings (key,value) values
  ('punch_window_after_minutes','360'),       -- fino a 6 h dopo la fine presunta
  ('gps_accuracy_cap_m','50'),
  ('clock_skew_threshold_seconds','300'),
- ('expense_reminder_days','[1,2,3]'),        -- giorni del mese successivo per il sollecito automatico
  ('online_device_at_tolerance_seconds','120'), -- online: device_at può differire dall'ora del server al massimo di 2 min (R-26)
  ('max_offline_age_hours','24'),             -- un'azione in coda più vecchia di 24 h viene accettata ma segnalata (R-26)
  ('sos_stale_minutes','10'),                 -- SOS arrivato dalla coda oltre 10 min dopo la pressione: segnato "in ritardo"

@@ -25,14 +25,9 @@ Toccare la notifica apre il **deep link** indicato. Il percorso è lo stesso, ca
 | `swap_declined` / `swap_blocked` | richiedente | Cambio rifiutato / non possibile | {{to}} ha rifiutato / {{reasons}} | `turni/{shift_id}` | normale |
 | `swap_cancelled` | richiedente e destinatario | Cambio annullato | {{project}} {{day}}: il turno è cambiato o è iniziato | `turni` | normale |
 | `punch_rejected` | admin, TL | Timbratura non accettata | {{name}}: {{reason}} | admin `ore` | normale |
-| `expense_late` | admin | Spesa dopo l'invio | {{name}} ha una spesa di {{month}} arrivata dopo l'invio della nota | admin `spese` | normale |
 | `leave_requested` | admin | Richiesta di ferie | {{name}}: {{from}} - {{to}} | `approva` / admin `ferie` | normale |
 | `leave_decided` | operatore | Ferie approvate / rifiutate | {{from}} - {{to}} | `turni` | normale |
 | `leave_revoked` | operatore | Ferie annullate | {{from}} - {{to}}, annullate da {{admin}}: {{reason}} | `turni` | alta |
-| `expense_report_sent` | admin | Nota spese inviata | {{name}}: {{total}} | `approva` / admin `spese` | normale |
-| `expense_report_decided` | operatore | Nota spese approvata / rifiutata | {{approved}} di {{total}} / Motivo: {{reason}} | `spese` | normale |
-| `expense_nudge` | operatore | Invia la nota spese | {{admin}} ti chiede di inviare la nota di {{month}} | `spese` | normale |
-| `expense_reminder` | operatore | Nota spese di {{month}} | Hai {{count}} spese da inviare | `spese` | normale |
 | `cert_expiring` | operatore | Certificazione in scadenza | {{cert}} di {{name}} scade il {{date}} | `altro/certificazioni` / admin `operatori/{id}` | normale |
 | `cert_expiring_summary` | admin, una volta a settimana (D-59) | Certificazioni in scadenza | {{count}} scadenze nei prossimi {{days}} giorni | admin `operatori` | normale, **senza suono** (Android canale `quiet`, PWA `silent`) |
 | `sos` | tutti gli operatori in servizio, il TL del turno, tutti gli admin (mai chi lo manda; D-69) | SOS | {{name}} ha chiesto aiuto. Tocca per la posizione (in ritardo: "inviato alle {{time}}") | `sos/{sos_id}` | **critica**: suono di allarme, ignora il silenzioso dove il sistema lo consente (iOS: serve l'entitlement Critical Alerts, D-20) |
@@ -51,6 +46,8 @@ Regole:
 - Il badge della scheda **Approva** (admin) = ferie in attesa + note spese inviate.
 - Nel pannello admin i badge nella barra laterale: Ferie (in attesa), Note spese (inviate).
 
+Nessuna notifica sulle spese (D-68, Andrea 04/12/2026): `expense_late`, `expense_report_sent`, `expense_report_decided`, `expense_nudge` ed `expense_reminder` restano nell'enum per le notifiche già salvate, ma non si mandano più.
+
 ## Job pianificati
 
 Sono funzioni SQL chiamate da pg_cron, con `job_runs` per non ripetersi (vedi `07`).
@@ -60,7 +57,6 @@ Sono funzioni SQL chiamate da pg_cron, con `job_runs` per non ripetersi (vedi `0
 | Promemoria oltre la fine presunta | ogni 10 min | R-33 |
 | Richiesta di fine non confermata | ogni 10 min, ripete ogni 30 min | R-30, D-09 |
 | Scadenza certificazioni | ogni giorno 08:00 | R-82 (30, 7, 0 giorni all'operatore; agli admin il riepilogo nel giorno di `cert_summary_weekday`, D-59) |
-| Sollecito nota spese | giorni 1, 2, 3 del mese alle 09:00 | R-77 |
 | Scadenza cambi turno | ogni 10 min | `pending` su turni iniziati → `cancelled` |
 | Conservazione | il 1° del mese, 03:00 UTC | R-95: solo mesi chiusi ed esportati, altrimenti `retention_blocked` |
 | Pulizia | ogni giorno | `client_ops` dopo 30 giorni, notifiche dopo `notification_keep_days` (90) |

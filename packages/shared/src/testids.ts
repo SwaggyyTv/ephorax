@@ -40,6 +40,7 @@ export const TID = {
   // Spese (M-13…M-15)
   reportTotal: 'report-total',
   expenseRow: (id: string) => `expense-row-${id}`,
+  expensePending: 'expense-pending',
   receiptInput: 'receipt-input',
   // banner dello spazio (R-79)
   storageBanner: 'storage-banner',

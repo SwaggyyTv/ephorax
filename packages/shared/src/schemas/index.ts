@@ -103,7 +103,6 @@ export const rpcSchemas: Record<string, z.ZodObject<z.ZodRawShape>> = {
     p_approved_expense_ids: z.array(uuid).nullable(),
     p_reason: z.string().nullable(),
   }),
-  nudge_expense_report: z.object({ p_report_id: uuid.nullable(), p_all: z.boolean().nullable() }),
   // Ore
   correct_time_entry: z.object({
     p_time_entry_id: uuid,

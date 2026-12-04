@@ -9,9 +9,8 @@ test('TC-395 [T-31] nota di Giulia: togli Taxi → Approva 1 spese; poi tutto ap
   await openApp(page, 'Massimiliano', { mfa: true });
   await goTab(page, 'Approva');
   await expect(page.getByRole('article', { name: t('Nota spese · {nome}', { nome: 'Sara Marini' }) })).toBeVisible();
-  const notSent = page.getByRole('article', { name: t('Nota non inviata · {nome}', { nome: 'Luca Testa' }) });
-  await expect(notSent).toContainText(t('{n} spese in bozza', { n: 1 }));
-  await expect(notSent.getByRole('button', { name: t('Sollecita invio') })).toBeVisible();
+  // D-68: le bozze non si vedono e non si sollecitano
+  await expect(page.getByText(/Luca Testa|Testa L\./)).toHaveCount(0);
   await page.getByRole('article', { name: t('Nota spese · {nome}', { nome: 'Giulia Bianchi' }) }).getByRole('link', { name: t('Apri e decidi ›') }).or(
     page.getByRole('article', { name: t('Nota spese · {nome}', { nome: 'Giulia Bianchi' }) }).getByRole('button', { name: t('Apri e decidi ›') }),
   ).first().click();
