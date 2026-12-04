@@ -196,11 +196,8 @@ Crea la nota del mese se manca (R-70). Nota non `draft`: `REPORT_LOCKED`. Ritorn
 ### `decide_expense_report`
 `p_report_id`, `p_approve boolean`, `p_approved_expense_ids uuid[]` (con approve), `p_reason text` (obbligatorio con reject). Solo admin, solo nota `sent`, non la propria (`SELF_DECISION`). R-75.
 
-### `nudge_expense_report`
-`p_report_id` oppure `p_all boolean`. Solo admin. R-77. Ritorna `{ nudged_count }`.
-
 ### Vedere lo scontrino
-Non è una RPC: Postgres non può firmare URL dello Storage. Il client chiama `supabase.storage.from('receipts').createSignedUrl(receipt_path, 600)`. Chi può lo decide la policy di lettura del bucket (proprietario o admin, `03`). (Prima c'era una RPC `receipt_url`.)
+Non è una RPC: Postgres non può firmare URL dello Storage. Il client chiama `supabase.storage.from('receipts').createSignedUrl(receipt_path, 600)`. Chi può lo decide la policy di lettura del bucket (proprietario, oppure admin se la spesa non è in bozza, D-68; `03`). (Prima c'era una RPC `receipt_url`.)
 
 ---
 
@@ -259,7 +256,7 @@ Limiti di Supabase Free per ogni chiamata: 2 s di CPU (l'attesa di rete verso St
 | `reset-mfa` | HTTP POST dal pannello (admin, aal2), `{ profile_id }` | Per un admin che ha perso il telefono dell'autenticatore: elenca i suoi fattori (`auth.admin.mfa.listFactors`), li cancella (`auth.admin.mfa.deleteFactor`) e revoca le sue sessioni. Al prossimo accesso rifà la configurazione TOTP (M-01b). Mai su sé stessi (`FORBIDDEN`). Registro `user.mfa_reset` |
 | `export-hours` | HTTP POST dal pannello (admin, aal2) | Excel (exceljs) o PDF (pdf-lib) delle ore: per operatore × progetto, e dettaglio timbrature. Parametri come `hours_report` + `format`. Per ogni mese intero compreso nel periodo scrive `hours.exported` nel registro (serve a R-95) |
 | `export-expenses` | HTTP POST dal pannello (admin, aal2) | Excel o PDF delle spese approvate del mese, separate in "Da rimborsare" e "Da fatturare al VIP". Per ogni riga il codice dello scontrino e un link alla nota nel pannello (che richiede l'accesso), **non** URL firmati: scadrebbero dopo 10 minuti, oppure, se lunghi, girerebbero in un file condiviso. Lo ZIP dei PDF di archivio non passa di qui: lo crea il pannello (R-78) |
-| `archive-expense-report` | Trigger `archive_on_approve` su `expense_reports` (`04`, pg_net con header segreto) e HTTP POST dal pannello (admin, aal2) per **Genera** | R-78: una nota per chiamata. Legge righe e foto, crea il PDF con pdf-lib incorporando i JPEG così come sono (nessuna ricodifica), lo salva in `archives`, imposta `archive_path` e `archive_status = 'ready'`. Rifiuta una nota non `approved` o già `purged` |
+| `archive-expense-report` | Trigger `archive_on_approve` su `expense_reports` all'invio e all'approvazione (`04`, pg_net con header segreto; D-68: all'invio crea il PDF dell'invio in `sent_pdf_path`) e HTTP POST dal pannello (admin, aal2) per **Genera** | R-78: una nota per chiamata. Legge righe e foto, crea il PDF con pdf-lib incorporando i JPEG così come sono (nessuna ricodifica), lo salva in `archives`, imposta `archive_path` e `archive_status = 'ready'`. Rifiuta una nota non `approved` o già `purged` |
 | `purge-receipts` | HTTP POST dal pannello (admin, aal2), `{ month }` | R-78: per le note `approved` con PDF scaricato **e** copiato dal backup (`archive_downloaded_at`, `archive_backed_up_at`), cancella le foto originali e il PDF dallo storage, aggiorna spese e note, scrive il registro. Ritorna `{ reports, files, freed_mb }` |
 
 Lo scaricamento del PDF passa da `createSignedUrl` sul bucket `archives` più la RPC `mark_archive_downloaded(p_report_ids uuid[])` (solo admin). La RPC `storage_status()` (solo admin) restituisce l'ultima riga di `storage_usage`, la crescita mensile, i mesi di autonomia stimati e `warn boolean` per il banner di R-79.
@@ -270,7 +267,6 @@ Job pianificati: **funzioni SQL** chiamate da pg_cron, non Edge Functions (non s
 |---|---|---|
 | `job_overtime()` | ogni 10 minuti | R-33 |
 | `job_cert_expiry()` | ogni ora, agisce alle 08 di Roma | R-82 |
-| `job_expense_reminder()` | ogni ora, agisce alle 09 di Roma nei giorni 1, 2, 3 | R-77 automatico |
 | `job_end_request_reminder()` | ogni 10 minuti | richieste di fine in attesa da più di 30 min dall'ultimo avviso → di nuovo `end_requested` a TL e admin (D-09) |
 | `job_swap_expiry()` | ogni 10 minuti | Cambi `pending` su turni iniziati → `cancelled`, notifica `swap_cancelled` |
 | `job_retention()` | ogni giorno alle 03 UTC, agisce il 1° del mese | R-95: solo mesi chiusi ed esportati, altrimenti `retention_blocked` agli admin |

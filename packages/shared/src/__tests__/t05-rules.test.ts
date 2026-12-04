@@ -90,7 +90,7 @@ describe('T-05 regole', () => {
     expect(out.find((x) => x.code === 'dog_owned_by_other')).toMatchObject({
       level: 'warning',
       profileId: 'dr',
-      text: 'Max è il cane personale di Marco Polo',
+      text: 'Max è il cane personale di Polo M.',
     });
   });
 

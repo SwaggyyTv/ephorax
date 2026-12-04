@@ -272,6 +272,7 @@ create table expense_reports (
   archive_path      text,                          -- '{yyyy-mm}/{profile_id}.pdf' dentro il bucket archives (senza il nome del bucket)
   archive_downloaded_at timestamptz,
   archive_backed_up_at  timestamptz,               -- PDF copiato su R2 dal backup notturno: senza, niente purge (R-78)
+  sent_pdf_path     text,                         -- D-68: PDF dell'invio in archives, '{yyyy-mm}/{profile_id}-inviata.pdf'; cancellato col PDF finale
   unique (profile_id, period_month),
   unique (id, profile_id)                        -- per la FK composta da expenses
 );
@@ -451,7 +452,7 @@ create trigger t_shifts_touch   before update on shifts   for each row execute f
 | `sync_is_k9` | `operator_certifications` (insert/delete di `k9`) | Imposta `profiles.is_k9`. Se diventa false e la persona ha un cane personale, applica R-81 (il cane passa al pool). Mockup: K9 e certificazione K9 sono la stessa cosa |
 | `check_cert_expiry` | `operator_certifications` | `expires_on` obbligatoria se `certification_types.has_expiry`, null altrimenti |
 | `guard_profile_update` | `profiles` | Vedi `03`: solo un admin cambia `system_role`, `works_shifts`, `active`, `is_k9`, `email`. In più, per tutti: nessuno toglie a sé stesso `active` o il ruolo admin, e nessun cambio può lasciare zero admin attivi (`LAST_ADMIN`, vedi `15`) |
-| `archive_on_approve` | `expense_reports` (after update, `when (old.status is distinct from new.status and new.status = 'approved')`) | Chiama con `net.http_post` la Edge Function `archive-expense-report` con l'id della nota e l'header segreto (letto da Supabase Vault). Non si usa un "Database webhook" della dashboard: scatterebbe a ogni update della tabella, anche per un sollecito. Se la chiamata fallisce, la nota resta `archive_status = 'none'` e A-10 mostra **Genera** (R-78) |
+| `archive_on_approve` | `expense_reports` (after update, `when (old.status is distinct from new.status and new.status in ('sent', 'approved'))`, D-68) | Chiama con `net.http_post` la Edge Function `archive-expense-report` con l'id della nota e l'header segreto (letto da Supabase Vault). Non si usa un "Database webhook" della dashboard: scatterebbe a ogni update della tabella, anche per un sollecito. Se la chiamata fallisce, la nota resta `archive_status = 'none'` e A-10 mostra **Genera** (R-78) |
 | `fill_break_refs` | `breaks` (before insert) | Copia `shift_id` e `profile_id` dalla timbratura |
 | `personal_dog_handler` | `dog_handlers`, `dogs` | Un cane `personal` ha come unico conduttore il proprietario (D-07): rifiuta altri conduttori e, quando un cane diventa personale, chiude (`valid_to`) i binomi con altri |
 | `audit_master_data` | `profiles`, `operator_certifications`, `dogs`, `dog_handlers`, `projects`, `project_types`, `project_type_requirements`, `certification_types`, `settings` | Scrive in `audit_log` (`master.updated`, con before/after dei campi cambiati) ogni modifica diretta fatta dal pannello. Principio 4: ogni modifica ha un autore |
@@ -487,7 +488,6 @@ insert into settings (key,value) values
  ('punch_window_after_minutes','360'),       -- fino a 6 h dopo la fine presunta
  ('gps_accuracy_cap_m','50'),
  ('clock_skew_threshold_seconds','300'),
- ('expense_reminder_days','[1,2,3]'),        -- giorni del mese successivo per il sollecito automatico
  ('online_device_at_tolerance_seconds','120'), -- online: device_at può differire dall'ora del server al massimo di 2 min (R-26)
  ('max_offline_age_hours','24'),             -- un'azione in coda più vecchia di 24 h viene accettata ma segnalata (R-26)
  ('sos_stale_minutes','10'),                 -- SOS arrivato dalla coda oltre 10 min dopo la pressione: segnato "in ritardo"

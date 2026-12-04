@@ -153,12 +153,12 @@ Testo "{progetto} · Sei il team leader e ci sono ancora {n} operatori in serviz
 ## M-13 Spese (Nota spese del mese)
 Titolo **Nota spese di novembre**.
 - Card totale: `124,50 €` grande + chip stato (In compilazione ambra, Inviata grigio, Approvata verde, Rifiutata rosso). Sotto "{n} spese · di cui da fatturare al VIP {x}".
-- Riquadro "Sollecito" (ambra) per ogni sollecito: "{data} · {admin} ti chiede di inviare la nota spese di novembre." + **Invia ora**.
+- Riquadro ambra per ogni nota in bozza con righe che si può già inviare (R-77, D-68): "Hai {n} spese di {mese} da inviare" + **Invia ora** (apre M-15 di quel mese).
 - Rifiutata: card rossa "La nota è stata rifiutata" + motivo + **Correggi e reinvia**.
 - Inviata: "Inviata {data}. Ora le righe non si modificano: aspetta la risposta."
 - Bozza: pulsante grigio pieno **Aggiungi spesa** → M-14, testo "Raccogli le spese durante il mese. A fine mese invii la nota una sola volta."
 - Righe: categoria, importo a destra, "{progetto} · {giorno}", chip Approvata/Rifiutata, "Da fatturare al VIP"; in bozza **Elimina** (blu, conferma).
-- In fondo, in bozza: **Invia nota spese di novembre** (nero) → M-15. Prima dell'ultimo giorno del mese è disabilitato, con sotto "Potrai inviarla dal 30 novembre" (R-74). Il sollecito "Invia ora" segue la stessa regola.
+- In fondo, in bozza: **Invia nota spese di novembre** (nero) → M-15. Prima dell'ultimo giorno del mese è disabilitato, con sotto "Potrai inviarla dal 30 novembre" (R-74).
 - Spese rifiutate dal server dalla coda (es. nota già inviata): sezione "Non inviate" con la spesa e il messaggio di R-74.
 - Vuoto: "Ancora nessuna spesa."
 - Selettore mese in alto (‹ ottobre · novembre ›) per vedere i mesi passati in sola lettura.
@@ -205,6 +205,8 @@ Card per certificazione: nome, chip "Valida" (verde) / "In scadenza" (ambra, ent
 Lista delle notifiche (ultime 100), non lette in grassetto, tocco → deep link e segna letta. **Segna tutte come lette**.
 
 ## M-22 SOS (pressione prolungata)
+Su iPhone (PWA) l'SOS è ridotto (D-71, `02`): solo questo pulsante con l'app aperta, niente tasti del volume né diretta da chi lo manda.
+
 Pulsante SOS: alla pressione parte un anello rosso che si riempie in 2 s con vibrazione leggera (niente vibrazione sulla PWA iPhone). Rilascio prima: annulla, nessun invio. Completato: vibrazione forte, foglio rosso "SOS inviato a team leader e admin. Resta dove sei se puoi." con **Chiama 112** e **Chiudi**. Offline: "SOS in coda: chiama il 112 se è un'emergenza". Senza rete la card mostra anche, subito sotto, **Chiama 112**, che apre il telefono sul 112 senza tenere premuto (D-69 S-5). Quando qualcuno lo segna come gestito, chi l'ha mandato vede "{nome} si sta occupando del tuo SOS." Finché il suo SOS è aperto, sotto il pulsante: "Il tuo SOS è attivo.", chi l'ha accettato per primo e **Chiudi l'SOS** (apre M-22b); se l'ha chiuso un altro, "Chiuso da {nome} alle {ora}" per 24 ore (D-69 S-6). Per chi l'ha mandato l'SOS è silenzioso: sull'APK una vibrazione breve ogni 10 s finché è aperto (D-69).
 
 ## M-22b SOS ricevuto (`sos/[sosId]`)
@@ -242,7 +244,6 @@ Titolo **Pianifica**. Striscia di giorni (Lun 23 … Dom 29), oggi evidenziato c
 Titolo **Da approvare**.
 - Card ferie: "Ferie · {nome}", date e nota, "Ha {n} turni in quei giorni" se serve, **Approva** / **Rifiuta**.
 - Card note inviate: "Nota spese · {nome}", totale, "{mese} · {n} spese · inviata {data}", "Apri e decidi ›" → M-26.
-- Card note non inviate con righe: "Nota non inviata · {nome}", "{n} spese in bozza", **Sollecita invio**.
 - Vuoto: card verde "Tutto approvato".
 
 ## M-26 Dettaglio nota spese (decisione)

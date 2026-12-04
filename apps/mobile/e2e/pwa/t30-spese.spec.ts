@@ -44,18 +44,15 @@ test('TC-67 [T-30] prima del 30: "Potrai inviarla dal 30 novembre"; il 30 si inv
   await expect(page.getByText(/Inviata .+\. Ora le righe non si modificano: aspetta la risposta\./)).toBeVisible();
 });
 
-test('TC-388 [T-30] M-13: Luca con sollecito, Giulia con ottobre inviata, Sara senza spese di novembre', async ({ page, browser }) => {
-  exec(`update expense_reports set last_nudged_at = '2026-11-26 06:00+00' where profile_id = '${uid('Luca Testa')}'`);
-  const { notify } = await import('./_pwa');
-  await notify('Luca Testa', 'expense_nudge', { admin: 'Massimiliano', month: '2026-11' });
+test('TC-388 [T-30] M-13: Luca con promemoria, Giulia con ottobre inviata, Sara senza spese di novembre', async ({ page, browser }) => {
   await setNow(SEED_NOW, page);
   await openApp(page, 'Luca Testa');
   await goTab(page, 'Spese');
   await expect(page.getByRole('heading', { name: t('Nota spese di novembre') })).toBeVisible();
   await expect(page.getByTestId(TID.reportTotal)).toContainText('12,00 €');
   await expect(page.getByTestId(TID.reportTotal)).toContainText(t('In compilazione'));
-  await expect(page.getByText(/Massimiliano ti chiede di inviare la nota spese di novembre\./)).toBeVisible();
-  await expect(page.getByRole('button', { name: t('Invia ora') })).toBeVisible();
+  // D-68 S1: il promemoria compare solo quando la nota si può inviare (R-74)
+  await expect(page.getByTestId(TID.expensePending)).toHaveCount(0);
   // selettore mese: ottobre in sola lettura
   await page.getByRole('button', { name: /‹ ottobre/ }).click();
   await expect(page.getByRole('button', { name: t('Aggiungi spesa') })).toHaveCount(0);
@@ -79,6 +76,14 @@ test('TC-388 [T-30] M-13: Luca con sollecito, Giulia con ottobre inviata, Sara s
     await expect(p.getByText(check)).toBeVisible();
     await ctx.close();
   }
+  // l'1 dicembre la nota di novembre è ancora in bozza: promemoria con Invia ora (D-68 S1)
+  await setNow('2026-12-01 09:00', page);
+  await page.reload();
+  await goTab(page, 'Spese');
+  const pending = page.getByTestId(TID.expensePending);
+  await expect(pending).toContainText(t('Hai {n} spese di {mese} da inviare', { n: 1, mese: 'novembre' }));
+  await pending.getByRole('button', { name: t('Invia ora') }).click();
+  await expect(page.getByRole('dialog')).toContainText(t("Dopo l'invio non potrai più modificare le righe, a meno che la nota venga rifiutata."));
 });
 
 test('TC-389 [T-30] M-14 progetto: Marco turno attivo; Luca senza turno attivo; Sara senza turni recenti', async ({ page, browser }) => {

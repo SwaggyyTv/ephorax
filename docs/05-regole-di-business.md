@@ -199,29 +199,26 @@ Vincoli: entrata e uscita non nel futuro; l'uscita si può svuotare solo se era 
 
 **R-73 Modifica.** Le righe si aggiungono ed eliminano solo con la nota in `draft`. Con la nota `sent` o `approved` nessuna modifica: errore `REPORT_LOCKED`.
 
-**R-74 Invio.** Una volta al mese, **solo dall'ultimo giorno del mese** (giorno locale Europe/Rome) in poi (decisione D-15 del 26/11/2026). Prima, il pulsante è disabilitato con il testo "Potrai inviarla dal {ultimo giorno}" e la nota resta in bozza, così le spese di fine mese entrano tutte. Invio anticipato: errore `REPORT_TOO_EARLY`. Foglio di riepilogo (numero spese, totale, di cui da fatturare al VIP) → **Invia al coordinatore**. Nota vuota: errore `REPORT_EMPTY`. `status = 'sent'`, tutte le righe `sent`. Notifica `expense_report_sent` agli admin.
+**R-74 Invio.** Una volta al mese, **solo dall'ultimo giorno del mese** (giorno locale Europe/Rome) in poi (decisione D-15 del 26/11/2026). Prima, il pulsante è disabilitato con il testo "Potrai inviarla dal {ultimo giorno}" e la nota resta in bozza, così le spese di fine mese entrano tutte. Invio anticipato: errore `REPORT_TOO_EARLY`. Foglio di riepilogo (numero spese, totale, di cui da fatturare al VIP) → **Invia al coordinatore**. Nota vuota: errore `REPORT_EMPTY`. `status = 'sent'`, tutte le righe `sent`. All'invio il server genera il **PDF della nota** con tutte le spese, il totale e una pagina per ogni foto (D-68; stessa funzione di R-78, file a parte `{yyyy-mm}/{profile_id}-inviata.pdf`): l'admin lo apre dalla nota in A-10. Nessuna notifica (D-68). Finché la nota è in bozza, righe e scontrini sono già sul server come copia di sicurezza ma li vede solo l'operatore: admin e TL li vedono dall'invio (D-68 S3).
 Una spesa dell'ultimo giorno salvata dopo l'invio (es. arrivata dalla coda): `REPORT_LOCKED`, il telefono la tiene in "Non inviate" con il messaggio "La nota di {mese} è già stata inviata. Avvisa il coordinatore." e notifica gli admin, che possono rifiutare la nota per farla correggere.
 
 **R-75 Decisione admin.**
 Solo con la nota `sent` (altrimenti `INVALID_STATE`), mai la propria (D-17).
 - **Approva**: ogni riga ha una spunta, tutte spuntate di default. Gli id spuntati devono appartenere alla nota (`VALIDATION`). Le non spuntate diventano `rejected`, le altre `approved`. Almeno una spuntata, altrimenti errore `NOTHING_SELECTED` ("Seleziona almeno una spesa oppure rifiuta la nota"). Nota `approved`.
 - **Rifiuta la nota**: motivo obbligatorio. Tutte le righe `rejected`, nota `rejected`. L'operatore vede il motivo e **Correggi e reinvia** → nota e righe tornano `draft`.
-Notifica `expense_report_decided`.
+Nessuna notifica (D-68): l'operatore vede l'esito nella scheda Spese.
 
 **R-76 Totali.** Da rimborsare all'operatore = somma approvate con `vip_advance = false`. Da fatturare al VIP = somma approvate con `vip_advance = true`.
 
-**R-77 Solleciti.**
-- Manuale: admin preme **Sollecita invio** (una persona) o **Sollecita chi non ha inviato** (tutte le note `draft` con almeno una riga del mese). Notifica `expense_nudge`: "{admin} ti chiede di inviare la nota spese di {mese}." `last_nudged_at = now`.
-- Automatico: nei giorni 1, 2 e 3 del mese successivo, alle 09:00, a chi ha la nota del mese precedente in `draft` con almeno una riga.
-- Nella scheda Spese dell'operatore il sollecito compare come riquadro "Sollecito" con **Invia ora**.
+**R-77 Promemoria** (D-68 S1, Andrea 04/12/2026: niente solleciti né notifiche sulle spese). Nella scheda Spese, per ogni nota in bozza con almeno una riga che si può già inviare (R-74), riquadro ambra "Hai {n} spese di {mese} da inviare" con **Invia ora**. Gli admin non sollecitano: le bozze non le vedono.
 
-**R-78 Archivio mensile degli scontrini** (D-04). Quando una nota passa a `approved`, il trigger `archive_on_approve` (`04`) chiama la Edge Function `archive-expense-report`, che genera **un PDF per operatore e mese**, una nota per chiamata:
+**R-78 Archivio mensile degli scontrini** (D-04). Quando una nota passa a `approved` (chiuse le approvazioni riga per riga, D-68), il trigger `archive_on_approve` (`04`) chiama la Edge Function `archive-expense-report`, che genera **un PDF per operatore e mese**, una nota per chiamata:
 - intestazione (operatore, mese, data di approvazione, chi ha approvato);
 - tabella di **tutte** le righe della nota con il loro stato: le rifiutate restano in tabella con "Rifiutata" e non entrano nei totali;
 - totali di R-76;
 - una pagina per ogni scontrino della nota (approvate e rifiutate, così dopo la cancellazione non si perde nessuna foto), con stato, codice, data, importo, progetto. La foto si incorpora **così com'è salvata** (JPEG, lato lungo 1600 px, qualità 0.7): niente ridimensionamento sul server, perché decodificare e ricomprimere 30 foto supera i 2 s di CPU delle Edge Functions (`02`, Limiti).
 
-Il PDF si salva nel bucket privato `archives`, `archive_path = '{yyyy-mm}/{profile_id}.pdf'` (percorso dentro il bucket, senza il suo nome), e la nota prende `archive_status = 'ready'`. Se la generazione fallisce o la funzione non parte, la nota approvata resta `archive_status = 'none'` e A-10 mostra "Da generare" con **Genera**, che richiama la stessa funzione (possibile finché le foto ci sono).
+Il PDF si salva nel bucket privato `archives`, `archive_path = '{yyyy-mm}/{profile_id}.pdf'` (percorso dentro il bucket, senza il suo nome), e la nota prende `archive_status = 'ready'`; il PDF dell'invio (R-74) si cancella, perché quello finale lo sostituisce (D-68). Se la generazione fallisce o la funzione non parte, la nota approvata resta `archive_status = 'none'` e A-10 mostra "Da generare" con **Genera**, che richiama la stessa funzione (possibile finché le foto ci sono).
 - L'admin scarica i PDF da A-10, uno alla volta o tutti quelli del mese in uno ZIP. Lo ZIP lo crea il browser del pannello scaricando i PDF con URL firmati (`client-zip`, senza ricomprimere): nessuna Edge Function, quindi nessun limite di CPU o memoria. Il download segna `archive_downloaded_at` (`mark_archive_downloaded`).
 - Il backup notturno (`02`, Rilascio) copia ogni PDF nuovo su R2, cifrato, e segna `archive_backed_up_at`.
 - Le foto originali si cancellano **solo** dopo che un admin preme **Ho salvato l'archivio, libera lo spazio** (conferma: "Le foto originali di {n} note di {mese} verranno cancellate. Restano nei PDF che hai salvato e nella copia di backup. Continuare?"), solo per note `approved`, solo se il PDF è stato scaricato **e** copiato dal backup (`archive_downloaded_at` e `archive_backed_up_at` valorizzati, altrimenti `INVALID_STATE`; in A-10 il pulsante dice "In attesa del backup di stanotte"). La funzione cancella i file di `receipts` e poi il PDF da `archives`, segna `receipt_deleted_at` sulle spese e `archive_status = 'purged'`. Registro `expense.archive_purged` con mese, note e numero di file.

@@ -29,11 +29,11 @@ test('TC-85 [T-31] Note spese → Apri → togli una spunta → Approva → tota
   await expect(page.getByTestId(TID.statTile('reimburse'))).toContainText(euro);
 });
 
-test('TC-396 [T-31] Sollecita chi non ha inviato: toast con il numero', async ({ page }) => {
+test('TC-396 [T-31] D-68: le note in bozza non compaiono e non c\'è nessun sollecito', async ({ page }) => {
   await login(page, 'Massimiliano', { mfa: true });
   await page.goto('/spese?month=2026-11');
-  await page.getByRole('button', { name: t('Sollecita chi non ha inviato') }).click();
-  await expect(page.getByRole('status')).toContainText('3');
+  await expect(page.getByText(t('Nessuna nota spese nel mese.'))).toBeVisible();
+  await expect(page.getByRole('button', { name: /Sollecita/ })).toHaveCount(0);
 });
 
 test('TC-396 [T-31] Sara apre la propria nota in sola lettura; riquadri dei totali', async ({ page }) => {

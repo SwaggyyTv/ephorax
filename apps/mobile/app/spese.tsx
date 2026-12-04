@@ -1,4 +1,4 @@
-// M-13 Spese, nota spese del mese (08; R-70…R-74, R-77). Totale e stato, solleciti con Invia ora, nota rifiutata con
+// M-13 Spese, nota spese del mese (08; R-70…R-74, D-68). Totale e stato, promemoria "Hai {n} spese di {mese} da inviare" con Invia ora, nota rifiutata con
 // Correggi e reinvia (reopen_expense_report), righe con Elimina in bozza (delete_expense, poi il file), Invia nota →
 // M-15 (send_expense_report, solo dall'ultimo giorno del mese), spese rifiutate dalla coda in "Non inviate", selettore
 // del mese per i mesi passati in sola lettura. Il foglio Nuova spesa (M-14) è in src/spese/NewExpense.tsx. T-30.
@@ -15,7 +15,7 @@ import {
   lastDay,
   loadExpenseContext,
   loadMonth,
-  loadNudges,
+  loadPending,
   monthName,
   monthOf,
   type Expense,
@@ -50,11 +50,8 @@ export default function Spese() {
   const [err, setErr] = useState<string | null>(null);
 
   const q = useQuery({ queryKey: ['spese', me, month], enabled: !!me, queryFn: () => loadMonth(me, month) });
-  const nudges = useQuery({
-    queryKey: ['spese', 'nudges', me, month],
-    enabled: !!me && month === current,
-    queryFn: () => loadNudges(me, month),
-  });
+  // D-68 S1: niente solleciti né notifiche, solo questo promemoria dentro l'app
+  const pending = useQuery({ queryKey: ['spese', 'pending', me], enabled: !!me, queryFn: () => loadPending(me, new Date()) });
   // caricato all'apertura della scheda, non del foglio: senza rete (12) i progetti recenti devono esserci già (TC-390)
   const ctx = useQuery({
     queryKey: ['spese', 'ctx', me],
@@ -125,21 +122,21 @@ export default function Spese() {
         </T>
       </View>
 
-      {editable
-        ? (nudges.data ?? []).map((n) => (
-            <Card key={n.id} tone="warn">
-              <T>{t('spese.nudge', { data: formatRome(new Date(n.created_at), 'd MMMM'), admin: n.admin, mese })}</T>
-              <View style={{ alignSelf: 'flex-start' }}>
-                <Button
-                  kind="secondary"
-                  label={t('spese.sendNow')}
-                  disabled={!sendOk || !rows.length}
-                  onPress={() => setSending(true)}
-                />
-              </View>
-            </Card>
-          ))
-        : null}
+      {(pending.data ?? []).map((p) => (
+        <Card key={p.month} tone="warn" testID={TID.expensePending}>
+          <T>{t('spese.pending', { n: p.count, mese: monthName(p.month) })}</T>
+          <View style={{ alignSelf: 'flex-start' }}>
+            <Button
+              kind="secondary"
+              label={t('spese.sendNow')}
+              onPress={() => {
+                setMonth(p.month);
+                setSending(true);
+              }}
+            />
+          </View>
+        </Card>
+      ))}
 
       {status === 'rejected' && report ? (
         <Card tone="bad">

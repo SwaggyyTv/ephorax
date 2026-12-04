@@ -1,4 +1,4 @@
-// T-31b archivio delle note (R-78; 07 archive-expense-report, purge-receipts; D-29). TC-106 TC-107 TC-107b TC-108 TC-398
+// T-31b archivio delle note (R-78; 07 archive-expense-report, purge-receipts; D-29, D-68). TC-106 TC-107 TC-107b TC-108 TC-398 TC-439
 import { assert, assertEquals } from 'jsr:@std/assert@1';
 import { PDFDocument } from 'npm:pdf-lib@1.17.1';
 import { api, audits, callFn, errorCode, exec, FN_ENV, jwtFor, nowIso, serviceKey, sql, uid } from './_helpers.ts';
@@ -36,10 +36,9 @@ Deno.test('TC-398 [T-31b] archive-expense-report: senza segreto né JWT 401; ope
   assertEquals(await errorCode(await callFn('archive-expense-report', { report_id: rep }, { jwt: await jwtFor('Luca Testa') })), 'FORBIDDEN');
 });
 
-Deno.test('TC-398 [T-31b] archive-expense-report rifiuta una nota sent o purged', async () => {
-  const sara = sql<{ id: string }>(`select id from expense_reports where profile_id = '${uid('Sara Marini')}' and period_month = '2026-10-01'`)[0]!.id;
-  exec(`update expense_reports set status = 'sent' where id = '${sara}'`);
-  assertEquals(await errorCode(await callFn('archive-expense-report', { report_id: sara }, { secret: FN_ENV.PUSH_WEBHOOK_SECRET })), 'INVALID_STATE', 'nota sent');
+Deno.test('TC-398 [T-31b] archive-expense-report rifiuta una nota in bozza o purged', async () => {
+  const luca = sql<{ id: string }>(`select id from expense_reports where profile_id = '${uid('Luca Testa')}' and period_month = '2026-11-01'`)[0]!.id;
+  assertEquals(await errorCode(await callFn('archive-expense-report', { report_id: luca }, { secret: FN_ENV.PUSH_WEBHOOK_SECRET })), 'INVALID_STATE', 'nota in bozza');
   const rep = await approvedReport();
   exec(`update expense_reports set archive_status = 'purged' where id = '${rep}'`);
   assertEquals(await errorCode(await callFn('archive-expense-report', { report_id: rep }, { secret: FN_ENV.PUSH_WEBHOOK_SECRET })), 'INVALID_STATE', 'nota purged');
@@ -104,4 +103,33 @@ Deno.test('TC-108 [T-31b] purge-receipts solo delle note approved, con il regist
   assertEquals(sql(`select 1 from storage.objects where bucket_id = 'receipts' and name in (select receipt_path from expenses where report_id = '${sara}')`).length, saraFiles.length,
     'foto della nota non approvata intatte');
   assertEquals(audits('expense.archive_purged', since).length, 1);
+});
+
+Deno.test('TC-439 [T-31b] D-68: PDF dell\'invio a parte; il PDF finale lo sostituisce', async () => {
+  const g = uid('Giulia Bianchi');
+  const rep = sql<{ id: string }>(`select id from expense_reports where profile_id = '${g}' and period_month = '2026-10-01'`)[0]!.id;
+  for (const e of sql<{ receipt_path: string }>(`select receipt_path from expenses where report_id = '${rep}'`)) await upload(e.receipt_path);
+  exec(`update expenses set status = 'sent' where report_id = '${rep}'`);
+  exec(`update expense_reports set status = 'sent', archive_status = 'none', archive_path = null, sent_pdf_path = null where id = '${rep}'`);
+  const res = await callFn('archive-expense-report', { report_id: rep }, { secret: FN_ENV.PUSH_WEBHOOK_SECRET });
+  assertEquals(res.status, 200, await res.clone().text());
+  await res.body?.cancel();
+  const sent = sql<{ sent_pdf_path: string; archive_status: string }>(`select sent_pdf_path, archive_status from expense_reports where id = '${rep}'`)[0]!;
+  assertEquals(sent.sent_pdf_path, `2026-10/${g}-inviata.pdf`);
+  assertEquals(sent.archive_status, 'none', 'la nota inviata non è ancora archiviata');
+  const f = await fetch(`${api()}/storage/v1/object/archives/${sent.sent_pdf_path}`, { headers: { authorization: `Bearer ${serviceKey()}` } });
+  assert(f.ok);
+  assertEquals((await PDFDocument.load(new Uint8Array(await f.arrayBuffer()))).getPageCount(), 3, 'riepilogo + 2 pagine scontrino');
+  // chiuse le approvazioni: PDF finale e niente più PDF dell'invio
+  exec(`update expenses set status = 'approved' where report_id = '${rep}'`);
+  exec(`update expense_reports set status = 'approved', decided_at = now() where id = '${rep}'`);
+  const fin = await callFn('archive-expense-report', { report_id: rep }, { secret: FN_ENV.PUSH_WEBHOOK_SECRET });
+  assertEquals(fin.status, 200, await fin.clone().text());
+  await fin.body?.cancel();
+  const row = sql<{ sent_pdf_path: string | null; archive_path: string }>(`select sent_pdf_path, archive_path from expense_reports where id = '${rep}'`)[0]!;
+  assertEquals(row.sent_pdf_path, null);
+  assertEquals(row.archive_path, `2026-10/${g}.pdf`);
+  const gone = await fetch(`${api()}/storage/v1/object/archives/${sent.sent_pdf_path}`, { headers: { authorization: `Bearer ${serviceKey()}` } });
+  assertEquals(gone.status === 400 || gone.status === 404, true, 'il PDF dell\'invio è stato cancellato');
+  await gone.body?.cancel();
 });

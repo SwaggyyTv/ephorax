@@ -26,7 +26,7 @@ select columns_are('public', 'leave_requests', array['id','profile_id','start_da
   'cancelled_by','cancelled_at','cancel_reason','created_at'], 'TC-203 [T-02] leave_requests');
 select columns_are('public', 'shift_swaps', array['id','shift_id','from_profile','to_profile','status','block_reasons','created_at','decided_at'], 'TC-203 [T-02] shift_swaps');
 select columns_are('public', 'expense_reports', array['id','profile_id','period_month','status','sent_at','decided_by','decided_at','rejection_reason',
-  'last_nudged_at','archive_status','archive_path','archive_downloaded_at','archive_backed_up_at'], 'TC-203 [T-02] expense_reports');
+  'last_nudged_at','archive_status','archive_path','archive_downloaded_at','archive_backed_up_at','sent_pdf_path'], 'TC-203 [T-02] expense_reports');
 select columns_are('public', 'expenses', array['id','report_id','profile_id','project_id','shift_id','category','amount_cents','spent_on','vip_advance',
   'receipt_path','receipt_deleted_at','note','status','created_at'], 'TC-203 [T-02] expenses');
 select columns_are('public', 'month_closures', array['month','closed_at','closed_by','reopened_at','reopened_by','reopen_reason'], 'TC-203 [T-02] month_closures');
@@ -88,7 +88,7 @@ select set_eq(
   $$ values ('timezone'::text,'"Europe/Rome"'::jsonb),('retention_months','18'),('rest_min_minutes','660'),
             ('cert_expiry_warning_days','30'),('end_reminder_after_minutes','240'),('end_reminder_snooze_minutes','30'),
             ('punch_window_before_minutes','120'),('punch_window_after_minutes','360'),('gps_accuracy_cap_m','50'),
-            ('clock_skew_threshold_seconds','300'),('expense_reminder_days','[1,2,3]'),
+            ('clock_skew_threshold_seconds','300'),
             ('online_device_at_tolerance_seconds','120'),('max_offline_age_hours','24'),('sos_stale_minutes','10'),
             ('project_chat_access_days','30'),('end_request_reminder_minutes','30'),('min_android_version','"1.0.0"'),
             ('storage_limit_mb','1024'),('db_limit_mb','500'),('storage_warning_months','2'),

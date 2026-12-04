@@ -1,9 +1,9 @@
-// Note spese da decidere dal telefono (08 M-25, M-26; 05 R-75, R-76, R-77). Lettura via RLS (admin vede tutte le note),
-// azioni dalle RPC di 07: decide_expense_report e nudge_expense_report. Lo scontrino si vede con un URL firmato di 10
+// Note spese da decidere dal telefono (08 M-25, M-26; 05 R-75, R-76; D-68). Lettura via RLS (admin vede tutte le note),
+// azioni dalle RPC di 07: decide_expense_report. Lo scontrino si vede con un URL firmato di 10
 // minuti (07 "Vedere lo scontrino"). T-31.
 import { formatRome } from '@ephorax/shared';
 import { supabase } from '../supabase';
-import { monthOf, type ExpenseStatus, type ReportStatus } from './data';
+import { type ExpenseStatus, type ReportStatus } from './data';
 
 export interface QueueReport {
   id: string;
@@ -38,20 +38,11 @@ const shape = (r: Raw): QueueReport => ({
 const SELECT =
   'id, profile_id, period_month, status, sent_at, person:profiles!expense_reports_profile_id_fkey(full_name), expenses(amount_cents)';
 
-/** M-25: note inviate (da decidere) e note in bozza con righe dei mesi fino a quello corrente (R-77), non le proprie. */
-export async function loadExpenseQueue(me: string, now: Date): Promise<{ sent: QueueReport[]; drafts: QueueReport[] }> {
-  const { data, error } = await supabase
-    .from('expense_reports')
-    .select(SELECT)
-    .in('status', ['sent', 'draft'])
-    .lte('period_month', monthOf(now))
-    .order('period_month');
+/** M-25: note inviate, da decidere. Le bozze non si vedono e non si sollecitano (D-68). */
+export async function loadExpenseQueue(): Promise<{ sent: QueueReport[] }> {
+  const { data, error } = await supabase.from('expense_reports').select(SELECT).eq('status', 'sent').order('period_month');
   if (error) throw error;
-  const all = (data as unknown as Raw[]).map(shape);
-  return {
-    sent: all.filter((r) => r.status === 'sent'),
-    drafts: all.filter((r) => r.status === 'draft' && r.count > 0 && r.profile_id !== me),
-  };
+  return { sent: (data as unknown as Raw[]).map(shape) };
 }
 
 export interface DecideRow {

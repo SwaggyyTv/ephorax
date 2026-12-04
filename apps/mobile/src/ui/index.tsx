@@ -128,10 +128,14 @@ export function Button({
   );
 }
 
-export function Card({ children, tone }: { children: ReactNode; tone?: 'bad' | 'warn' | 'ok' }) {
+export function Card({ children, tone, testID }: { children: ReactNode; tone?: 'bad' | 'warn' | 'ok'; testID?: string }) {
   const { c } = useTheme();
   const bg = tone ? c[`${tone}-soft`] : c.surface;
-  return <View style={{ backgroundColor: bg, borderRadius: radius.card, padding: 16, gap: 8 }}>{children}</View>;
+  return (
+    <View testID={testID} style={{ backgroundColor: bg, borderRadius: radius.card, padding: 16, gap: 8 }}>
+      {children}
+    </View>
+  );
 }
 
 export function Chip({ label, tone }: { label: string; tone?: 'bad' | 'warn' | 'ok' }) {

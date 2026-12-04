@@ -46,11 +46,12 @@ export function seedContext(): ConflictContext {
   return {
     shifts: structuredClone(SHIFTS),
     profiles: {
-      mp: { name: 'Marco Polo', isK9: true, certs: [c('porto_armi', 400), c('patente', 900), c('k9', null)] },
-      gb: { name: 'Giulia Bianchi', isK9: false, certs: [c('porto_armi', 22), c('patente', 700)] },
-      lt: { name: 'Luca Testa', isK9: false, certs: [c('porto_armi', 4), c('patente', 500)] },
-      sm: { name: 'Sara Marini', isK9: false, certs: [c('porto_armi', 300), c('guida', 120)] },
-      dr: { name: 'Davide Ricci', isK9: true, certs: [c('porto_armi', 200), c('patente', 600), c('k9', null)] },
+      // nomi mostrati (D-64.2): "Cognome N.", come profiles.full_name
+      mp: { name: 'Polo M.', isK9: true, certs: [c('porto_armi', 400), c('patente', 900), c('k9', null)] },
+      gb: { name: 'Bianchi G.', isK9: false, certs: [c('porto_armi', 22), c('patente', 700)] },
+      lt: { name: 'Testa L.', isK9: false, certs: [c('porto_armi', 4), c('patente', 500)] },
+      sm: { name: 'Marini S.', isK9: false, certs: [c('porto_armi', 300), c('guida', 120)] },
+      dr: { name: 'Ricci D.', isK9: true, certs: [c('porto_armi', 200), c('patente', 600), c('k9', null)] },
       mx: { name: 'Massimiliano', isK9: false, certs: [c('porto_armi', 500), c('patente', 800)] },
     },
     dogs: {

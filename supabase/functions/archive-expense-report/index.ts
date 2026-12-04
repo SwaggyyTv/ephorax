@@ -3,6 +3,8 @@
 // (admin, aal2). Crea il PDF (riepilogo con intestazione e totali di R-76, poi una pagina per ogni scontrino, approvate e
 // rifiutate) con i JPEG incorporati così come sono (_shared/pdf.ts), lo salva in `archives` con
 // archive_path = '{yyyy-mm}/{profile_id}.pdf' e imposta archive_status = 'ready'. Rifiuta una nota non approved o purged.
+// D-68: anche all'invio (nota sent) crea il PDF dell'invio, con tutte le righe e il loro totale, in
+// '{yyyy-mm}/{profile_id}-inviata.pdf' (sent_pdf_path); il PDF finale, all'approvazione, lo cancella.
 // I testi del file sono qui come negli altri export: le funzioni non leggono it.json (D-57).
 import { AppError, handle, ok, requireAdmin, serviceClient } from '../_shared/admin.ts';
 import { buildReportPdf, type ReceiptPage } from '../_shared/pdf.ts';
@@ -35,7 +37,7 @@ Deno.serve(
     if (typeof id !== 'string' || !/^[0-9a-f-]{36}$/.test(id)) throw new AppError('VALIDATION');
     const { data: rep } = await db
       .from('expense_reports')
-      .select('id, profile_id, period_month, status, archive_status, decided_at, person:profiles!expense_reports_profile_id_fkey(full_name:legal_name), approver:profiles!expense_reports_decided_by_fkey(full_name:legal_name)')
+      .select('id, profile_id, period_month, status, archive_status, sent_at, sent_pdf_path, decided_at, person:profiles!expense_reports_profile_id_fkey(full_name:legal_name), approver:profiles!expense_reports_decided_by_fkey(full_name:legal_name)')
       .eq('id', id)
       .maybeSingle();
     if (!rep) throw new AppError('NOT_FOUND');
@@ -45,11 +47,14 @@ Deno.serve(
       period_month: string;
       status: string;
       archive_status: string;
+      sent_at: string | null;
+      sent_pdf_path: string | null;
       decided_at: string | null;
       person: { full_name: string } | null;
       approver: { full_name: string } | null;
     };
-    if (r.status !== 'approved' || r.archive_status === 'purged') throw new AppError('INVALID_STATE');
+    const sent = r.status === 'sent';
+    if (!(sent || r.status === 'approved') || r.archive_status === 'purged') throw new AppError('INVALID_STATE');
     const { data: rows, error } = await db
       .from('expenses')
       .select('id, category, amount_cents, spent_on, vip_advance, status, receipt_path, project:projects(code_name)')
@@ -59,12 +64,14 @@ Deno.serve(
     if (error) throw new Error(error.message);
     const lines = rows as unknown as Line[];
     const month = `${MONTHS[Number(r.period_month.slice(5, 7)) - 1]} ${r.period_month.slice(0, 4)}`;
-    const approved = lines.filter((l) => l.status === 'approved');
+    // nota inviata: ancora nessuna decisione, i totali sono di tutte le righe (D-68)
+    const approved = sent ? lines : lines.filter((l) => l.status === 'approved');
     const sum = (f: (l: Line) => boolean) => approved.filter(f).reduce((s, l) => s + l.amount_cents, 0);
     const header = [
       `Nota spese di ${r.person?.full_name ?? ''}, ${month}`,
-      r.decided_at ? `approvata il ${dmy(romeDay(r.decided_at))}` : '',
-      r.approver?.full_name ? `da ${r.approver.full_name}` : '',
+      sent && r.sent_at ? `inviata il ${dmy(romeDay(r.sent_at))}` : '',
+      !sent && r.decided_at ? `approvata il ${dmy(romeDay(r.decided_at))}` : '',
+      !sent && r.approver?.full_name ? `da ${r.approver.full_name}` : '',
     ]
       .filter(Boolean)
       .join(' · ');
@@ -86,11 +93,14 @@ Deno.serve(
       },
       pages,
     );
-    const path = `${r.period_month.slice(0, 7)}/${r.profile_id}.pdf`;
+    const path = `${r.period_month.slice(0, 7)}/${r.profile_id}${sent ? '-inviata' : ''}.pdf`;
     const up = await db.storage.from('archives').upload(path, new Blob([pdf as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }), { upsert: true, contentType: 'application/pdf' });
     if (up.error) throw new Error(up.error.message);
-    const { error: e2 } = await db.from('expense_reports').update({ archive_status: 'ready', archive_path: path }).eq('id', id);
+    const patch = sent ? { sent_pdf_path: path } : { archive_status: 'ready', archive_path: path, sent_pdf_path: null };
+    const { error: e2 } = await db.from('expense_reports').update(patch).eq('id', id);
     if (e2) throw new Error(e2.message);
+    // il PDF dell'invio non serve più: quello finale lo sostituisce (D-68)
+    if (!sent && r.sent_pdf_path) await db.storage.from('archives').remove([r.sent_pdf_path]);
     return ok({ report_id: id, archive_path: path, pages: pages.length + 1 });
   }),
 );

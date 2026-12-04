@@ -29,7 +29,9 @@ Lo stack è fissato (decisione D-01, confermata il 26/11/2026). Non aggiungere l
 | Build Android | EAS Build, profilo `apk` | — |
 | CI | GitHub Actions: lint, typecheck, test, migrazioni su DB effimero, build statiche di pannello e PWA; deploy (vedi "Rilascio"); backup notturno di database e file | — |
 
-### Target iPhone: PWA (D-02)
+### Target iPhone: PWA (D-02, D-71)
+
+**Andrea, 04/12/2026 (D-71): per ora niente app iOS nativa.** Su iPhone si usa la PWA, con l'SOS ridotto descritto nella tabella qui sotto.
 
 Primo rilascio gratuito su iPhone: la stessa app Expo esportata per il web e installata da Safari con "Aggiungi alla schermata Home" (iOS 16.4 o successivo). Servono `manifest.webmanifest`, icone, un service worker (cache dell'app per l'offline, ricezione delle push) e HTTPS. L'export web è a pagina singola (`web.output: 'single'` in `app.json`) e il Worker degli asset ha `not_found_handling = 'single-page-application'`: così un link diretto di una notifica (`/turni/{id}`, `/sos/{id}`) apre l'app invece di un errore 404. La PWA si pubblica su Cloudflare come il pannello (D-22), su un indirizzo `*.workers.dev` (il DNS di k9pro.it resta su Aruba).
 
@@ -44,6 +46,7 @@ Cosa cambia rispetto all'app nativa, e va gestito nel codice con `Platform.OS ==
 | Foto scontrino | fotocamera | `<input type="file" accept="image/*" capture>`, compressione con canvas |
 | Coda offline | SQLite | IndexedDB; dati tenuti finché la PWA è installata, Safari può cancellarli se lo spazio è poco (l'app chiede lo storage persistente, vedi `12`) |
 | Vibrazione dell'SOS | sì | no (Safari non supporta la vibrazione): l'anello che si riempie resta |
+| SOS (D-69, D-71) | completo: pulsante e 4 pressioni dei tasti del volume anche a schermo spento (durante il turno), servizio in primo piano, squillo ripetuto con Accetta/Rifiuta anche ad app chiusa, Non disturbare ignorato, microfono, telecamera e posizione dal vivo da chi lo manda | **ridotto**: solo il pulsante con l'app aperta, posizione del momento, Accetta/Rifiuta dall'app, notifica time-sensitive (niente squillo ripetuto, Non disturbare può silenziarla); chi riceve su iPhone **guarda e ascolta** la diretta nel browser (WebRTC), ma dall'iPhone non parte una diretta |
 | Sessione | `expo-secure-store` | storage del browser (vedi `15`) |
 | Face ID all'apertura | facoltativo | no |
 | Aggiornamenti | nuovo APK | automatici al prossimo avvio |
@@ -127,7 +130,7 @@ Postgres (Supabase)
    │  trigger: insert su notifications → webhook (header segreto) → Edge Function push
    │  trigger di audit sulle anagrafiche modificate direttamente dal pannello
    ▼
-pg_cron → funzioni SQL job_* (promemoria, scadenze, solleciti, conservazione)
+pg_cron → funzioni SQL job_* (promemoria, scadenze, conservazione)
 Edge Functions: push, invite-user, set-user-active, reset-mfa, export-hours, export-expenses,
                 archive-expense-report, purge-receipts
 Storage bucket "receipts" (privato, niente sovrascrittura, URL firmati 10 minuti creati dal client)

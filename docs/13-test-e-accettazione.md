@@ -51,7 +51,7 @@ Dati di partenza: `supabase/seed.sql` (vedi `04-modello-dati.md`), "adesso" = gi
 | TC-45 | nota inviata | `add_expense` | `REPORT_LOCKED` |
 | TC-46 | nota con 3 righe, approvate 2 | `decide_expense_report` | 2 `approved`, 1 `rejected`, nota `approved` |
 | TC-47 | rifiuto senza motivo | `decide_expense_report(false)` | `REASON_REQUIRED` |
-| TC-48 | admin | `nudge_expense_report(p_all)` | notifiche solo a chi ha bozza con righe |
+| TC-48 | admin | legge note, righe e scontrini in bozza; poi l'operatore invia | non li vede; dopo l'invio sì (D-68) |
 | TC-49 | utente disattivato | qualsiasi RPC | `NOT_AUTHENTICATED` |
 | TC-50 | job alle 23:31 di giovedì, s3 fine presunta 19:30 | `job_overtime()` | `overtime_reminder` a Giulia e a chi è in servizio, una sola volta |
 | TC-51 | operatore Luca | `update profiles set works_shifts = false` / `is_k9 = true` su sé stesso | rifiutato da `guard_profile_update` |
@@ -276,6 +276,7 @@ Casi scritti nella Parte B per coprire ciò che i documenti chiedono e i casi so
 | TC-276 | 30 JPEG 1600 px qualità 0.7 | generazione del PDF | CPU misurata < 1 s; memoria e dimensione registrate; i JPEG nel PDF sono gli stessi byte |
 | TC-279 | pannello di prova su `workers.dev` | richiesta HEAD e apertura | intestazioni di 15; console senza errori CSP |
 | TC-281 | progetto di staging con dati di prova | job di backup, poi ripristino | tre file del DB e file su R2 cifrati; ripristino con gli stessi conteggi e gli stessi file |
+| TC-437 | scripts/restore-local | si leggono installa.ps1 e ripristino-mensile.ps1 | chiave age e token salvati solo con DPAPI; attività mensile con l'utente collegato; backup mensile da R2 decifrato e ripristinato con restore-check.sh; niente in chiaro dopo la prova; report con l'esito; nessun segreto negli script (D-70) |
 
 ### T-10
 
@@ -469,11 +470,11 @@ Casi scritti nella Parte B per coprire ciò che i documenti chiedono e i casi so
 | ID | Dato | Quando | Allora |
 |---|---|---|---|
 | TC-383 | Luca senza turno attivo | percorso diverso; importo 0 e 500001; progetto non suo; VIP-A; `device_at` 30/11 23:30 Roma inviato l'1/12; `device_at` futuro | `VALIDATION` × 4; spesa e nota del mese creata; `spent_on` = 30/11 nella nota di novembre; `FUTURE_TIME` |
-| TC-384 | nota di ottobre di Giulia inviata | `add_expense` di ottobre con `p_offline = true` | `{ ok: false, error: REPORT_LOCKED }`, `expense_late` agli admin, riga in `client_ops` |
+| TC-384 | nota di ottobre di Giulia inviata | `add_expense` di ottobre con `p_offline = true` | `{ ok: false, error: REPORT_LOCKED }`, nessuna notifica (D-68), riga in `client_ops` |
 | TC-385 | spesa di Luca in bozza; spesa di Giulia inviata | Marco cancella quella di Luca; Luca la sua; Giulia la sua | `FORBIDDEN`; cancellata e il file diventa cancellabile; `REPORT_LOCKED` |
-| TC-386 | adesso lun 30/11 | nota vuota; nota di un altro; nota di Luca; reopen di una `sent`; reopen di una `rejected` | `REPORT_EMPTY`; `FORBIDDEN`; `sent` con righe `sent`, `expense_report_sent` agli admin, `expense_report.sent`; `INVALID_STATE`; `draft` con righe `draft`, `expense_report.reopened` |
+| TC-386 | adesso lun 30/11 | nota vuota; nota di un altro; nota di Luca; reopen di una `sent`; reopen di una `rejected` | `REPORT_EMPTY`; `FORBIDDEN`; `sent` con righe `sent`, nessuna notifica (D-68), `expense_report.sent`; `INVALID_STATE`; `draft` con righe `draft`, `expense_report.reopened` |
 | TC-387 | righe approvate e rifiutate, VIP e non; foto 4000×3000 | `totals`; `compressReceipt` | da rimborsare e da fatturare come R-76; JPEG lato lungo 1600, qualità 0.7 |
-| TC-388 | Luca con sollecito; Giulia con nota di ottobre inviata; Sara senza spese di novembre | Spese | totale e chip; riquadro Sollecito con **Invia ora**; "Inviata {data}…"; "Ancora nessuna spesa."; selettore mese in sola lettura |
+| TC-388 | Luca con la nota di novembre in bozza; Giulia con nota di ottobre inviata; Sara senza spese di novembre | Spese il 26/11 e l'1/12 | totale e chip; nessun promemoria il 26/11; l'1/12 "Hai 1 spese di novembre da inviare" con **Invia ora** (D-68); "Inviata {data}…"; "Ancora nessuna spesa."; selettore mese in sola lettura |
 | TC-389 | Marco con turno attivo; Luca senza; Sara senza turni recenti | Nuova spesa | "VIP-A · turno in corso, collegato in automatico"; select con i progetti degli ultimi 31 giorni; "Nessun progetto recente: chiedi al coordinatore" |
 | TC-390 | Luca offline il 30/11 alle 23:50 | Nuova spesa con foto, poi rete l'1/12 | file caricato e spesa nella nota di novembre |
 
@@ -481,20 +482,22 @@ Casi scritti nella Parte B per coprire ciò che i documenti chiedono e i casi so
 
 | ID | Dato | Quando | Allora |
 |---|---|---|---|
-| TC-391 | nota di ottobre di Giulia `sent` | id di un'altra nota; nessun id; Luca; rifiuto con motivo; decisione su nota non `sent` | `VALIDATION`; `NOTHING_SELECTED`; `FORBIDDEN`; tutte `rejected`, `expense_report_decided`, `expense_report.decided`; `INVALID_STATE` |
-| TC-392 | nota di novembre di Luca in bozza | Massimiliano sollecita Luca; Luca sollecita | `expense_nudge` "Massimiliano ti chiede di inviare la nota spese di novembre.", `last_nudged_at`, `expense.nudge`; `FORBIDDEN` |
-| TC-393 | note di novembre in bozza con righe | `job_expense_reminder()` l'1, 2, 3 e 4 dicembre alle 09 e alle 10, due volte | `expense_reminder` l'1, 2, 3 alle 09, una volta al giorno; niente il 4 né alle 10 |
+| TC-391 | nota di ottobre di Giulia `sent` | id di un'altra nota; nessun id; Luca; rifiuto con motivo; decisione su nota non `sent` | `VALIDATION`; `NOTHING_SELECTED`; `FORBIDDEN`; tutte `rejected`, nessuna notifica (D-68), `expense_report.decided`; `INVALID_STATE` |
+| TC-392 | spesa in bozza di un operatore collegata a un turno con TL | il TL legge le spese e `service_summary` | la spesa non si vede; `expenses_cents` = 0 (D-68) |
+| TC-393 | seed | si cercano `nudge_expense_report`, `job_expense_reminder`, i job pg_cron e le notifiche | non esistono; nessun job sulle spese; nessuna notifica `expense_*` (D-68 S1) |
 | TC-394 | note approvate di ottobre | admin aal2 in Excel e PDF; operatore | sezioni "Da rimborsare" e "Da fatturare al VIP", solo approvate, codice scontrino e link al pannello, nessun URL firmato; operatore `FORBIDDEN` |
-| TC-395 | Massimiliano sezione admin | Approva → nota di Giulia → togli Taxi → Approva 1 spese; poi tutto approvato | card note inviate e non inviate con **Sollecita invio**; totali Selezionate, Da rimborsare, Da fatturare al VIP; scontrino a tutto schermo; card verde "Tutto approvato" |
-| TC-396 | Sara admin con nota propria | Sollecita chi non ha inviato; Sara apre la propria | toast con il numero; la propria in sola lettura con "Serve un altro admin per decidere"; riquadri dei totali |
+| TC-395 | Massimiliano sezione admin | Approva → nota di Giulia → togli Taxi → Approva 1 spese; poi tutto approvato | card delle note inviate, nessuna nota in bozza (D-68); totali Selezionate, Da rimborsare, Da fatturare al VIP; scontrino a tutto schermo; card verde "Tutto approvato" |
+| TC-396 | Sara admin con nota propria | novembre (solo bozze); Sara apre la propria di ottobre | nessuna nota e nessun sollecito (D-68); la propria in sola lettura con "Serve un altro admin per decidere"; riquadri dei totali |
 
 ### T-31b
 
 | ID | Dato | Quando | Allora |
 |---|---|---|---|
 | TC-397 | nota `sent` | approvazione; poi un sollecito | una richiesta `pg_net` verso `archive-expense-report` con l'header segreto; nessuna per il sollecito |
-| TC-398 | note `sent`, `approved`, `purged` | senza segreto né JWT; operatore; nota `sent`; nota `purged`; **Genera** da admin aal2 | 401; `FORBIDDEN`; rifiutata; rifiutata; PDF creato |
+| TC-398 | note in bozza, `approved`, `purged` | senza segreto né JWT; operatore; nota in bozza (D-68); nota `purged`; **Genera** da admin aal2 | 401; `FORBIDDEN`; rifiutata; rifiutata; PDF creato |
 | TC-399 | nota `ready` | Luca e admin chiamano le due RPC | Luca `FORBIDDEN`; admin segna `archive_downloaded_at` e legge lo stato |
+| TC-438 | nota di novembre di Luca in bozza, adesso 30/11 | Luca invia la nota | una richiesta `pg_net` verso `archive-expense-report` con l'id della nota (D-68) |
+| TC-439 | nota di ottobre di Giulia inviata, 2 foto | archive-expense-report sulla nota inviata; poi approvata e di nuovo | `sent_pdf_path` = `{mese}/{profile_id}-inviata.pdf` con 3 pagine, `archive_status` resta `none`; poi `archive_path` del PDF finale e il PDF dell'invio cancellato (D-68) |
 | TC-400 | `storage_status` con `warn = true` | apertura, X, nuova apertura; caso database | banner "Spazio scontrini: circa {n} giorni rimasti…" con **Vai agli archivi**; la X lo chiude; ricompare alla nuova apertura; "Database quasi pieno: valuta il passaggio a Supabase Pro" |
 | TC-401 | file in `receipts` e `archives` | `job_storage_usage()` per 8 giorni con condizione vera | una riga al giorno in `storage_usage`; `storage_low` agli admin una volta a settimana |
 | TC-402 | Storage e R2 finti, ultimo backup riuscito ieri | backup; poi restore | solo i file nuovi, cifrati con la chiave pubblica `age`, caricati su R2; `archive_backed_up_at` solo sui PDF caricati; riga `backup` in `job_runs`; il restore decifra e ricarica negli stessi percorsi |
