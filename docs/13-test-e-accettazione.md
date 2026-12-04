@@ -275,6 +275,7 @@ Casi scritti nella Parte B per coprire ciò che i documenti chiedono e i casi so
 | TC-276 | 30 JPEG 1600 px qualità 0.7 | generazione del PDF | CPU misurata < 1 s; memoria e dimensione registrate; i JPEG nel PDF sono gli stessi byte |
 | TC-279 | pannello di prova su `workers.dev` | richiesta HEAD e apertura | intestazioni di 15; console senza errori CSP |
 | TC-281 | progetto di staging con dati di prova | job di backup, poi ripristino | tre file del DB e file su R2 cifrati; ripristino con gli stessi conteggi e gli stessi file |
+| TC-437 | scripts/restore-local | si leggono installa.ps1 e ripristino-mensile.ps1 | chiave age e token salvati solo con DPAPI; attività mensile con l'utente collegato; backup mensile da R2 decifrato e ripristinato con restore-check.sh; niente in chiaro dopo la prova; report con l'esito; nessun segreto negli script (D-70) |
 
 ### T-10
 
