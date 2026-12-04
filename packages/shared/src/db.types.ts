@@ -1726,6 +1726,7 @@ export type Database = {
         Returns: Json;
       };
       resolve_sos: { Args: { p_sos_id: string }; Returns: Json };
+      respond_sos: { Args: { p_response: string; p_sos_id: string }; Returns: Json };
       respond_swap: { Args: { p_accept: boolean; p_swap_id: string }; Returns: Json };
       revoke_leave: { Args: { p_leave_id: string; p_reason: string }; Returns: Json };
       revoke_user_sessions: { Args: { p_user: string }; Returns: number };

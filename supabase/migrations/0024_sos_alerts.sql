@@ -129,3 +129,6 @@ end $$;
 
 drop function sos_recipients(uuid, uuid);
 revoke all on function sos_targets(uuid, uuid) from public, anon, authenticated;
+-- le usano le policy (eseguite come authenticated); mai anon (TC-216)
+revoke all on function is_sos_sender(uuid), is_sos_recipient(uuid) from public, anon;
+grant execute on function is_sos_sender(uuid), is_sos_recipient(uuid) to authenticated;

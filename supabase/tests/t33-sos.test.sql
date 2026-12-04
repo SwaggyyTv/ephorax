@@ -1,4 +1,4 @@
--- T-33 SOS (R-85; 07 send_sos, resolve_sos; 11 sos, sos_resolved). TC-117 TC-410 TC-411 TC-429
+-- T-33 SOS (R-85; 07 send_sos, resolve_sos; 11 sos, sos_resolved). TC-117 TC-410 TC-411 TC-429 TC-431
 -- D-69 S-1 (Andrea, 04/12/2026): allarme a tutti gli operatori in servizio, TL e admin; fuori turno sos_low a chi è fuori servizio
 begin;
 \ir _tt.psql
@@ -44,6 +44,20 @@ select tt.err('select ' || tt.sos_sql('2026-11-26 10:30', p_op => tt.get('op')::
 reset role;
 select is((select count(*)::int from sos_events where client_op_id = tt.get('op')::uuid), 1, 'TC-410 [T-33] stesso client_op_id: un solo SOS');
 
+-- ---------- TC-431 [T-33] D-69 S-2: respond_sos ----------
+select tt.login('Marco Polo');
+select is(tt.err(format('select respond_sos(p_sos_id => %L, p_response => %L)', tt.sos_of('Luca Testa'), 'forse')), 'VALIDATION', 'TC-431 [T-33] risposta non valida → VALIDATION');
+select is(tt.err(format('select respond_sos(p_sos_id => %L, p_response => %L)', tt.sos_of('Luca Testa'), 'declined')), 'ok', 'TC-431 [T-33] respond_sos: Marco rifiuta');
+select is(tt.err(format('select respond_sos(p_sos_id => %L, p_response => %L)', tt.sos_of('Luca Testa'), 'accepted')), 'ok', 'TC-431 [T-33] e poi accetta (cambia idea)');
+reset role;
+select is((select response from sos_alerts where sos_id = tt.sos_of('Luca Testa') and profile_id = tt.uid('Marco Polo')), 'accepted', 'TC-431 [T-33] risposta salvata');
+select tt.login('Davide Ricci');
+select is(tt.err(format('select respond_sos(p_sos_id => %L, p_response => %L)', tt.sos_of('Luca Testa'), 'accepted')), 'FORBIDDEN', 'TC-431 [T-33] Davide (non destinatario) → FORBIDDEN');
+reset role;
+select tt.login('Luca Testa');
+select is((select count(*)::int from sos_alerts where sos_id = tt.sos_of('Luca Testa') and response = 'accepted'), 1, 'TC-431 [T-33] Luca vede chi ha accettato');
+reset role;
+
 -- ---------- TC-411 / TC-117 [T-33] resolve_sos ----------
 select tt.login('Luca Testa');
 select is(tt.err(format('select resolve_sos(p_sos_id => %L)', tt.sos_of('Luca Testa'))), 'FORBIDDEN', 'TC-411 [T-33] Luca sul proprio → FORBIDDEN');
@@ -64,6 +78,9 @@ select is(tt.notifs('sos_resolved', 'Giulia Bianchi'), 0, 'TC-411 [T-33] non a c
 select is(tt.audits('sos.resolved'), 1, 'TC-411 [T-33] sos.resolved nel registro');
 select tt.login('Massimiliano', 'aal2');
 select is(tt.err(format('select resolve_sos(p_sos_id => %L)', tt.sos_of('Luca Testa'))), 'INVALID_STATE', 'TC-117 [T-33] secondo resolve_sos → INVALID_STATE');
+reset role;
+select tt.login('Marco Polo');
+select is(tt.err(format('select respond_sos(p_sos_id => %L, p_response => %L)', tt.sos_of('Luca Testa'), 'declined')), 'INVALID_STATE', 'TC-431 [T-33] SOS chiuso → INVALID_STATE');
 reset role;
 
 -- ---------- TC-429 [T-33] D-69 S-1: SOS fuori turno ----------

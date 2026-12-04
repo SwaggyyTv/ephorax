@@ -2,7 +2,8 @@
 // "Inviato alle {ora}" (+ "arrivato in ritardo"), turno e progetto (nome in codice) con il team leader, "Precisione {n} m"
 // o "Posizione non disponibile", Apri in Mappe (D-25), Chiama {nome}, Chiama 112, Gestito (admin e TL del turno, non sul
 // proprio) con la conferma → resolve_sos. Gestito: card grigia "Gestito da {nome} alle {ora}". Realtime su sos_events.
-// T-33, TC-71.
+// T-33, TC-71. D-69 S-2: chi l'ha ricevuto (sos_alerts) risponde Accetta / Rifiuta (respond_sos); chi l'ha mandato e gli
+// admin vedono "Accettato da: …".
 import { TID, errorText, formatTime } from '@ephorax/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
@@ -30,6 +31,12 @@ interface Sos {
   shift: { project: { code_name: string } | null } | null;
 }
 
+interface Alert {
+  profile_id: string;
+  response: 'accepted' | 'declined' | null;
+  responded_at: string | null;
+}
+
 async function loadSos(id: string) {
   const { data, error } = await supabase
     .from('sos_events')
@@ -41,7 +48,7 @@ async function loadSos(id: string) {
   if (error) throw error;
   const s = data as unknown as Sos | null;
   if (!s) return null;
-  const [tl, ph] = await Promise.all([
+  const [tl, ph, al] = await Promise.all([
     s.shift_id
       ? supabase
           .from('shift_assignments')
@@ -51,11 +58,13 @@ async function loadSos(id: string) {
           .maybeSingle()
       : Promise.resolve({ data: null }),
     supabase.from('profiles').select('phone').eq('id', s.profile_id).maybeSingle(),
+    supabase.from('sos_alerts').select('profile_id, response, responded_at').eq('sos_id', s.id),
   ]);
   return {
     sos: s,
     tl: ((tl.data as { profile_id: string } | null)?.profile_id ?? null) as string | null,
     phone: ((ph.data as { phone: string | null } | null)?.phone ?? null) as string | null,
+    alerts: (al.data ?? []) as Alert[],
   };
 }
 
@@ -82,6 +91,11 @@ export default function SosScreen() {
         { event: 'UPDATE', schema: 'public', table: 'sos_events', filter: `id=eq.${id}` },
         () => void qc.invalidateQueries({ queryKey: key }),
       )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'sos_alerts', filter: `sos_id=eq.${id}` },
+        () => void qc.invalidateQueries({ queryKey: key }),
+      )
       .subscribe();
     return () => {
       void supabase.removeChannel(ch);
@@ -100,6 +114,22 @@ export default function SosScreen() {
   const s = d.sos;
   const name = names.data?.[s.profile_id] ?? '';
   const canResolve = !s.resolved_at && s.profile_id !== me && (profile?.system_role === 'admin' || d.tl === me);
+
+  const mine = d.alerts.find((a) => a.profile_id === me) ?? null;
+  const acceptedBy = d.alerts
+    .filter((a) => a.response === 'accepted')
+    .sort((a, b) => (a.responded_at ?? '').localeCompare(b.responded_at ?? ''))
+    .map((a) => names.data?.[a.profile_id] ?? '')
+    .filter(Boolean);
+
+  async function respond(response: 'accepted' | 'declined') {
+    setBusy(true);
+    setErr(null);
+    const { error } = await supabase.rpc('respond_sos', { p_sos_id: s.id, p_response: response });
+    setBusy(false);
+    if (error) setErr(errorText(error.message));
+    await qc.invalidateQueries({ queryKey: key });
+  }
 
   async function resolve() {
     setBusy(true);
@@ -129,6 +159,33 @@ export default function SosScreen() {
               : t('sos.noPosition')}
         </T>
       </Card>
+      {mine && !s.resolved_at ? (
+        <View style={{ gap: 8 }}>
+          {mine.response ? (
+            <T color={mine.response === 'accepted' ? c.ok : c.muted}>
+              {t(mine.response === 'accepted' ? 'sos.accepted' : 'sos.declined')}
+            </T>
+          ) : null}
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <View style={{ flex: 1 }}>
+              <Button
+                label={t('sos.accept')}
+                disabled={busy || mine.response === 'accepted'}
+                onPress={() => void respond('accepted')}
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Button
+                kind="secondary"
+                label={t('sos.decline')}
+                disabled={busy || mine.response === 'declined'}
+                onPress={() => void respond('declined')}
+              />
+            </View>
+          </View>
+        </View>
+      ) : null}
+      {acceptedBy.length ? <T>{t('sos.acceptedBy', { nomi: acceptedBy.join(', ') })}</T> : null}
       {hasPos ? (
         <Button
           label={t('sos.maps')}

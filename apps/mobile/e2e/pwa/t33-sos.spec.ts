@@ -1,4 +1,4 @@
-// T-33 SOS (08 M-22, M-22b, M-18; R-85…). TC-69 TC-71 TC-412 TC-430
+// T-33 SOS (08 M-22, M-22b, M-18; R-85…). TC-69 TC-71 TC-412 TC-430 TC-432
 // L'orologio della pagina non si ferma qui: l'anello dei 2 s usa il tempo vero. Si ferma solo quello del database.
 import { expect, test } from '@playwright/test';
 import { goTab, holdSos, moveTo, openApp, resetDb, secondPhone, setNow, SEED_NOW, sql, t, uid } from './_pwa';
@@ -69,4 +69,21 @@ test('TC-430 [T-33] D-69 S-5: senza rete la card SOS mostra subito "Chiama 112"'
   await expect(call).toBeVisible({ timeout: 15_000 });
   await context.setOffline(false);
   await expect(call).toHaveCount(0, { timeout: 15_000 });
+});
+
+test('TC-432 [T-33] D-69 S-2: Marco (in servizio) accetta l\'SOS di Luca; Luca vede chi arriva', async ({ page, browser }) => {
+  await openApp(page, 'Luca Testa');
+  await goTab(page, 'Timbra');
+  await holdSos(page, 2300);
+  await expect.poll(() => sosOf('Luca Testa').length).toBe(1);
+  await page.getByRole('dialog').getByRole('button', { name: t('Chiudi') }).click();
+  const id = sosOf('Luca Testa')[0]!.id;
+  const m = await secondPhone(browser);
+  await moveTo(m.ctx, 'VIP-A', 5);
+  await openApp(m.page, 'Marco Polo');
+  await m.page.goto(`/sos/${id}`);
+  await m.page.getByRole('button', { name: t('Accetta') }).click();
+  await expect(m.page.getByText(t("Hai accettato: chi l'ha mandato sa che arrivi."))).toBeVisible();
+  await expect(page.getByText(t('{nome} si sta occupando del tuo SOS.', { nome: 'Marco Polo' }))).toBeVisible({ timeout: 20_000 });
+  await m.ctx.close();
 });
