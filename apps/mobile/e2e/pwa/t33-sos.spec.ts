@@ -1,4 +1,4 @@
-// T-33 SOS (08 M-22, M-22b, M-18; R-85…). TC-69 TC-71 TC-412 TC-430 TC-432
+// T-33 SOS (08 M-22, M-22b, M-18; R-85…). TC-69 TC-71 TC-412 TC-430 TC-432 TC-435
 // L'orologio della pagina non si ferma qui: l'anello dei 2 s usa il tempo vero. Si ferma solo quello del database.
 import { expect, test } from '@playwright/test';
 import { goTab, holdSos, moveTo, openApp, resetDb, secondPhone, setNow, SEED_NOW, sql, t, uid } from './_pwa';
@@ -23,7 +23,7 @@ test('TC-69 [T-33] SOS rilasciato a 1 s: niente; 2 s: foglio rosso', async ({ pa
   await expect.poll(() => sosOf('Luca Testa').length).toBe(1);
 });
 
-test('TC-71 [T-33] Giulia apre /sos/{id} → Gestito → "Gestito da"', async ({ page, browser }) => {
+test('TC-71 [T-33] Giulia apre /sos/{id} → Chiudi con motivo e seconda conferma → "Chiuso da"', async ({ page, browser }) => {
   await openApp(page, 'Luca Testa');
   await holdSos(page, 2300);
   await expect.poll(() => sosOf('Luca Testa').length).toBe(1);
@@ -35,16 +35,21 @@ test('TC-71 [T-33] Giulia apre /sos/{id} → Gestito → "Gestito da"', async ({
   await expect(g.page.getByRole('heading', { name: t('SOS di {nome}', { nome: 'Luca Testa' }) })).toBeVisible();
   await expect(g.page.getByText(/Inviato alle \d\d:\d\d/)).toBeVisible();
   await expect(g.page.getByText(/Precisione \d+ m/)).toBeVisible();
-  await g.page.getByRole('button', { name: t('Gestito') }).click();
+  await g.page.getByTestId('sos-close').click();
   const c = g.page.getByRole('dialog');
-  await expect(c).toContainText(t("Segnare l'SOS come gestito? Gli altri vengono avvisati che te ne occupi tu."));
-  await c.getByRole('button', { name: t('Gestito') }).or(c.getByRole('button', { name: t('Conferma') })).first().click();
-  await expect(g.page.getByText(/Gestito da Giulia Bianchi alle \d\d:\d\d/)).toBeVisible();
-  await expect(g.page.getByRole('button', { name: t('Gestito') })).toHaveCount(0);
+  await expect(c).toContainText(t("Chiudere l'SOS al posto di {nome}? Scrivi il motivo: verrà registrato.", { nome: 'Luca Testa' }));
+  await expect(c.getByTestId('sos-reason-next')).toBeDisabled();
+  await c.getByLabel(t('Motivo')).fill('Luca è con me, tutto a posto');
+  await c.getByTestId('sos-reason-next').click();
+  await expect(c).toContainText(t("Confermi la chiusura? L'SOS risulterà finito per tutti."));
+  await c.getByTestId('sos-resolve-confirm').click();
+  await expect(g.page.getByText(/Chiuso da Giulia Bianchi alle \d\d:\d\d/)).toBeVisible();
+  await expect(g.page.getByText('Luca è con me, tutto a posto')).toBeVisible();
+  await expect(g.page.getByTestId('sos-close')).toHaveCount(0);
   await g.ctx.close();
 });
 
-test('TC-412 [T-33] SOS offline in coda; dopo l\'invio e la gestione "Giulia Bianchi si sta occupando del tuo SOS."; card SOS in Altro', async ({ page, context }) => {
+test('TC-412 [T-33] SOS offline in coda; dopo l\'invio "Il tuo SOS è attivo."; chiuso da Giulia "Chiuso da Giulia Bianchi"; card SOS in Altro', async ({ page, context }) => {
   await openApp(page, 'Luca Testa');
   await goTab(page, 'Altro');
   await expect(page.getByText(t('Avvisa team leader e admin con la tua posizione.'))).toBeVisible();
@@ -54,9 +59,10 @@ test('TC-412 [T-33] SOS offline in coda; dopo l\'invio e la gestione "Giulia Bia
   await expect(page.getByText(t("SOS in coda: chiama il 112 se è un'emergenza"))).toBeVisible();
   await context.setOffline(false);
   await expect.poll(() => sosOf('Luca Testa').length, { timeout: 30_000 }).toBe(1);
+  await expect(page.getByText(t('Il tuo SOS è attivo.'))).toBeVisible({ timeout: 15_000 });
   const { exec } = await import('./_pwa');
   exec(`update sos_events set resolved_by = '${uid('Giulia Bianchi')}', resolved_at = now() where profile_id = '${uid('Luca Testa')}'`);
-  await expect(page.getByText(t('{nome} si sta occupando del tuo SOS.', { nome: 'Giulia Bianchi' }))).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText(/Chiuso da Giulia Bianchi alle \d\d:\d\d/)).toBeVisible({ timeout: 20_000 });
 });
 
 test('TC-430 [T-33] D-69 S-5: senza rete la card SOS mostra subito "Chiama 112"', async ({ page, context }) => {
@@ -86,4 +92,20 @@ test('TC-432 [T-33] D-69 S-2: Marco (in servizio) accetta l\'SOS di Luca; Luca v
   await expect(m.page.getByText(t("Hai accettato: chi l'ha mandato sa che arrivi."))).toBeVisible();
   await expect(page.getByText(t('{nome} si sta occupando del tuo SOS.', { nome: 'Marco Polo' }))).toBeVisible({ timeout: 20_000 });
   await m.ctx.close();
+});
+
+test('TC-435 [T-33] D-69 S-6: Luca chiude il proprio SOS dalla card', async ({ page }) => {
+  await openApp(page, 'Luca Testa');
+  await goTab(page, 'Timbra');
+  await holdSos(page, 2300);
+  await expect.poll(() => sosOf('Luca Testa').length).toBe(1);
+  await page.getByRole('dialog').getByRole('button', { name: t('Chiudi') }).click();
+  await expect(page.getByText(t('Il tuo SOS è attivo.'))).toBeVisible({ timeout: 15_000 });
+  await page.getByRole('button', { name: t("Chiudi l'SOS") }).click();
+  await page.getByTestId('sos-close').click();
+  const c = page.getByRole('dialog');
+  await expect(c).toContainText(t("Chiudere il tuo SOS? Chi l'ha ricevuto viene avvisato che è finito."));
+  await c.getByTestId('sos-resolve-confirm').click();
+  await expect.poll(() => sosOf('Luca Testa')[0]!.resolved_by).toBe(uid('Luca Testa'));
+  await expect(page.getByTestId('sos-close')).toHaveCount(0);
 });

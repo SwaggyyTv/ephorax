@@ -225,7 +225,10 @@ Non è una RPC: Postgres non può firmare URL dello Storage. Il client chiama `s
 `p_sos_id`, `p_response` (`accepted` | `declined`). Solo chi l'ha ricevuto (riga in `sos_alerts`, altrimenti `FORBIDDEN`), finché l'SOS non è gestito (`INVALID_STATE`); risposta non valida `VALIDATION`. Si può cambiare risposta. Scrive `response` e `responded_at` (D-69 S-2, schermata M-22b).
 
 ### `resolve_sos`
-`p_sos_id`. Admin o TL del turno dell'SOS (i destinatari). Non il proprio. Solo se non è già gestito (`INVALID_STATE`). Imposta `resolved_by`, `resolved_at`; registro `sos.resolved`; notifica `sos_resolved` a chi l'ha mandato e agli altri destinatari (`sos_alerts`). R-85, schermata M-22b.
+`p_sos_id`, `p_reason` (facoltativo). Chiude l'SOS (D-69 S-6): chi l'ha mandato senza motivo; admin o TL del turno al suo posto solo con un motivo di almeno 5 caratteri (`REASON_REQUIRED`), altri `FORBIDDEN`. Solo se non è già chiuso (`INVALID_STATE`). Imposta `resolved_by`, `resolved_at`, `closed_reason`; registro `sos.resolved` con il motivo; notifica `sos_resolved` a chi l'ha mandato (se non l'ha chiuso lui) e agli altri destinatari (`sos_alerts`), mai a chi chiude. R-85, schermata M-22b.
+
+### `report_sos`
+`p_sos_id`, `p_text` (5–2000 caratteri, altrimenti `VALIDATION`). Solo a SOS chiuso (`INVALID_STATE`); lo scrive chi l'ha accettato per primo, un admin lo completa o lo corregge (altri `FORBIDDEN`). Imposta `report`, `report_by`, `report_at` (D-69 S-6).
 
 ### Creare, disattivare utenti e azzerare l'MFA
 Non sono RPC: servono la service role, che non sta in Postgres. Il pannello chiama direttamente le Edge Functions `invite-user`, `set-user-active` e `reset-mfa` (vedi sotto). (Prima c'era una RPC `admin_create_user` che chiamava la Edge Function: Postgres non può aspettare in modo affidabile una chiamata HTTP dentro una transazione.)

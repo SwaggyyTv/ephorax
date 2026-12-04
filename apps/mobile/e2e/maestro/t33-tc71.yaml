@@ -1,5 +1,5 @@
 appId: ${MAESTRO_APP_ID}
-name: 'TC-71 [T-33] notifica sos → M-22b → Gestito → Gestito da'
+name: 'TC-71 [T-33] notifica sos → M-22b → Chiudi con motivo → Chiuso da'
 tags: [T-33]
 ---
 - runFlow: { file: _lib/start.yaml, env: { NOW: "2026-11-26 07:40" } }
@@ -9,8 +9,13 @@ tags: [T-33]
 - openLink: "ephorax://sos/00000000-0000-4000-8000-000000000071"
 - assertVisible: "SOS di Luca Testa"
 - assertVisible: 'Inviato alle \d\d:\d\d'
-- tapOn: "Gestito"
-- assertVisible: 'Segnare l''SOS come gestito\? Gli altri vengono avvisati che te ne occupi tu\.'
+- tapOn: { id: "sos-close" }
+- assertVisible: 'Chiudere l''SOS al posto di Luca Testa\? Scrivi il motivo: verrà registrato\.'
+- tapOn: "Motivo"
+- inputText: "Luca con me, tutto a posto"
+- hideKeyboard
+- tapOn: { id: "sos-reason-next" }
+- assertVisible: 'Confermi la chiusura\? L''SOS risulterà finito per tutti\.'
 - tapOn: { id: "sos-resolve-confirm" }
-- assertVisible: 'Gestito da Giulia Bianchi alle \d\d:\d\d'
-- assertNotVisible: { text: "Gestito", enabled: true }
+- assertVisible: 'Chiuso da Giulia Bianchi alle \d\d:\d\d'
+- assertNotVisible: { id: "sos-close" }

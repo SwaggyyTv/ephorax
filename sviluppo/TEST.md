@@ -2,7 +2,7 @@
 
 Generato da `sviluppo/catalogo-test.mjs` con `node scripts/catalogo.mjs md`. Non modificare a mano.
 
-Totale: 356 test (338 automatici, 18 manuali). Con accesso esterno (fuori dal gate finché non arriva): 9.
+Totale: 359 test (341 automatici, 18 manuali). Con accesso esterno (fuori dal gate finché non arriva): 9.
 
 Tipi: `unit` Vitest · `pgTAP` database · `integ` RPC via supabase-js · `edge` Edge Functions (Deno) · `e2e-admin` Playwright sul pannello · `e2e-mobile` Maestro su Android · `pwa` Playwright WebKit sull'export web · `build` controllo su build e configurazione · `ci` passo di CI · `manuale` in `PER-ANDREA.md`.
 
@@ -480,14 +480,17 @@ Tipi: `unit` Vitest · `pgTAP` database · `integ` RPC via supabase-js · `edge`
 |---|---|---|---|---|---|
 | TC-117 | pgTAP | resolve_sos di Giulia poi admin → INVALID_STATE | 13 | `supabase/tests/t33-sos.test.sql` |  |
 | TC-69 | e2e-mobile+pwa | SOS rilasciato a 1 s: niente; 2 s: foglio | 13 | `apps/mobile/e2e/maestro/t33-tc69.yaml · apps/mobile/e2e/pwa/t33-sos.spec.ts` |  |
-| TC-71 | e2e-mobile+pwa | notifica sos → M-22b → Gestito → "Gestito da" | 13 | `apps/mobile/e2e/maestro/t33-tc71.yaml · apps/mobile/e2e/pwa/t33-sos.spec.ts` |  |
+| TC-71 | e2e-mobile+pwa | notifica sos → M-22b → Chiudi con motivo e seconda conferma → "Chiuso da" | 13 | `apps/mobile/e2e/maestro/t33-tc71.yaml · apps/mobile/e2e/pwa/t33-sos.spec.ts` |  |
 | TC-410 | pgTAP | send_sos | 05 R-85, 07 send_sos | `supabase/tests/t33-sos.test.sql` |  |
-| TC-411 | pgTAP | chi gestisce un SOS | 07 resolve_sos | `supabase/tests/t33-sos.test.sql` |  |
+| TC-411 | pgTAP | chi chiude un SOS | 07 resolve_sos | `supabase/tests/t33-sos.test.sql` |  |
 | TC-412 | pwa | SOS in coda e gestito | 08 M-22, M-18 | `apps/mobile/e2e/pwa/t33-sos.spec.ts` |  |
 | TC-429 | pgTAP | SOS: destinatari in servizio e fuori turno | 05 R-85, D-69 S-1 | `supabase/tests/t33-sos.test.sql` |  |
 | TC-430 | pwa | senza rete la card SOS mostra Chiama 112 | 08 M-22, D-69 S-5 | `apps/mobile/e2e/pwa/t33-sos.spec.ts` |  |
 | TC-431 | pgTAP | respond_sos: Accetta / Rifiuta | 07 respond_sos, D-69 S-2 | `supabase/tests/t33-sos.test.sql` |  |
 | TC-432 | pwa | Accetta da M-22b; chi l'ha mandato vede chi arriva | 08 M-22b, D-69 S-2 | `apps/mobile/e2e/pwa/t33-sos.spec.ts` |  |
+| TC-433 | pgTAP | report_sos: chi ha accettato per primo, l'admin completa | 07 report_sos, D-69 S-6 | `supabase/tests/t33-sos.test.sql` |  |
+| TC-434 | pgTAP | chi l'ha mandato chiude il proprio SOS | 07 resolve_sos, D-69 S-6 | `supabase/tests/t33-sos.test.sql` |  |
+| TC-435 | pwa | chi l'ha mandato chiude dalla card SOS | 08 M-18, M-22b, D-69 S-6 | `apps/mobile/e2e/pwa/t33-sos.spec.ts` |  |
 
 ## T-34
 

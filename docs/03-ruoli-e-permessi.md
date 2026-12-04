@@ -86,7 +86,8 @@ Regole per tutte le funzioni di supporto e per le policy:
 | Leggere e scrivere nella chat di progetto | ✓ | ✓ se membro (`is_channel_member`) | |
 | Inviare SOS | ✓ | ✓ | |
 | Ricevere SOS | ✓ tutti gli admin | TL del turno in corso | |
-| Segnare un SOS come gestito | ✓ | TL del turno | `resolve_sos`, dalla schermata M-22b |
+| Chiudere un SOS al posto di chi l'ha mandato (con motivo) | ✓ | TL del turno | `resolve_sos`, dalla schermata M-22b; chi l'ha mandato chiude il proprio (D-69 S-6) |
+| Scrivere o completare il report di un SOS | ✓ | chi l'ha accettato per primo | `report_sos`, a SOS chiuso (D-69 S-6) |
 
 ## Policy RLS
 

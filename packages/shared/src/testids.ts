@@ -21,7 +21,9 @@ export const TID = {
   notificationsOffBox: 'notifications-off-box',
   sosButton: 'sos-button',
   sosRing: 'sos-ring',
-  sosResolveConfirm: 'sos-resolve-confirm', // M-22b conferma nel foglio Gestito
+  sosResolveConfirm: 'sos-resolve-confirm', // M-22b conferma finale della chiusura (D-69 S-6)
+  sosClose: 'sos-close', // M-22b Chiudi l'SOS
+  sosReasonNext: 'sos-reason-next', // M-22b motivo scritto → seconda conferma
   // Servizio (M-09…M-12)
   serviceCount: 'service-count',
   toHandleBadge: 'to-handle-badge',

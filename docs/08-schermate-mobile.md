@@ -205,7 +205,7 @@ Card per certificazione: nome, chip "Valida" (verde) / "In scadenza" (ambra, ent
 Lista delle notifiche (ultime 100), non lette in grassetto, tocco → deep link e segna letta. **Segna tutte come lette**.
 
 ## M-22 SOS (pressione prolungata)
-Pulsante SOS: alla pressione parte un anello rosso che si riempie in 2 s con vibrazione leggera (niente vibrazione sulla PWA iPhone). Rilascio prima: annulla, nessun invio. Completato: vibrazione forte, foglio rosso "SOS inviato a team leader e admin. Resta dove sei se puoi." con **Chiama 112** e **Chiudi**. Offline: "SOS in coda: chiama il 112 se è un'emergenza". Senza rete la card mostra anche, subito sotto, **Chiama 112**, che apre il telefono sul 112 senza tenere premuto (D-69 S-5). Quando qualcuno lo segna come gestito, chi l'ha mandato vede "{nome} si sta occupando del tuo SOS."
+Pulsante SOS: alla pressione parte un anello rosso che si riempie in 2 s con vibrazione leggera (niente vibrazione sulla PWA iPhone). Rilascio prima: annulla, nessun invio. Completato: vibrazione forte, foglio rosso "SOS inviato a team leader e admin. Resta dove sei se puoi." con **Chiama 112** e **Chiudi**. Offline: "SOS in coda: chiama il 112 se è un'emergenza". Senza rete la card mostra anche, subito sotto, **Chiama 112**, che apre il telefono sul 112 senza tenere premuto (D-69 S-5). Quando qualcuno lo segna come gestito, chi l'ha mandato vede "{nome} si sta occupando del tuo SOS." Finché il suo SOS è aperto, sotto il pulsante: "Il tuo SOS è attivo.", chi l'ha accettato per primo e **Chiudi l'SOS** (apre M-22b); se l'ha chiuso un altro, "Chiuso da {nome} alle {ora}" per 24 ore (D-69 S-6).
 
 ## M-22b SOS ricevuto (`sos/[sosId]`)
 Si apre toccando la notifica `sos` (o `sos_resolved`). Schermata rossa chiara, leggibile in un colpo d'occhio:
@@ -214,8 +214,9 @@ Si apre toccando la notifica `sos` (o `sos_resolved`). Schermata rossa chiara, l
 - posizione: "Precisione {n} m" oppure "Posizione non disponibile"; pulsante nero **Apri in Mappe** con le coordinate dell'SOS (D-25);
 - **Chiama {nome}** (apre il telefono sul suo numero) e **Chiama 112**;
 - per chi l'ha ricevuto (`sos_alerts`) e finché l'SOS è aperto: **Accetta** e **Rifiuta** → `respond_sos`; dopo la risposta "Hai accettato: chi l'ha mandato sa che arrivi." oppure "Hai rifiutato.", e si può cambiare idea. Chi l'ha mandato e gli admin vedono "Accettato da: {nomi}" in ordine di risposta; nella card SOS di chi l'ha mandato compare "{nome} si sta occupando del tuo SOS." con il primo che ha accettato (D-69 S-2);
-- **Gestito** (solo admin e TL del turno, non sul proprio) → `resolve_sos`, conferma "Segnare l'SOS come gestito? Gli altri vengono avvisati che te ne occupi tu.";
-- se già gestito: card grigia "Gestito da {nome} alle {ora}", niente pulsante. Si aggiorna in tempo reale (`07`, Realtime).
+- **Chiudi l'SOS** (D-69 S-6) → `resolve_sos`: chi l'ha mandato con la conferma "Chiudere il tuo SOS? Chi l'ha ricevuto viene avvisato che è finito."; admin e TL del turno al suo posto con "Chiudere l'SOS al posto di {nome}? Scrivi il motivo: verrà registrato.", campo **Motivo** (almeno 5 caratteri) e una seconda conferma "Confermi la chiusura? L'SOS risulterà finito per tutti.";
+- se già chiuso: card grigia "Chiuso da {nome} alle {ora}" con il motivo, niente pulsante. Si aggiorna in tempo reale (`07`, Realtime);
+- a SOS chiuso, per chi l'ha accettato per primo e per gli admin: campo "Cosa è successo e chi l'ha gestito" e **Salva il report** → `report_sos`; il report salvato si vede in una card "Report di {nome}".
 
 ---
 

@@ -226,10 +226,10 @@ export const TEXTS: NotificationTexts = {
     "body_late": "{{name}} ha chiesto aiuto, inviato alle {{time}}. Tocca per la posizione"
   },
   "sos_resolved": {
-    "title": "SOS gestito",
-    "body": "{{actor}} si sta occupando dell'SOS di {{name}} (a chi l'ha mandato: \"{{actor}} si sta occupando del tuo SOS\")",
-    "body_other": "{{actor}} si sta occupando dell'SOS di {{name}}",
-    "body_self": "{{actor}} si sta occupando del tuo SOS"
+    "title": "SOS chiuso",
+    "body": "{{actor}} ha chiuso l'SOS di {{name}} (a chi l'ha mandato: \"{{actor}} ha chiuso il tuo SOS\")",
+    "body_other": "{{actor}} ha chiuso l'SOS di {{name}}",
+    "body_self": "{{actor}} ha chiuso il tuo SOS"
   },
   "storage_low": {
     "title": "Spazio quasi finito",
