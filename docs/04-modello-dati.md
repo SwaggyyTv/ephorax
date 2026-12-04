@@ -367,8 +367,12 @@ create table sos_events (
   device_at    timestamptz not null,            -- quando è stato premuto
   delayed      boolean not null default false,  -- arrivato dalla coda oltre sos_stale_minutes dopo device_at
   created_at   timestamptz not null default now(),
-  resolved_by  uuid references profiles(id),
-  resolved_at  timestamptz
+  resolved_by  uuid references profiles(id),  -- chi l'ha chiuso (D-69 S-6)
+  resolved_at  timestamptz,
+  closed_reason text,                         -- motivo se chiuso da admin o TL al posto di chi l'ha mandato
+  report       text check (report is null or length(report) between 5 and 2000),
+  report_by    uuid references profiles(id),  -- chi ha accettato per primo, o un admin
+  report_at    timestamptz
 );
 
 -- D-69 S-1: chi ha ricevuto ogni SOS e a che livello (full = allarme, low = notifica normale); Accetta/Rifiuta (S-2)
