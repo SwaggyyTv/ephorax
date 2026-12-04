@@ -15,7 +15,7 @@ select is(tt.try(format($$ update profiles set system_role = 'operator' where id
 reset role;
 
 -- ---------- TC-115 [T-10] Sara unica admin attiva: system_role = operator su di lei → LAST_ADMIN ----------
-update profiles set active = false where full_name = 'Massimiliano';
+update profiles set active = false where legal_name = 'Massimiliano';
 select tt.login('Sara Marini', 'aal2');
 select is(tt.err(format($$ update profiles set system_role = 'operator' where id = %L $$, tt.uid('Sara Marini'))), 'LAST_ADMIN',
   'TC-115 [T-10] Sara unica admin: system_role = operator → LAST_ADMIN');

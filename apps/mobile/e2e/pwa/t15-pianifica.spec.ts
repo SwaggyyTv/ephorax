@@ -15,7 +15,7 @@ test('TC-308 [T-15] Pianifica → Nuovo turno con Luca sovrapposto → Salva com
   await ed.getByLabel(t('Giorno')).fill('2026-11-27');
   await ed.getByLabel(t('Inizio')).fill('10:00');
   await ed.getByLabel(t('Fine')).fill('14:00');
-  await ed.getByRole('group', { name: 'Luca Testa' }).getByRole('checkbox').check();
+  await ed.getByRole('group', { name: 'Testa L.' }).getByRole('checkbox').check();
   await expect(ed.getByText(t('{n} avvisi. Puoi salvare lo stesso: chi forza viene registrato nel log.', { n: 1 }))).toBeVisible();
   await ed.getByRole('button', { name: t('Salva comunque ({n})', { n: 1 }) }).click();
   await expect(ed).toHaveCount(0);

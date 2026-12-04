@@ -24,7 +24,7 @@ create table tt.kv (k text primary key, v text);
 grant all on tt.kv to anon, authenticated;
 
 create function tt.uid(p text) returns uuid language sql stable security definer set search_path = public as
-  $$ select id from profiles where full_name = p $$;
+  $$ select id from profiles where legal_name = p $$;
 create function tt.shift(p_project text, p_day date) returns uuid language sql stable security definer set search_path = public as
   $$ select s.id from shifts s join projects p on p.id = s.project_id
      where p.code_name = p_project and (s.starts_at at time zone 'Europe/Rome')::date = p_day

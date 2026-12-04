@@ -19,6 +19,7 @@
     "RECEIPT_REQUIRED": "Lo scontrino è obbligatorio.",
     "SWAP_BLOCKED": "Il cambio non è possibile. (detail: motivi)",
     "REASON_REQUIRED": "Scrivi il motivo.",
+    "ALIAS_TAKEN": "Questo nome in codice è già usato.",
     "FUTURE_TIME": "L'orario non può essere nel futuro.",
     "STALE": "Il turno è stato modificato da un altro. Ricarica.",
     "ASSIGNMENT_HAS_ENTRY": "Questa persona ha già timbrato sul turno: non si può togliere.",
@@ -355,6 +356,10 @@
     "operatori": {
       "new": "Nuovo operatore",
       "name": "Nome",
+      "lastName": "Cognome",
+      "alias": "Nome in codice",
+      "aliasHint": "Facoltativo. Se c'è, nell'app si vede al posto di \"Cognome N.\"",
+      "shownAs": "Nell'app: {{nome}}",
       "email": "Email",
       "phone": "Telefono",
       "role": "Ruolo di sistema",

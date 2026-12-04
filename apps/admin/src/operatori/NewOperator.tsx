@@ -1,5 +1,5 @@
 'use client';
-// Modale "Nuovo operatore" (09 A-05): Nome, Email, Telefono, Ruolo di sistema, Lavora sui turni, K9 → invite-user.
+// Modale "Nuovo operatore" (09 A-05): Nome, Cognome (D-64.2), Email, Telefono, Ruolo di sistema, Lavora sui turni, K9 → invite-user.
 import { errorText, t } from '@ephorax/shared';
 import { useState, type FormEvent } from 'react';
 import { useAuth } from '../auth';
@@ -8,7 +8,8 @@ import { callFn } from './data';
 
 export function NewOperator({ onClose, onCreated }: { onClose(): void; onCreated(): void }) {
   const { requireAal2 } = useAuth();
-  const [name, setName] = useState('');
+  const [first, setFirst] = useState('');
+  const [last, setLast] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [role, setRole] = useState<'operator' | 'admin'>('operator');
@@ -24,7 +25,8 @@ export function NewOperator({ onClose, onCreated }: { onClose(): void; onCreated
     setErr(null);
     try {
       await callFn('invite-user', {
-        full_name: name.trim(),
+        first_name: first.trim(),
+        last_name: last.trim(),
         email: email.trim(),
         phone: phone.trim() || null,
         system_role: role,
@@ -43,7 +45,11 @@ export function NewOperator({ onClose, onCreated }: { onClose(): void; onCreated
       <form className="form" onSubmit={(e) => void submit(e)}>
         <label className="field">
           {t('admin.operatori.name')}
-          <input value={name} onChange={(e) => setName(e.target.value)} required minLength={2} maxLength={80} />
+          <input value={first} onChange={(e) => setFirst(e.target.value)} required maxLength={40} />
+        </label>
+        <label className="field">
+          {t('admin.operatori.lastName')}
+          <input value={last} onChange={(e) => setLast(e.target.value)} required maxLength={40} />
         </label>
         <label className="field">
           {t('admin.operatori.email')}

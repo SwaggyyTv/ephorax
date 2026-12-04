@@ -20,7 +20,9 @@ export function SchedaDati({ op, types, dogs, self, onChanged }: { op: Operator;
   const [warn, setWarn] = useState<string | null>(null);
   // R-81: togliere il K9 a chi ha un cane personale chiede conferma ("Max diventerà un cane del pool. Continuare?")
   const [k9Confirm, setK9Confirm] = useState(false);
-  const [name, setName] = useState(op.full_name);
+  const [first, setFirst] = useState(op.first_name);
+  const [last, setLast] = useState(op.last_name);
+  const [alias, setAlias] = useState(op.alias ?? '');
   const [phone, setPhone] = useState(op.phone ?? '');
   // Attivo segue subito il clic; se set-user-active rifiuta torna al valore del server
   const [active, setActiveLocal] = useState(op.active);
@@ -65,10 +67,21 @@ export function SchedaDati({ op, types, dogs, self, onChanged }: { op: Operator;
     <div className="card-grid">
       <section className="card">
         <h2 className="card-title">{t('admin.operatori.data')}</h2>
+        {/* D-64.2: nome e cognome separati, nome in codice facoltativo e unico; nell'app si vede full_name */}
         <label className="field">
           {t('admin.operatori.name')}
-          <input value={name} onChange={(e) => setName(e.target.value)} onBlur={() => name.trim() !== op.full_name && void save(() => updateProfile(op.id, { full_name: name.trim() }))} />
+          <input value={first} onChange={(e) => setFirst(e.target.value)} onBlur={() => first.trim() !== op.first_name && void save(() => updateProfile(op.id, { first_name: first.trim() }))} />
         </label>
+        <label className="field">
+          {t('admin.operatori.lastName')}
+          <input value={last} onChange={(e) => setLast(e.target.value)} onBlur={() => last.trim() && last.trim() !== op.last_name && void save(() => updateProfile(op.id, { last_name: last.trim() }))} />
+        </label>
+        <label className="field">
+          {t('admin.operatori.alias')}
+          <input value={alias} maxLength={40} onChange={(e) => setAlias(e.target.value)} onBlur={() => alias.trim() !== (op.alias ?? '') && void save(() => updateProfile(op.id, { alias: alias.trim() || null }))} />
+          <span className="muted">{t('admin.operatori.aliasHint')}</span>
+        </label>
+        <p className="muted">{t('admin.operatori.shownAs', { nome: op.full_name })}</p>
         <label className="field">
           {t('admin.operatori.phone')}
           <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} onBlur={() => phone.trim() !== (op.phone ?? '') && void save(() => updateProfile(op.id, { phone: phone.trim() || null }))} />

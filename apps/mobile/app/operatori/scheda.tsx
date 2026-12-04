@@ -1,4 +1,4 @@
-// M-28 Operatori, scheda (08): Nome, Telefono, Attivo (solo admin, set-user-active; non sulla propria scheda),
+// M-28 Operatori, scheda (08): Nome, Cognome, Nome in codice (D-64.2; il nome completo solo qui, sezione admin), Telefono, Attivo (solo admin, set-user-active; non sulla propria scheda),
 // certificazioni con scadenza. Salvataggio al cambio campo, toast "Salvato". L'id arriva dall'indirizzo (?id=).
 // Operatore K9 (con R-81), turni in arrivo, ore e nota spese arrivano con i loro ticket. T-10, TC-290.
 import { certStatus, errorText } from '@ephorax/shared';
@@ -20,13 +20,17 @@ export default function SchedaOperatore() {
   const { profile } = useAuth();
   const q = useQuery({ queryKey: ['person', id], queryFn: () => loadPerson(id), enabled: !!id });
   const p = q.data;
-  const [name, setName] = useState('');
+  const [first, setFirst] = useState('');
+  const [last, setLast] = useState('');
+  const [alias, setAlias] = useState('');
   const [phone, setPhone] = useState('');
   const [dates, setDates] = useState<Record<string, string>>({});
   const [toast, setToast] = useState<string | null>(null);
   useEffect(() => {
     if (!p) return;
-    setName(p.full_name);
+    setFirst(p.first_name);
+    setLast(p.last_name);
+    setAlias(p.alias ?? '');
     setPhone(p.phone ?? '');
     setDates(Object.fromEntries(p.certs.map((x) => [x.cert_code, x.expires_on ?? ''])));
   }, [p]);
@@ -46,7 +50,7 @@ export default function SchedaOperatore() {
   const admin = profile?.system_role === 'admin';
   const today = todayRome();
   return (
-    <Screen title={p?.full_name ?? ''}>
+    <Screen title={p?.legal_name ?? ''}>
       <View style={{ alignSelf: 'flex-start' }}>
         <Button kind="link" label={t('screens.operatori.backList')} onPress={() => router.back()} />
       </View>
@@ -58,14 +62,36 @@ export default function SchedaOperatore() {
             </T>
             <Field
               label={t('admin.operatori.name')}
-              value={name}
-              onChangeText={setName}
+              value={first}
+              onChangeText={setFirst}
+              onBlur={() => first.trim() !== p.first_name && void save(() => savePerson(p.id, { first_name: first.trim() }))}
+            />
+            <T v="footnote" muted>
+              {t('admin.operatori.lastName')}
+            </T>
+            <Field
+              label={t('admin.operatori.lastName')}
+              value={last}
+              onChangeText={setLast}
               onBlur={() =>
-                name.trim() &&
-                name.trim() !== p.full_name &&
-                void save(() => savePerson(p.id, { full_name: name.trim() }))
+                last.trim() && last.trim() !== p.last_name && void save(() => savePerson(p.id, { last_name: last.trim() }))
               }
             />
+            <T v="footnote" muted>
+              {t('admin.operatori.alias')}
+            </T>
+            <Field
+              label={t('admin.operatori.alias')}
+              value={alias}
+              maxLength={40}
+              onChangeText={setAlias}
+              onBlur={() =>
+                alias.trim() !== (p.alias ?? '') && void save(() => savePerson(p.id, { alias: alias.trim() || null }))
+              }
+            />
+            <T v="footnote" muted>
+              {t('admin.operatori.shownAs', { nome: p.full_name })}
+            </T>
             <T v="footnote" muted>
               {t('admin.operatori.phone')}
             </T>

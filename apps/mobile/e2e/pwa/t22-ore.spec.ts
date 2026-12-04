@@ -15,11 +15,11 @@ test('TC-361 [T-22] sab 28 10:00: richieste di fine in attesa, Correggi con moti
   await openApp(page, 'Massimiliano', { mfa: true });
   await goTab(page, 'Ore');
   const pending = page.getByRole('region', { name: t('Richieste di fine in attesa') });
-  await expect(pending).toContainText('Luca Testa');
+  await expect(pending).toContainText('Testa L.');
   await expect(pending.getByRole('button', { name: t('Non ancora') })).toBeVisible();
   await pending.getByRole('button', { name: t('Conferma') }).click();
   await expect(pending).toHaveCount(0);
-  const row = page.getByRole('listitem').filter({ hasText: 'Marco Polo' }).first();
+  const row = page.getByRole('listitem').filter({ hasText: 'Polo M.' }).first();
   await row.getByRole('button', { name: t('Correggi') }).click();
   const m = page.getByRole('dialog');
   await m.getByLabel(t('Uscita')).fill('19:41');

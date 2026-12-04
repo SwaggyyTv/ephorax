@@ -11,6 +11,6 @@ tags: [T-21]
 - tapOn: "Chiedi cambio turno"
 - assertVisible: 'Con chi cambi\?'
 - assertVisible: 'Questo turno richiede un binomio K9\.'
-- assertVisible: { id: "swap-candidate-Luca Testa", text: ".*Bloccato: .*" }
-- assertVisible: { id: "swap-choose-Luca Testa", enabled: false }
-- assertVisible: { id: "swap-choose-Marco Polo", enabled: true }
+- assertVisible: { id: "swap-candidate-Testa L.", text: ".*Bloccato: .*" }
+- assertVisible: { id: "swap-choose-Testa L.", enabled: false }
+- assertVisible: { id: "swap-choose-Polo M.", enabled: true }

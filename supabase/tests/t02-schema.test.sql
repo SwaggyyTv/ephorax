@@ -6,7 +6,7 @@ create extension if not exists pgtap with schema extensions;
 select plan(28 + 1 + 15 + 9 + 3);
 
 -- ---------- TC-203 [T-02] tutte le tabelle e le colonne di 04 esistono ----------
-select columns_are('public', 'profiles', array['id','full_name','email','phone','system_role','works_shifts','is_k9','active','locale','created_at','updated_at'], 'TC-203 [T-02] profiles');
+select columns_are('public', 'profiles', array['id','full_name','first_name','last_name','alias','legal_name','email','phone','system_role','works_shifts','is_k9','active','locale','created_at','updated_at'], 'TC-203 [T-02] profiles');
 select columns_are('public', 'certification_types', array['code','label_it','label_en','has_expiry'], 'TC-203 [T-02] certification_types');
 select columns_are('public', 'operator_certifications', array['id','profile_id','cert_code','expires_on'], 'TC-203 [T-02] operator_certifications');
 select columns_are('public', 'dogs', array['id','name','ownership','owner_id','olfactory','patrol','protection','status','notes','active'], 'TC-203 [T-02] dogs');

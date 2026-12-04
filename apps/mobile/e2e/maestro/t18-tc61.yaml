@@ -15,6 +15,6 @@ tags: [T-18]
 - tapOn: "Fine turno"
 - assertVisible: 'Terminare il turno\?'
 - tapOn: "Conferma fine turno"
-- assertVisible: { id: "end-requested-box", text: 'Fine turno richiesta alle 07:50\. In attesa che il team leader Giulia Bianchi la confermi\. Intanto il turno resta aperto\.' }
+- assertVisible: { id: "end-requested-box", text: 'Fine turno richiesta alle 07:50\. In attesa che il team leader Bianchi G. la confermi\. Intanto il turno resta aperto\.' }
 - assertVisible: { text: "Pausa", enabled: false }
 - assertVisible: "Annulla richiesta"

@@ -61,7 +61,7 @@ export function Scheda() {
         <>
           <header className="page-head">
             <div className="page-head-text">
-              <h1 className="page-title">{op.full_name}</h1>
+              <h1 className="page-title">{op.legal_name}</h1>
               <div className="chips">
                 <span className={op.active ? 'chip chip-ok' : 'chip chip-muted'}>
                   {t(op.active ? 'admin.operatori.active' : 'admin.operatori.inactive')}

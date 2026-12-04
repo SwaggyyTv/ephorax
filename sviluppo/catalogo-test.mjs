@@ -185,6 +185,8 @@ export const tests = [
     d: '`prefers-color-scheme: dark`', q: 'apertura di Turni', a: 'sfondo `#000000`, testo `#F5F5F7`' },
   { id: 'TC-426', tipo: 'unit', t: 'T-06', file: MU + 't06-session.test.ts', fonte: '15 Sessione mobile', titolo: 'sessione: secure-store su Android, storage del browser sul web',
     d: '`Platform.OS` android / web', q: 'si crea il client Supabase', a: 'su Android lo storage è `expo-secure-store`, sul web lo storage del browser; mai AsyncStorage per il token' },
+  { id: 'TC-436', tipo: 'pgTAP', t: 'T-03', file: DB + 't03-profiles.test.sql', fonte: '04 profiles, D-64.2', titolo: 'nome mostrato, nome e cognome, nome in codice',
+    d: 'seed; Marco con il nome in codice Falco', q: 'si leggono i profili; Luca prende lo stesso nome in codice; cambiano nome e cognome; Luca chiama profile_directory', a: '"Bianchi G.", nome e cognome divisi all\'ultimo spazio, "Massimiliano" senza nome; "Falco" al posto di "Polo M."; `ALIAS_TAKEN`; "De Luca A."; agli altri mai il nome completo (D-64.2)' },
 
   // ---------------- T-07 Scheletro pannello admin ----------------
   { id: 'TC-80', tipo: 'e2e-admin', t: 'T-07', file: AD + 't07-login.spec.ts', fonte: '13', titolo: 'login operatore → "riservato agli admin" e logout' },

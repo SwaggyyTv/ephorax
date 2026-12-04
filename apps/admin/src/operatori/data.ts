@@ -22,7 +22,11 @@ export interface Dog {
 }
 export interface Operator {
   id: string;
-  full_name: string;
+  full_name: string; // nome mostrato nell'app (D-64.2): nome in codice o "Cognome N."
+  first_name: string;
+  last_name: string;
+  alias: string | null;
+  legal_name: string; // nome completo: solo qui (A-05/A-06) e nei documenti esterni (D-64.2 N2)
   email: string;
   phone: string | null;
   system_role: 'admin' | 'operator';
@@ -44,8 +48,9 @@ export async function loadCertTypes(): Promise<CertType[]> {
 export async function loadOperators(): Promise<Operator[]> {
   const { data, error } = await supabase()
     .from('profiles')
-    .select('id, full_name, email, phone, system_role, works_shifts, is_k9, active, certs:operator_certifications(cert_code, expires_on)')
-    .order('full_name');
+    .select('id, full_name, first_name, last_name, alias, legal_name, email, phone, system_role, works_shifts, is_k9, active, certs:operator_certifications(cert_code, expires_on)')
+    .order('last_name')
+    .order('first_name');
   if (error) throw error;
   return data as Operator[];
 }
@@ -53,7 +58,7 @@ export async function loadOperators(): Promise<Operator[]> {
 export async function loadOperator(id: string): Promise<Operator | null> {
   const { data, error } = await supabase()
     .from('profiles')
-    .select('id, full_name, email, phone, system_role, works_shifts, is_k9, active, certs:operator_certifications(cert_code, expires_on)')
+    .select('id, full_name, first_name, last_name, alias, legal_name, email, phone, system_role, works_shifts, is_k9, active, certs:operator_certifications(cert_code, expires_on)')
     .eq('id', id)
     .maybeSingle();
   if (error) throw error;
@@ -78,7 +83,7 @@ export async function countFutureShifts(profileId: string): Promise<number> {
   return count ?? 0;
 }
 
-export async function updateProfile(id: string, patch: Partial<Pick<Operator, 'full_name' | 'phone' | 'system_role' | 'works_shifts'>>) {
+export async function updateProfile(id: string, patch: Partial<Pick<Operator, 'first_name' | 'last_name' | 'alias' | 'phone' | 'system_role' | 'works_shifts'>>) {
   const { error } = await supabase().from('profiles').update(patch).eq('id', id);
   if (error) throw error;
 }

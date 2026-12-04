@@ -13,16 +13,16 @@ test('TC-289 [T-10] reinvia invito: email nella casella di prova', async ({ page
   const box = async () =>
     ((await (await fetch(`${stack().INBUCKET_URL ?? 'http://127.0.0.1:54324'}/api/v1/messages`)).json()) as { messages_count?: number; total?: number });
   const before = (await box()).total ?? 0;
-  await page.getByRole('row', { name: /Luca Testa/ }).getByRole('button', { name: /reinvi/i }).click(); // A-13: reinvio invito (D-42)
+  await page.getByRole('row', { name: /Testa L\./ }).getByRole('button', { name: /reinvi/i }).click(); // A-13: reinvio invito (D-42)
   await expect(page.getByRole('status').filter({ hasText: t('Invito inviato') })).toBeVisible(); // attesa della risposta prima di contare
   expect((await box()).total ?? 0).toBeGreaterThan(before);
 });
 
 test('TC-289 [T-10] Azzera verifica in due passaggi su Sara: conferma con il testo di A-13', async ({ page }) => {
   await ensureTotp('Sara Marini');
-  await page.getByRole('row', { name: /Sara Marini/ }).getByRole('button', { name: t('Azzera verifica in due passaggi') }).click();
+  await page.getByRole('row', { name: /Marini S\./ }).getByRole('button', { name: t('Azzera verifica in due passaggi') }).click();
   const d = page.getByRole('dialog');
-  await expect(d.getByText(t("Al prossimo accesso {nome} dovrà configurare di nuovo l'app di autenticazione.", { nome: 'Sara Marini' }))).toBeVisible();
+  await expect(d.getByText(t("Al prossimo accesso {nome} dovrà configurare di nuovo l'app di autenticazione.", { nome: 'Marini S.' }))).toBeVisible();
   await d.getByRole('button', { name: t('Azzera verifica in due passaggi') }).click();
   await expect.poll(() => sql(`select 1 from auth.mfa_factors where user_id = '${uid('Sara Marini')}'`).length).toBe(0);
 });

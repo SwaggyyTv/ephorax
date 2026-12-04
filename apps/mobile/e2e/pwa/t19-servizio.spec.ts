@@ -22,16 +22,16 @@ test('TC-344 [T-19] M-09: 3/3 in servizio, da gestire ambra, TEAM con stati, car
   const todo = page.getByTestId(TID.toHandleBadge);
   await expect(todo).toHaveText('1');
   await expect(todo).toHaveAttribute('data-tone', 'warn');
-  await expect(page.getByTestId(TID.teamRow('Marco Polo'))).toContainText(/K9 Max · dalle 07:28/);
-  await expect(page.getByTestId(TID.teamRow('Marco Polo'))).toContainText(t('In servizio'));
-  await expect(page.getByTestId(TID.teamRow('Luca Testa'))).toContainText(t('Fuori zona'));
-  await expect(page.getByTestId(TID.teamRow('Davide Ricci'))).toContainText(t('Non ancora'));
-  const oz = page.getByTestId(TID.outOfZoneCard('Luca Testa'));
-  await expect(oz).toContainText(t('{nome} fuori zona', { nome: 'Luca Testa' }));
+  await expect(page.getByTestId(TID.teamRow('Polo M.'))).toContainText(/K9 Max · dalle 07:28/);
+  await expect(page.getByTestId(TID.teamRow('Polo M.'))).toContainText(t('In servizio'));
+  await expect(page.getByTestId(TID.teamRow('Testa L.'))).toContainText(t('Fuori zona'));
+  await expect(page.getByTestId(TID.teamRow('Ricci D.'))).toContainText(t('Non ancora'));
+  const oz = page.getByTestId(TID.outOfZoneCard('Testa L.'));
+  await expect(oz).toContainText(t('{nome} fuori zona', { nome: 'Testa L.' }));
   await expect(oz).toContainText(/Entrata alle 07:31, a \d+ m dal punto/);
   await oz.getByRole('button', { name: t('Correggi arrivo') }).click();
   const m = page.getByRole('dialog');
-  await expect(m).toContainText(t('{nome} ha timbrato alle {ora}, fuori zona. Indica quando è arrivato davvero. Non cambia nient\'altro.', { nome: 'Luca Testa', ora: '07:31' }));
+  await expect(m).toContainText(t('{nome} ha timbrato alle {ora}, fuori zona. Indica quando è arrivato davvero. Non cambia nient\'altro.', { nome: 'Testa L.', ora: '07:31' }));
   await m.getByLabel(t('Arrivo reale')).fill('08:15');
   await m.getByRole('button', { name: t('Salva arrivo') }).click();
   await expect(m.getByText(t("L'arrivo non può essere nel futuro"))).toBeVisible();
@@ -41,8 +41,8 @@ test('TC-64 [T-19] Era sul punto → card sparisce, badge diminuisce', async ({ 
   await giulia(page);
   const badge = tabBar(page).getByRole('tab', { name: new RegExp(t('Servizio')) });
   await expect(badge).toContainText('1');
-  await page.getByTestId(TID.outOfZoneCard('Luca Testa')).getByRole('button', { name: t('Era sul punto') }).click();
-  await expect(page.getByTestId(TID.outOfZoneCard('Luca Testa'))).toHaveCount(0);
+  await page.getByTestId(TID.outOfZoneCard('Testa L.')).getByRole('button', { name: t('Era sul punto') }).click();
+  await expect(page.getByTestId(TID.outOfZoneCard('Testa L.'))).toHaveCount(0);
   await expect(badge).not.toContainText('1');
   expect(sql<{ r: string }>(`select oz_resolution::text r from time_entries where profile_id = '${uid('Luca Testa')}' and shift_id = '${s3()}'`)[0]!.r).not.toBeNull();
 });
@@ -55,8 +55,8 @@ test('TC-72 [T-19] Passa il ruolo: chi ha chiesto di finire non compare nella se
   await expect(sheet).toContainText(t('{progetto} · Sei il team leader e ci sono ancora {n} operatori in servizio.', { progetto: 'VIP-A', n: 2 }));
   const sel = sheet.getByRole('combobox');
   const opts = await sel.locator('option').allTextContents();
-  expect(opts.join('|')).toContain('Luca Testa');
-  expect(opts.join('|')).not.toContain('Marco Polo');
+  expect(opts.join('|')).toContain('Testa L.');
+  expect(opts.join('|')).not.toContain('Polo M.');
 });
 
 test('TC-65 [T-19] Chiudi per tutti tranne Luca → Chiudi turno per 2 → report → note → Salva', async ({ page }) => {
@@ -64,8 +64,8 @@ test('TC-65 [T-19] Chiudi per tutti tranne Luca → Chiudi turno per 2 → repor
   await page.getByRole('button', { name: t('Termina servizio') }).click();
   await page.getByRole('dialog').getByRole('button', { name: t('Chiudi per tutti') }).click();
   const close = page.getByRole('dialog');
-  await expect(close.getByRole('checkbox', { name: /Giulia Bianchi|Tu/ })).toBeDisabled();
-  await close.getByRole('checkbox', { name: /Luca Testa/ }).uncheck();
+  await expect(close.getByRole('checkbox', { name: /Bianchi G\.|Tu/ })).toBeDisabled();
+  await close.getByRole('checkbox', { name: /Testa L\./ }).uncheck();
   await expect(close.getByText(t('Chi resta chiuderà con la conferma di un admin.'))).toBeVisible();
   await close.getByRole('button', { name: t('Chiudi turno per {n}', { n: 2 }) }).click();
   await expect(page.getByText(t('Turno chiuso per {n}. Gli altri restano in servizio.', { n: 2 }))).toBeVisible();
@@ -91,7 +91,7 @@ test('TC-345 [T-19] M-08: Report del servizio e Il mio report', async ({ page })
   await page.getByRole('dialog').getByRole('button', { name: t('Chiudi turno per {n}', { n: 3 }) }).click();
   const rep = page.getByRole('dialog', { name: t('Fine servizio · {progetto}', { progetto: 'VIP-A' }) });
   const svc = rep.getByRole('region', { name: t('Report del servizio') });
-  for (const n of ['Giulia Bianchi', 'Marco Polo', 'Luca Testa']) await expect(svc).toContainText(n);
+  for (const n of ['Bianchi G.', 'Polo M.', 'Testa L.']) await expect(svc).toContainText(n);
   await expect(svc).toContainText(/07:25 → 07:40 · 0 h 15/);
   await expect(svc).toContainText(/Pasti/); // spesa del servizio (x2, 38 €)
   await expect(svc.getByLabel(t('Note e appunti del team leader'))).toHaveAttribute('placeholder', t('Cosa è successo, cosa ricordare, richieste al cliente'));

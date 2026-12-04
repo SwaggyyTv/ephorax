@@ -40,17 +40,17 @@ reset role;
 select tt.login('Massimiliano', 'aal2');
 select is(tt.err(tt.save_sql(tt.draft('VIP-B', '2026-12-02 08:00', '2026-12-02 12:00', array[]::text[]), true)), 'VALIDATION', 'TC-298 [T-13] nessun operatore → VALIDATION');
 reset role;
-update profiles set active = false where full_name = 'Davide Ricci';
+update profiles set active = false where legal_name = 'Davide Ricci';
 select tt.login('Massimiliano', 'aal2');
 select is(tt.err(tt.save_sql(tt.draft('VIP-B', '2026-12-02 08:00', '2026-12-02 12:00', array['Davide Ricci']), true)), 'VALIDATION', 'TC-298 [T-13] profilo disattivato → VALIDATION');
 reset role;
-update profiles set active = true where full_name = 'Davide Ricci';
+update profiles set active = true where legal_name = 'Davide Ricci';
 -- admin senza works_shifts
-update profiles set works_shifts = false where full_name = 'Sara Marini';
+update profiles set works_shifts = false where legal_name = 'Sara Marini';
 select tt.login('Massimiliano', 'aal2');
 select is(tt.err(tt.save_sql(tt.draft('VIP-B', '2026-12-02 08:00', '2026-12-02 12:00', array['Sara Marini']), true)), 'VALIDATION', 'TC-298 [T-13] senza works_shifts → VALIDATION');
 reset role;
-update profiles set works_shifts = true where full_name = 'Sara Marini';
+update profiles set works_shifts = true where legal_name = 'Sara Marini';
 update dogs set active = false where name = 'Ila';
 select tt.login('Massimiliano', 'aal2');
 select is(tt.err(tt.save_sql(tt.draft('Training K9', '2026-12-02 08:00', '2026-12-02 12:00', array['Davide Ricci/Ila'], true), true)), 'VALIDATION', 'TC-298 [T-13] cane non attivo → VALIDATION');
@@ -65,7 +65,7 @@ update projects set active = true where code_name = 'VIP-B';
 select tt.login('Massimiliano', 'aal2');
 select tt.set('r299', tt.call(tt.save_sql(tt.draft('VIP-B', '2026-12-03 08:00', '2026-12-03 12:00', array['Luca Testa', 'Marco Polo'], p_tl => 'nessuno'), true)::text)::text);
 reset role;
-select is((select p.full_name from shift_assignments a join profiles p on p.id = a.profile_id
+select is((select p.legal_name from shift_assignments a join profiles p on p.id = a.profile_id
   where a.shift_id = ((tt.get('r299')::jsonb)->'data'->>'shift_id')::uuid and a.is_team_leader), 'Luca Testa', 'TC-299 [T-13] senza TL il primo dell''elenco diventa TL');
 select tt.login('Massimiliano', 'aal2');
 select is(tt.err(tt.save_sql((select jsonb_set(d, '{assignments}', (select jsonb_agg(jsonb_set(x, '{is_team_leader}',

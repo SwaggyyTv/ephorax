@@ -9,7 +9,7 @@ select plan(75);
 create schema tt;
 grant usage on schema tt to anon, authenticated;
 create function tt.uid(p text) returns uuid language sql stable security definer set search_path = public as
-  $$ select id from profiles where full_name = p $$;
+  $$ select id from profiles where legal_name = p $$;
 create function tt.shift(p_project text, p_day date) returns uuid language sql stable security definer set search_path = public as
   $$ select s.id from shifts s join projects p on p.id = s.project_id
      where p.code_name = p_project and (s.starts_at at time zone 'Europe/Rome')::date = p_day $$;
@@ -92,7 +92,7 @@ reset role;
 
 -- ---------- TC-219 [T-03] profiles: sé stessi e colleghi di turno ----------
 select tt.login('Luca Testa');
-select set_eq($$ select full_name from profiles $$,
+select set_eq($$ select legal_name from profiles $$,
   $$ values ('Luca Testa'), ('Giulia Bianchi'), ('Marco Polo'), ('Davide Ricci') $$,
   'TC-219 [T-03] Luca vede sé, Giulia, Marco, Davide; non Sara né Massimiliano');
 reset role;
@@ -100,7 +100,7 @@ select tt.login('Massimiliano', 'aal2');
 select is((select count(*)::int from profiles), tt.n('profiles'), 'TC-219 [T-03] admin aal2 vede tutti i profili');
 reset role;
 select tt.login('Massimiliano', 'aal1');
-select ok(not exists(select 1 from profiles where full_name = 'Luca Testa'), 'TC-219 [T-03] admin aal1 vale come operatore: non vede Luca');
+select ok(not exists(select 1 from profiles where legal_name = 'Luca Testa'), 'TC-219 [T-03] admin aal1 vale come operatore: non vede Luca');
 reset role;
 
 -- ---------- TC-220 [T-03] certificazioni e cataloghi ----------
@@ -300,7 +300,7 @@ declare r text[] := '{}';
 begin
   r := r || tt.try(format($q$ insert into profiles (id, full_name, email) values (%L, 'Nuovo %s', %L) $q$,
                           p_user, p_tag, 't03.new.' || p_tag || '@test.invalid'));
-  r := r || tt.try(format($q$ update profiles set phone = '+39 000 %s' where full_name = 'Sara Marini' $q$, p_tag));
+  r := r || tt.try(format($q$ update profiles set phone = '+39 000 %s' where legal_name = 'Sara Marini' $q$, p_tag));
   r := r || tt.try(format($q$ insert into operator_certifications (profile_id, cert_code, expires_on) values (%L, 'defensive_driving', '2027-06-30') $q$,
                           tt.uid(case p_tag when 'aal2' then 'Luca Testa' when 'aal1' then 'Giulia Bianchi' else 'Marco Polo' end)));
   r := r || tt.try(format($q$ update operator_certifications set expires_on = '2027-12-31' where profile_id = %L and cert_code = 'gun_license' $q$,

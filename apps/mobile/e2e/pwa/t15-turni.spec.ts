@@ -20,7 +20,7 @@ test('TC-309 [T-15] Luca: card di s4 e scheda con tutti i blocchi', async ({ pag
   await expect(card).toContainText('VIP-A');
   await expect(card).toContainText('Ven 27');
   await expect(card).toContainText('07:30 → 19:30');
-  await expect(card).toContainText('Team leader: Giulia Bianchi');
+  await expect(card).toContainText('Team leader: Bianchi G.');
   await expect(card).toContainText(/Con te: Marco/);
   await expect(card).toContainText(t('Dettagli ›'));
   await card.click();
@@ -35,7 +35,7 @@ test('TC-309 [T-15] Luca: card di s4 e scheda con tutti i blocchi', async ({ pag
   await expect(block(page, 'Il team')).toContainText('K9 · Max');
   await expect(block(page, 'Requisiti')).toContainText(/Per te: Porto d'armi scade il/);
   await expect(block(page, 'Note del turno')).toBeVisible();
-  await expect(block(page, 'Cronologia')).toContainText('Cambio concordato: Sara Marini → Luca Testa');
+  await expect(block(page, 'Cronologia')).toContainText('Cambio concordato: Marini S. → Testa L.');
 });
 
 test('TC-310 [T-15] s3: admin "Gestione del turno…"', async ({ page }) => {

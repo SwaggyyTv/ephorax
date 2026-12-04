@@ -16,7 +16,7 @@ const status = () => JSON.parse(execSync('pnpm exec supabase status -o json', { 
 const db = () => status().DB_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
 const psql = (q) => runPsql(db(), ['-At', '-v', 'ON_ERROR_STOP=1', '-c', q], { encoding: 'utf8' }).trim();
 const S3 = `(select s.id from shifts s join projects p on p.id = s.project_id where p.code_name = 'VIP-A' and (s.starts_at at time zone 'Europe/Rome')::date = '2026-11-26')`;
-const uid = (n) => `(select id from profiles where full_name = '${n}')`;
+const uid = (n) => `(select id from profiles where legal_name = '${n}')`;
 
 const FIXTURES = {
   // s3 chiuso per tutti (come tt.close_open_s3)
@@ -92,7 +92,7 @@ const routes = {
   'GET /totp': async (q) => {
     const name = (q.get('name') ?? '').replace(/[^\w ]/g, '');
     if (!secrets.has(name)) {
-      const email = psql(`select email from profiles where full_name = '${name}'`);
+      const email = psql(`select email from profiles where legal_name = '${name}'`);
       const s = await auth('token?grant_type=password', null, { email, password: process.env.SEED_PASSWORD });
       psql(`delete from auth.mfa_factors where user_id = ${uid(name)}`);
       const f = await auth('factors', s.access_token, { factor_type: 'totp', friendly_name: 'maestro' });
@@ -158,7 +158,7 @@ export function startControl(port = 8788) {
 export function maestroEnv() {
   const env = { SEED_PASSWORD: process.env.SEED_PASSWORD ?? '', CTL: 'http://127.0.0.1:8788', APP_ID: process.env.APP_ID ?? 'it.k9pro.ephorax' };
   for (const [k, n] of Object.entries({ MARCO: 'Marco Polo', GIULIA: 'Giulia Bianchi', LUCA: 'Luca Testa', DAVIDE: 'Davide Ricci', MASSIMILIANO: 'Massimiliano', SARA: 'Sara Marini' }))
-    env[`EMAIL_${k}`] = psql(`select email from profiles where full_name = '${n}'`);
+    env[`EMAIL_${k}`] = psql(`select email from profiles where legal_name = '${n}'`);
   return env;
 }
 

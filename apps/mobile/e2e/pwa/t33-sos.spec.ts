@@ -32,18 +32,18 @@ test('TC-71 [T-33] Giulia apre /sos/{id} → Chiudi con motivo e seconda conferm
   await moveTo(g.ctx, 'VIP-A', 5);
   await openApp(g.page, 'Giulia Bianchi');
   await g.page.goto(`/sos/${id}`);
-  await expect(g.page.getByRole('heading', { name: t('SOS di {nome}', { nome: 'Luca Testa' }) })).toBeVisible();
+  await expect(g.page.getByRole('heading', { name: t('SOS di {nome}', { nome: 'Testa L.' }) })).toBeVisible();
   await expect(g.page.getByText(/Inviato alle \d\d:\d\d/)).toBeVisible();
   await expect(g.page.getByText(/Precisione \d+ m/)).toBeVisible();
   await g.page.getByTestId('sos-close').click();
   const c = g.page.getByRole('dialog');
-  await expect(c).toContainText(t("Chiudere l'SOS al posto di {nome}? Scrivi il motivo: verrà registrato.", { nome: 'Luca Testa' }));
+  await expect(c).toContainText(t("Chiudere l'SOS al posto di {nome}? Scrivi il motivo: verrà registrato.", { nome: 'Testa L.' }));
   await expect(c.getByTestId('sos-reason-next')).toBeDisabled();
   await c.getByLabel(t('Motivo')).fill('Luca è con me, tutto a posto');
   await c.getByTestId('sos-reason-next').click();
   await expect(c).toContainText(t("Confermi la chiusura? L'SOS risulterà finito per tutti."));
   await c.getByTestId('sos-resolve-confirm').click();
-  await expect(g.page.getByText(/Chiuso da Giulia Bianchi alle \d\d:\d\d/)).toBeVisible();
+  await expect(g.page.getByText(/Chiuso da Bianchi G. alle \d\d:\d\d/)).toBeVisible();
   await expect(g.page.getByText('Luca è con me, tutto a posto')).toBeVisible();
   await expect(g.page.getByTestId('sos-close')).toHaveCount(0);
   await g.ctx.close();
@@ -62,7 +62,7 @@ test('TC-412 [T-33] SOS offline in coda; dopo l\'invio "Il tuo SOS è attivo."; 
   await expect(page.getByText(t('Il tuo SOS è attivo.'))).toBeVisible({ timeout: 15_000 });
   const { exec } = await import('./_pwa');
   exec(`update sos_events set resolved_by = '${uid('Giulia Bianchi')}', resolved_at = now() where profile_id = '${uid('Luca Testa')}'`);
-  await expect(page.getByText(/Chiuso da Giulia Bianchi alle \d\d:\d\d/)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/Chiuso da Bianchi G. alle \d\d:\d\d/)).toBeVisible({ timeout: 20_000 });
 });
 
 test('TC-430 [T-33] D-69 S-5: senza rete la card SOS mostra subito "Chiama 112"', async ({ page, context }) => {
@@ -90,7 +90,7 @@ test('TC-432 [T-33] D-69 S-2: Marco (in servizio) accetta l\'SOS di Luca; Luca v
   await m.page.goto(`/sos/${id}`);
   await m.page.getByRole('button', { name: t('Accetta') }).click();
   await expect(m.page.getByText(t("Hai accettato: chi l'ha mandato sa che arrivi."))).toBeVisible();
-  await expect(page.getByText(t('{nome} si sta occupando del tuo SOS.', { nome: 'Marco Polo' }))).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(t('{nome} si sta occupando del tuo SOS.', { nome: 'Polo M.' }))).toBeVisible({ timeout: 20_000 });
   await m.ctx.close();
 });
 

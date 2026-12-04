@@ -44,7 +44,7 @@ test('TC-351 [T-20] M-25: card "Ferie · Luca Testa" con Approva', async ({ page
   await openApp(page, 'Massimiliano', { mfa: true });
   await goTab(page, 'Approva');
   await expect(page.getByRole('heading', { name: t('Da approvare') })).toBeVisible();
-  const card = page.getByRole('article', { name: t('Ferie · {nome}', { nome: 'Luca Testa' }) });
+  const card = page.getByRole('article', { name: t('Ferie · {nome}', { nome: 'Testa L.' }) });
   await expect(card).toContainText('Impegno familiare');
   await card.getByRole('button', { name: t('Approva') }).click();
   await expect(card).toHaveCount(0);

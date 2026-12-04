@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TextInput, View } from 'react-native';
 import { useAuth } from '../../src/auth';
-import { channelKey, firstName, loadChannel, loadNames, namesKey, type Message } from '../../src/chat/data';
+import { channelKey, authorName, loadChannel, loadNames, namesKey, type Message } from '../../src/chat/data';
 import { useOffline } from '../../src/offline/OfflineProvider';
 import { supabase } from '../../src/supabase';
 import { useTheme } from '../../src/theme';
@@ -105,7 +105,7 @@ export default function ChatChannel() {
         return (
           <View key={m.id} style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '80%', gap: 2 }}>
             <T v="footnote" color={c.muted} style={{ textAlign: mine ? 'right' : 'left' }}>
-              {`${mine ? '' : `${firstName(names.data?.[m.author_id])} · `}${formatTime(new Date(m.created_at))}`}
+              {`${mine ? '' : `${authorName(names.data?.[m.author_id])} · `}${formatTime(new Date(m.created_at))}`}
             </T>
             <View
               style={{

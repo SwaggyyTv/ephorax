@@ -210,6 +210,7 @@ Casi scritti nella Parte B per coprire ciò che i documenti chiedono e i casi so
 | TC-235 | un PDF in `archives` | Luca e admin aal2 leggono; Luca e admin scrivono e cancellano | solo l'admin legge; nessun utente scrive o cancella |
 | TC-236 | utente in `auth.users` senza riga in `profiles` | chiama una RPC | `NOT_AUTHENTICATED`; `select` senza righe |
 | TC-424 | `supabase/config.jsonc` | si legge la config | `minimum_password_length = 10`, MFA TOTP abilitata in iscrizione e verifica |
+| TC-436 | seed; Marco con il nome in codice Falco | si leggono i profili; Luca prende lo stesso nome in codice; cambiano nome e cognome; Luca chiama profile_directory | "Bianchi G.", nome e cognome divisi all'ultimo spazio, "Massimiliano" senza nome; "Falco" al posto di "Polo M."; `ALIAS_TAKEN`; "De Luca A."; agli altri mai il nome completo (D-64.2) |
 
 ### T-04
 

@@ -31,17 +31,17 @@ test('TC-61 [T-18] Pausa → Riprendi → Fine turno → "Fine turno richiesta"'
   await setNow('2026-11-26 07:50', page); // la pausa deve durare (break_end_after_start)
   await page.getByRole('button', { name: t('Riprendi') }).click();
   await requestEnd(page);
-  await expect(page.getByTestId(TID.endRequestedBox)).toHaveText(t(REQUESTED, { ora: '07:50', nome: 'Giulia Bianchi' }));
+  await expect(page.getByTestId(TID.endRequestedBox)).toHaveText(t(REQUESTED, { ora: '07:50', nome: 'Bianchi G.' }));
 });
 
 test('TC-335 [T-18] con richiesta: Pausa disabilitata, Annulla richiesta; dopo la conferma card verde e Report del turno', async ({ page, browser }) => {
   await requestEnd(page);
   await expect(page.getByRole('button', { name: t('Pausa') })).toBeDisabled();
   await expect(page.getByRole('button', { name: t('Annulla richiesta') })).toBeVisible();
-  await expect(page.getByTestId(TID.endRequestedBox)).toContainText(t(REQUESTED, { ora: '07:40', nome: 'Giulia Bianchi' }));
+  await expect(page.getByTestId(TID.endRequestedBox)).toContainText(t(REQUESTED, { ora: '07:40', nome: 'Bianchi G.' }));
   const g = await giuliaService(browser);
-  const card = g.page.getByTestId(TID.endRequestCard('Marco Polo'));
-  await expect(card).toContainText(t('{nome} chiede di terminare', { nome: 'Marco Polo' }));
+  const card = g.page.getByTestId(TID.endRequestCard('Polo M.'));
+  await expect(card).toContainText(t('{nome} chiede di terminare', { nome: 'Polo M.' }));
   await card.getByRole('button', { name: t('Conferma') }).click();
   await g.ctx.close();
   const done = page.getByTestId(TID.shiftDoneCard);
@@ -53,7 +53,7 @@ test('TC-335 [T-18] con richiesta: Pausa disabilitata, Annulla richiesta; dopo l
 test('TC-336 [T-18] Giulia: Non ancora → la card sparisce; Marco vede "Il team leader ti chiede di restare in servizio."', async ({ page, browser }) => {
   await requestEnd(page);
   const g = await giuliaService(browser);
-  const card = g.page.getByTestId(TID.endRequestCard('Marco Polo'));
+  const card = g.page.getByTestId(TID.endRequestCard('Polo M.'));
   await card.getByRole('button', { name: t('Non ancora') }).click();
   await expect(card).toHaveCount(0);
   await g.ctx.close();

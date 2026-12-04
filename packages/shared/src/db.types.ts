@@ -732,11 +732,15 @@ export type Database = {
       profiles: {
         Row: {
           active: boolean;
+          alias: string | null;
           created_at: string;
           email: string;
+          first_name: string;
           full_name: string;
           id: string;
           is_k9: boolean;
+          last_name: string;
+          legal_name: string | null;
           locale: string;
           phone: string | null;
           system_role: Database['public']['Enums']['system_role'];
@@ -746,11 +750,15 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           active?: boolean;
+          alias?: string | null;
           created_at?: string;
           email: string;
+          first_name: string;
           full_name: string;
           id: string;
           is_k9?: boolean;
+          last_name: string;
+          legal_name?: never;
           locale?: string;
           phone?: string | null;
           system_role?: Database['public']['Enums']['system_role'];
@@ -759,11 +767,15 @@ export type Database = {
         };
         Update: {
           active?: boolean;
+          alias?: string | null;
           created_at?: string;
           email?: string;
+          first_name?: string;
           full_name?: string;
           id?: string;
           is_k9?: boolean;
+          last_name?: string;
+          legal_name?: never;
           locale?: string;
           phone?: string | null;
           system_role?: Database['public']['Enums']['system_role'];
@@ -1680,6 +1692,7 @@ export type Database = {
           works_shifts: boolean;
         }[];
       };
+      profile_display_name: { Args: { p_alias: string; p_first: string; p_last: string }; Returns: string };
       punch_in: {
         Args: {
           p_accuracy_m: number;

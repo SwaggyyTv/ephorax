@@ -6,7 +6,7 @@ create extension if not exists pgtap with schema extensions;
 select plan(38);
 
 create schema tt;
-create function tt.uid(p text) returns uuid language sql stable as $$ select id from public.profiles where full_name = p $$;
+create function tt.uid(p text) returns uuid language sql stable as $$ select id from public.profiles where legal_name = p $$;
 create function tt.shift(p_project text, p_day date) returns uuid language sql stable as
   $$ select s.id from public.shifts s join public.projects p on p.id = s.project_id
      where p.code_name = p_project and (s.starts_at at time zone 'Europe/Rome')::date = p_day $$;
@@ -33,8 +33,8 @@ select is((select count(*)::int from chat_messages), 4, 'TC-237 [T-04] 4 messagg
 
 -- ---------- TC-238 [T-04] correzioni del seed su note e spese ----------
 select results_eq(
-  $$ select p.full_name, r.period_month, r.status::text, tt.rome(r.sent_at)
-     from expense_reports r join profiles p on p.id = r.profile_id where r.period_month = '2026-10-01' order by p.full_name $$,
+  $$ select p.legal_name, r.period_month, r.status::text, tt.rome(r.sent_at)
+     from expense_reports r join profiles p on p.id = r.profile_id where r.period_month = '2026-10-01' order by p.legal_name $$,
   $$ values ('Giulia Bianchi'::text, '2026-10-01'::date, 'sent'::text, '2026-10-31 18:40'::text),
             ('Sara Marini', '2026-10-01', 'sent', '2026-10-31 18:10') $$,
   'TC-238 [T-04] note di ottobre di Sara (31/10 18:10) e Giulia (31/10 18:40) inviate');
@@ -50,7 +50,7 @@ select results_eq(
             ('meals', 3800, '2026-10-30', 'VIP-A', true, true, 'sent') $$,
   'TC-238 [T-04] Taxi di Giulia 24 € del 29/10; Pasti 38 € del 30/10 anticipata per il VIP, senza turno');
 select set_eq(
-  $$ select p.full_name, r.status::text from expense_reports r join profiles p on p.id = r.profile_id where r.period_month = '2026-11-01' $$,
+  $$ select p.legal_name, r.status::text from expense_reports r join profiles p on p.id = r.profile_id where r.period_month = '2026-11-01' $$,
   $$ values ('Luca Testa'::text, 'draft'::text), ('Marco Polo', 'draft'), ('Davide Ricci', 'draft') $$,
   'TC-238 [T-04] note di novembre in bozza solo per Luca, Marco, Davide');
 select results_eq(
@@ -83,7 +83,7 @@ select set_eq(
             ('Sorveglianza sede', '2026-11-28 22:00', '2026-11-29 06:00', false, 'operational') $$,
   'TC-239 [T-04] gli 8 turni del mockup, orari mostrati in Europe/Rome');
 select set_eq(
-  $$ select pr.code_name, (s.starts_at at time zone 'Europe/Rome')::date, p.full_name, a.is_team_leader, d.name
+  $$ select pr.code_name, (s.starts_at at time zone 'Europe/Rome')::date, p.legal_name, a.is_team_leader, d.name
      from shift_assignments a join shifts s on s.id = a.shift_id join projects pr on pr.id = s.project_id
      join profiles p on p.id = a.profile_id left join dogs d on d.id = a.dog_id $$,
   $$ values ('VIP-B'::text, '2026-11-23'::date, 'Giulia Bianchi'::text, true, null::text), ('VIP-B', '2026-11-23', 'Luca Testa', false, null),
@@ -100,7 +100,7 @@ select set_eq(
             ('Sorveglianza sede', '2026-11-28', 'Sara Marini', false, null) $$,
   'TC-239 [T-04] assegnazioni, TL e cani come nel mockup');
 select set_eq(
-  $$ select pr.code_name, p.full_name, tt.rome(e.clock_in_at) as entrata, tt.rome(e.clock_out_at) as uscita, e.out_of_zone
+  $$ select pr.code_name, p.legal_name, tt.rome(e.clock_in_at) as entrata, tt.rome(e.clock_out_at) as uscita, e.out_of_zone
      from time_entries e join shifts s on s.id = e.shift_id join projects pr on pr.id = s.project_id join profiles p on p.id = e.profile_id $$,
   $$ values ('VIP-B'::text, 'Giulia Bianchi'::text, '2026-11-23 05:28'::text, '2026-11-23 19:03'::text, false),
             ('VIP-B', 'Luca Testa', '2026-11-23 05:32', '2026-11-23 19:00', true),
@@ -122,7 +122,7 @@ select results_eq(
 select is((select oz_resolution from time_entries where profile_id = tt.uid('Luca Testa') and shift_id = tt.shift('VIP-A', '2026-11-26')),
   null, 'TC-239 [T-04] fuori zona di Luca su s3 ancora da risolvere');
 select set_eq(
-  $$ select pr.code_name, (s.starts_at at time zone 'Europe/Rome')::date, p.full_name, tt.rome(b.started_at) as inizio, tt.rome(b.ended_at) as fine
+  $$ select pr.code_name, (s.starts_at at time zone 'Europe/Rome')::date, p.legal_name, tt.rome(b.started_at) as inizio, tt.rome(b.ended_at) as fine
      from breaks b join shifts s on s.id = b.shift_id join projects pr on pr.id = s.project_id join profiles p on p.id = b.profile_id $$,
   $$ values ('VIP-B'::text, '2026-11-23'::date, 'Giulia Bianchi'::text, '2026-11-23 13:00'::text, '2026-11-23 13:30'::text),
             ('VIP-B', '2026-11-23', 'Luca Testa', '2026-11-23 13:00', '2026-11-23 13:30'),
@@ -130,13 +130,13 @@ select set_eq(
             ('VIP-A', '2026-11-24', 'Marco Polo', '2026-11-24 13:00', '2026-11-24 13:30') $$,
   'TC-239 [T-04] le 4 pause del mockup');
 select set_eq(
-  $$ select p.full_name, l.start_date, l.end_date, l.status::text, l.note from leave_requests l join profiles p on p.id = l.profile_id $$,
+  $$ select p.legal_name, l.start_date, l.end_date, l.status::text, l.note from leave_requests l join profiles p on p.id = l.profile_id $$,
   $$ values ('Davide Ricci'::text, '2026-11-25'::date, '2026-11-25'::date, 'approved'::text, 'Visita medica'::text),
             ('Luca Testa', '2026-12-03', '2026-12-04', 'pending', 'Impegno familiare'),
             ('Sara Marini', '2026-12-14', '2026-12-18', 'pending', 'Ferie natalizie') $$,
   'TC-239 [T-04] le 3 ferie del mockup');
 select results_eq(
-  $$ select d.name, d.ownership::text, p.full_name, d.olfactory::text, d.patrol, d.protection
+  $$ select d.name, d.ownership::text, p.legal_name, d.olfactory::text, d.patrol, d.protection
      from dogs d left join profiles p on p.id = d.owner_id order by d.name $$,
   $$ values ('Bruno'::text, 'pool'::text, null::text, 'antidroga'::text, true, true),
             ('Ila', 'pool', null, 'antidroga', false, false),
@@ -145,7 +145,7 @@ select results_eq(
             ('Zeus', 'pool', null, 'edd', true, false) $$,
   'TC-239 [T-04] i 5 cani del mockup');
 select set_eq(
-  $$ select full_name, system_role::text, works_shifts, is_k9 from profiles $$,
+  $$ select legal_name, system_role::text, works_shifts, is_k9 from profiles $$,
   $$ values ('Massimiliano'::text, 'admin'::text, true, false), ('Sara Marini', 'admin', true, false),
             ('Giulia Bianchi', 'operator', true, false), ('Luca Testa', 'operator', true, false),
             ('Marco Polo', 'operator', true, true), ('Davide Ricci', 'operator', true, true) $$,

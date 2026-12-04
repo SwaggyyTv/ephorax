@@ -104,13 +104,13 @@ export function seedAuditHistory(): void {
   `);
 }
 export const uid = (name: string) =>
-  sql<{ id: string }>(`select id from profiles where full_name = '${name.replace(/'/g, "''")}'`)[0]!.id;
+  sql<{ id: string }>(`select id from profiles where legal_name = '${name.replace(/'/g, "''")}'`)[0]!.id;
 export const shiftId = (project: string, isoDay: string) =>
   sql<{ id: string }>(
     `select s.id from shifts s join projects p on p.id = s.project_id where p.code_name = '${project}' and (s.starts_at at time zone 'Europe/Rome')::date = '${isoDay}' and s.deleted_at is null order by s.starts_at limit 1`,
   )[0]!.id;
 export const emailOf = (name: string) =>
-  sql<{ email: string }>(`select email from profiles where full_name = '${name.replace(/'/g, "''")}'`)[0]!.email;
+  sql<{ email: string }>(`select email from profiles where legal_name = '${name.replace(/'/g, "''")}'`)[0]!.email;
 
 // ---------- orologio ----------
 /** "Adesso" in ora di Roma, 'YYYY-MM-DD HH:MM'. Default: gio 26/11/2026 07:40 del mockup. */

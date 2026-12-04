@@ -38,7 +38,10 @@ Deno.serve(
 
     const role = String(body.system_role ?? 'operator');
     if (!ROLES.includes(role)) throw new AppError('VALIDATION', { system_role: 'invalid' });
-    const fullName = String(body.full_name ?? '').trim();
+    // D-64.2: nome e cognome separati; full_name (vecchi client) vale come nome completo e lo divide il trigger
+    const firstName = String(body.first_name ?? '').trim();
+    const lastName = String(body.last_name ?? '').trim();
+    const fullName = lastName ? `${firstName} ${lastName}`.trim() : String(body.full_name ?? '').trim();
     const isK9 = body.is_k9 === true;
     // un operatore lavora sempre sui turni (vincolo operator_works); per un admin lo dice il pannello
     const worksShifts = role === 'operator' ? true : body.works_shifts !== false;
@@ -52,7 +55,7 @@ Deno.serve(
 
     const { error: pErr } = await db
       .from('profiles')
-      .insert({ id, full_name: fullName, email, phone: body.phone ? String(body.phone) : null, system_role: role, works_shifts: worksShifts });
+      .insert({ id, full_name: fullName, ...(lastName ? { first_name: firstName, last_name: lastName } : {}), email, phone: body.phone ? String(body.phone) : null, system_role: role, works_shifts: worksShifts });
     if (pErr) {
       await db.auth.admin.deleteUser(id); // TC-282: se il profilo fallisce, nessun utente Auth orfano
       throw new AppError('VALIDATION', { profile: pErr.message });

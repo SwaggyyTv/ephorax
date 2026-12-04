@@ -9,7 +9,7 @@ tags: [T-19]
 - tapOn: "Termina servizio"
 - assertVisible: 'VIP-A · Sei il team leader e ci sono ancora 2 operatori in servizio\.'
 - tapOn: "Chiudi per tutti"
-- tapOn: "Luca Testa"
+- tapOn: "Testa L."
 - assertVisible: 'Chi resta chiuderà con la conferma di un admin\.'
 - tapOn: "Chiudi turno per 2"
 - assertVisible: "Fine servizio · VIP-A"

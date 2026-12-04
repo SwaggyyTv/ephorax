@@ -49,7 +49,7 @@ export function exec(cmd: string): void {
   if (!out.success) throw new Error(new TextDecoder().decode(out.stderr));
 }
 
-export const uid = (name: string) => sql<{ id: string }>(`select id from profiles where full_name = '${name.replace(/'/g, "''")}'`)[0]!.id;
+export const uid = (name: string) => sql<{ id: string }>(`select id from profiles where legal_name = '${name.replace(/'/g, "''")}'`)[0]!.id;
 
 const b64u = (b: Uint8Array | string) =>
   btoa(typeof b === 'string' ? b : String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');

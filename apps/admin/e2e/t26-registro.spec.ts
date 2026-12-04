@@ -21,8 +21,8 @@ test('TC-381 [T-26] elenco cronologico con filtri per azione, persona, periodo',
   await page.getByLabel(/tipo di azione/i).selectOption({ value: 'service.opened' });
   await expect(items.first()).toContainText('Servizio aperto da');
   for (const txt of await items.allTextContents()) expect(txt).toMatch(/Servizio aperto da/);
-  await page.getByLabel(t('Persona')).selectOption({ label: 'Giulia Bianchi' });
-  for (const txt of await items.allTextContents()) expect(txt).toContain('Giulia Bianchi');
+  await page.getByLabel(t('Persona')).selectOption({ label: 'Bianchi G.' });
+  for (const txt of await items.allTextContents()) expect(txt).toContain('Bianchi G.');
   await page.getByLabel(t('Dal')).fill('2026-11-26');
   await page.getByLabel(t('Al'), { exact: true }).fill('2026-11-26'); // esatto: "Al" è anche dentro "Dal"
   await expect(items).toHaveCount(1);
@@ -34,6 +34,6 @@ test('TC-381 [T-26] Transizioni nel pannello A-03', async ({ page }) => {
   await page.getByTestId(TID.calendarEvent(shiftId('VIP-A', '2026-11-26'))).click();
   const p = page.getByTestId(TID.shiftPanel);
   await expect(p.getByText(t('Transizioni'))).toBeVisible();
-  await expect(p.getByText('Servizio aperto da Giulia Bianchi')).toBeVisible();
-  await expect(p.getByText(/Entrata di Luca Testa alle 07:3\d \(fuori zona\)/)).toBeVisible();
+  await expect(p.getByText('Servizio aperto da Bianchi G.')).toBeVisible();
+  await expect(p.getByText(/Entrata di Testa L. alle 07:3\d \(fuori zona\)/)).toBeVisible();
 });
