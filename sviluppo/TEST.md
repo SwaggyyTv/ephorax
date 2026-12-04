@@ -2,7 +2,7 @@
 
 Generato da `sviluppo/catalogo-test.mjs` con `node scripts/catalogo.mjs md`. Non modificare a mano.
 
-Totale: 359 test (341 automatici, 18 manuali). Con accesso esterno (fuori dal gate finché non arriva): 9.
+Totale: 360 test (342 automatici, 18 manuali). Con accesso esterno (fuori dal gate finché non arriva): 9.
 
 Tipi: `unit` Vitest · `pgTAP` database · `integ` RPC via supabase-js · `edge` Edge Functions (Deno) · `e2e-admin` Playwright sul pannello · `e2e-mobile` Maestro su Android · `pwa` Playwright WebKit sull'export web · `build` controllo su build e configurazione · `ci` passo di CI · `manuale` in `PER-ANDREA.md`.
 
@@ -155,6 +155,7 @@ Tipi: `unit` Vitest · `pgTAP` database · `integ` RPC via supabase-js · `edge`
 | TC-279 | e2e-admin | pannello su Workers: intestazioni (curl -I) e nessun errore CSP | 14 T-08 punto 4 | `apps/admin/e2e/t08-workers.spec.ts` | cloudflare |
 | TC-280 | manuale | invito e reset da Aruba a Gmail e Outlook, non nello spam | 14 T-08 punto 5 | `sviluppo/PER-ANDREA.md` | smtp |
 | TC-281 | ci | backup completo e ripristino su progetto vuoto | 14 T-08 punto 6 | `.github/workflows/backup.yml` | r2,supabase-staging |
+| TC-437 | build | prova di ripristino mensile sul PC di Andrea | 15 Backup e ripristino, D-70 | `scripts/checks/t08-restore-local.test.ts` |  |
 
 ## T-10
 

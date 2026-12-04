@@ -2,7 +2,7 @@
 
 Generato da `node scripts/piano.mjs` da `docs/14`, dal catalogo dei test (`sviluppo/catalogo-test.mjs`, vedi `TEST.md`) e da `sviluppo/piano-dati.mjs` (dipendenze e rischi). Non modificare a mano: si cambiano le fonti e si rigenera.
 
-Ticket: 33. Test: 359 (341 automatici, 18 manuali). Ogni test appartiene a un solo ticket.
+Ticket: 33. Test: 360 (342 automatici, 18 manuali). Ogni test appartiene a un solo ticket.
 
 ## Ordine
 
@@ -99,7 +99,7 @@ Unico scostamento previsto, per non restare fermo ad aspettare Andrea: le prove 
 - **Leggi**: 02 (Limiti dei piani gratuiti, Rilascio), 11, 15 (Backup e ripristino).
 - **Produce**: Prototipi da buttare, uno per ogni punto che sulla carta non si può verificare: 1. PWA su un **iPhone reale** installata dalla schermata Home: permesso notifiche, Web Push mandata da una Edge Function con `web-push` (se non gira nel runtime Deno, con una libreria basata su Web Crypto), tocco che apre `/turni/{id}`; 2. APK con push via Expo e FCM (progetto Firebase, chiave caricata su EAS); 3. PDF di 30 scontrini da 1600 px con pdf-lib in una Edge Function: CPU sotto 1 s (metà del limite), memoria e dimensione del file; 4. pannello statico su Workers con `_headers`: intestazioni presenti e nessun errore CSP; 5. email di invito e reset dall'SMTP di Aruba verso Gmail e Outlook, non nello spam; 6. backup notturno completo (database in tre file e file su R2, cifrati) e ripristino su un progetto vuoto.
 - **Fatto quando** (docs/14): le sei prove riescono e i numeri misurati (CPU, dimensioni, tempi) sono scritti in `02`, Limiti dei piani gratuiti. Se una prova fallisce, si sceglie l'alternativa indicata in `02` o in `16` prima di andare avanti.
-- **Test automatici** (4): edge: TC-275, TC-276 · e2e-admin: TC-279* · ci: TC-281*
+- **Test automatici** (5): edge: TC-275, TC-276 · e2e-admin: TC-279* · ci: TC-281* · build: TC-437
 - **Prove manuali** (3): TC-277*, TC-278*, TC-280*
 - **Dipende da**: T-06, T-07. Accessi: Cloudflare, Expo/EAS, Firebase, SMTP Aruba, R2. Prove di Andrea: TC-277 (iPhone), TC-278 (Android), TC-280 (email). Accessi chiesti dai test: iphone, android, expo, firebase, cloudflare, smtp, r2, supabase-staging.
 - **Rischi e come verificarli presto**:

@@ -112,6 +112,19 @@ Poi preparo io l'APK di prova con EAS e ti mando il link.
 
 Il workflow `backup.yml` c'è da T-08: ogni notte (02:30 UTC) fa il backup della produzione, quando la produzione esiste; a mano fa staging e, solo per staging, un ripristino di prova da R2 su un progetto vuoto. Non tocca la produzione finché non lo lanci tu.
 
+### Prova di ripristino mensile sul tuo PC (D-70), 15 minuti una volta sola
+
+Ogni mese, il 2 alle 10:00, il PC scarica il backup del primo del mese da R2, lo decifra e lo ripristina in un Supabase locale vuoto (Docker), poi controlla che righe e file tornino tutti. Il report è in `%LOCALAPPDATA%\Ephorax\restore\report\AAAA-MM.txt`; l'esito si vede anche in Utilità di pianificazione › Ephorax › Prova di ripristino (0 = riuscito). Serve che quel giorno il PC sia acceso, con te collegato e Docker Desktop aperto; se salta, lanci `scripts\restore-local\ripristino-mensile.ps1` a mano.
+
+Una volta sola:
+1. Installa `age`: in PowerShell `winget install FiloSottile.age` (poi chiudi e riapri PowerShell).
+2. Su Cloudflare › R2 › Gestisci token API crea un token **di sola lettura** solo sul bucket dei backup di produzione. Tienilo a portata: lo scrivi tu al punto 4, non va mandato a nessuno.
+3. Metti la chiave privata `age` della produzione in un file temporaneo (es. sul desktop `age.key`, copiata dal gestore di password).
+4. Dalla cartella del repository: `powershell -ExecutionPolicy Bypass -File scripts\restore-local\installa.ps1 -AgeKeyFile $HOME\Desktop\age.key -Bucket <bucket R2 dei backup> -AccountId <ID account Cloudflare> -Ora`. Ti chiede il token (non si vede mentre scrivi). Chiave e token vengono salvati cifrati con il tuo utente Windows (DPAPI): li può leggere solo il tuo utente su questo PC; non finiscono su GitHub, Cloudflare o Supabase. Con `-Ora` fa subito la prima prova.
+5. Cancella il file `age.key` del punto 3.
+
+Prima del rilascio la produzione non ha ancora backup: la prova scrive "NON riuscito" perché non trova `db/monthly/…`. Per provarla prima puoi usare il bucket di staging e un backup giornaliero: `ripristino-mensile.ps1 -Cartella daily -Giorno 2026-12-04`.
+
 ## Passo per passo: notifiche push vere (T-24, TC-374)
 Serve una volta per staging e una per la produzione. Nessun valore va in chat: solo nei secret e nell'editor SQL di Supabase.
 1. Genera un segreto lungo (per esempio con un generatore di password, 40 caratteri) e salvalo come secret GitHub `STAGING_PUSH_WEBHOOK_SECRET` (e uno diverso `PROD_PUSH_WEBHOOK_SECRET`). Per la produzione servono anche `PROD_VAPID_PUBLIC_KEY` e `PROD_VAPID_PRIVATE_KEY` (te le genero io in un file fuori dal repository quando arriviamo al rilascio) e, se usi un token Expo, `EXPO_ACCESS_TOKEN`.

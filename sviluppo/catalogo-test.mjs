@@ -221,6 +221,8 @@ export const tests = [
   { id: 'TC-280', tipo: 'manuale', t: 'T-08', file: 'sviluppo/PER-ANDREA.md', fonte: '14 T-08 punto 5', acc: 'smtp', titolo: 'invito e reset da Aruba a Gmail e Outlook, non nello spam' },
   { id: 'TC-281', tipo: 'ci', t: 'T-08', file: '.github/workflows/backup.yml', fonte: '14 T-08 punto 6', acc: 'r2,supabase-staging', titolo: 'backup completo e ripristino su progetto vuoto',
     d: 'progetto di staging con dati di prova', q: 'job di backup, poi ripristino', a: 'tre file del DB e file su R2 cifrati; ripristino con gli stessi conteggi e gli stessi file' },
+  { id: 'TC-437', tipo: 'build', t: 'T-08', file: CK + 't08-restore-local.test.ts', fonte: '15 Backup e ripristino, D-70', titolo: 'prova di ripristino mensile sul PC di Andrea',
+    d: 'scripts/restore-local', q: 'si leggono installa.ps1 e ripristino-mensile.ps1', a: 'chiave age e token salvati solo con DPAPI; attività mensile con l\'utente collegato; backup mensile da R2 decifrato e ripristinato con restore-check.sh; niente in chiaro dopo la prova; report con l\'esito; nessun segreto negli script (D-70)' },
 
   // ---------------- T-10 Anagrafiche ----------------
   { id: 'TC-113', tipo: 'pgTAP', t: 'T-10', file: DB + 't10-audit.test.sql', fonte: '13', titolo: 'settings.retention_months → master.updated con entity_id testuale' },
