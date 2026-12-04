@@ -227,6 +227,18 @@
     "download": "Scarica"
   },
   "sos": {
+    "service": {
+      "channel": "SOS pronto",
+      "title": "Ephorax: SOS pronto"
+    },
+    "dnd": {
+      "title": "SOS con Non disturbare",
+      "why": "Perché un SOS ti avvisi anche con Non disturbare attivo, Ephorax deve avere l'accesso a Non disturbare.",
+      "step1": "1. Tocca Apri impostazioni.",
+      "step2": "2. Nell'elenco tocca Ephorax e attiva l'accesso.",
+      "step3": "3. Torna qui con il tasto indietro.",
+      "open": "Apri impostazioni"
+    },
     "button": "SOS",
     "hold": "Tieni premuto 2 secondi",
     "sent": "SOS inviato a team leader e admin. Resta dove sei se puoi.",

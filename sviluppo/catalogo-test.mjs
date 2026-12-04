@@ -225,6 +225,8 @@ export const tests = [
     d: 'progetto di staging con dati di prova', q: 'job di backup, poi ripristino', a: 'tre file del DB e file su R2 cifrati; ripristino con gli stessi conteggi e gli stessi file' },
   { id: 'TC-437', tipo: 'build', t: 'T-08', file: CK + 't08-restore-local.test.ts', fonte: '15 Backup e ripristino, D-70', titolo: 'prova di ripristino mensile sul PC di Andrea',
     d: 'scripts/restore-local', q: 'si leggono installa.ps1 e ripristino-mensile.ps1', a: 'chiave age e token salvati solo con DPAPI; attività mensile con l\'utente collegato; backup mensile da R2 decifrato e ripristinato con restore-check.sh; niente in chiaro dopo la prova; report con l\'esito; nessun segreto negli script (D-70)' },
+  { id: 'TC-440', tipo: 'build', t: 'T-33', file: CK + 't33-sos-native.test.ts', fonte: '08 M-22c, 11 sos, D-69 S-4 S-7', titolo: 'SOS nativo: Non disturbare e servizio in primo piano',
+    d: 'sorgenti dell\'APK', q: 'si leggono canale sos, M-22c, servizio, Shell, app.json e plugin', a: 'canale `sos` con `bypassDnd`; M-22c apre l\'accesso a Non disturbare, voce in Altro solo su Android; servizio "Ephorax: SOS pronto" durante il turno e fermo fuori; permessi e tipo `specialUse` nel manifest' },
 
   // ---------------- T-10 Anagrafiche ----------------
   { id: 'TC-113', tipo: 'pgTAP', t: 'T-10', file: DB + 't10-audit.test.sql', fonte: '13', titolo: 'settings.retention_months → master.updated con entity_id testuale' },

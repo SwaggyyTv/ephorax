@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 import { View } from 'react-native';
 import { useAuth } from './auth';
 import { useCurrent } from './current';
+import { syncSosService } from './sos/service';
 import { startTab, tabsFor, type Tab } from './nav';
 import { listenPushTaps, syncPushToken } from './notifiche/push';
 import { loadService, serviceKey } from './servizio/data';
@@ -25,6 +26,12 @@ export function Shell() {
   const ready = wasReady.current;
   const nav = { section, isTeamLeader: cur.data?.isTeamLeader ?? false, hasOpenEntry: cur.data?.hasOpenEntry ?? false };
   const tabs = tabsFor(nav);
+  // S-7 (D-69): servizio "Ephorax: SOS pronto" durante il turno (timbratura aperta o turno in corso); si ferma all'uscita
+  const onDuty = !!(cur.data?.hasOpenEntry || cur.data?.currentShiftId);
+  useEffect(() => {
+    void syncSosService(onDuty);
+  }, [onDuty]);
+  useEffect(() => () => void syncSosService(false), []);
   // badge della scheda Servizio: "da gestire" (08 M-09; T-19), stessi dati della scheda
   const svcShift = nav.isTeamLeader ? (cur.data?.currentShiftId ?? null) : null;
   const svc = useQuery({
