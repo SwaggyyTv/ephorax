@@ -8,11 +8,13 @@ import { supabase } from '../supabase';
 import { LoadError } from '../ui/LoadError';
 
 /** Chiavi modificabili dal pannello e limiti (04 settings). Le altre restano nei dati di sistema. */
-const KEYS: { key: string; min: number; max: number }[] = [
+const KEYS: { key: string; min: number; max: number; weekday?: boolean }[] = [
   { key: 'rest_min_minutes', min: 0, max: 1440 },
   { key: 'end_reminder_after_minutes', min: 15, max: 1440 },
   { key: 'end_reminder_snooze_minutes', min: 5, max: 240 },
   { key: 'retention_months', min: 1, max: 120 },
+  // D-59: giorno del riepilogo settimanale delle scadenze agli admin (1 = lunedì … 7 = domenica)
+  { key: 'cert_summary_weekday', min: 1, max: 7, weekday: true },
 ];
 
 export function Parametri() {
@@ -39,8 +41,8 @@ export function Parametri() {
     void reload();
   }, [reload]);
 
-  async function save(key: string, min: number, max: number) {
-    const n = Number(values?.[key]);
+  async function save(key: string, min: number, max: number, raw?: string) {
+    const n = Number(raw ?? values?.[key]);
     if (!Number.isInteger(n) || n < min || n > max) return setMsg(errorText('VALIDATION'));
     if (n === saved[key]) return;
     setMsg(null);
@@ -56,18 +58,36 @@ export function Parametri() {
       {error ? <LoadError onRetry={() => void reload()} /> : null}
       {values ? (
         <section className="card">
-          {KEYS.map(({ key, min, max }) => (
+          {KEYS.map(({ key, min, max, weekday }) => (
             <div key={key} className="field">
               <label htmlFor={`setting-${key}`}>{t(`admin.impostazioni.parametri.${key}.label`)}</label>
-              <input
-                id={`setting-${key}`}
-                type="number"
-                min={min}
-                max={max}
-                value={values[key] ?? ''}
-                onChange={(e) => setValues((v) => ({ ...v, [key]: e.target.value }))}
-                onBlur={() => void save(key, min, max)}
-              />
+              {weekday ? (
+                <select
+                  id={`setting-${key}`}
+                  value={values[key] ?? '1'}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    setValues((x) => ({ ...x, [key]: v }));
+                    void save(key, min, max, v);
+                  }}
+                >
+                  {[1, 2, 3, 4, 5, 6, 7].map((d) => (
+                    <option key={d} value={String(d)}>
+                      {t(`admin.impostazioni.parametri.weekday.${d}`)}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  id={`setting-${key}`}
+                  type="number"
+                  min={min}
+                  max={max}
+                  value={values[key] ?? ''}
+                  onChange={(e) => setValues((v) => ({ ...v, [key]: e.target.value }))}
+                  onBlur={() => void save(key, min, max)}
+                />
+              )}
               <div className="hint">
                 {t(`admin.impostazioni.parametri.${key}.hint`)} <span className="muted">({key})</span>
               </div>

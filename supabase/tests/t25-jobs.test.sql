@@ -1,5 +1,5 @@
 -- T-25 job pianificati (07 Job pianificati, job_runs; 11 Job; R-30, R-33, R-82; D-09; 15 Backup).
--- TC-50 TC-104 TC-120 TC-121 TC-375 TC-376 TC-377 TC-423
+-- TC-50 TC-104 TC-120 TC-121 TC-375 TC-376 TC-377 TC-423 TC-427
 begin;
 \ir _tt.psql
 select no_plan();
@@ -37,8 +37,11 @@ select job_cert_expiry();
 select is(tt.notifs('cert_expiring', 'Marco Polo'), 1, 'TC-375 [T-25] a 30 giorni');
 select is(tt.notifs('cert_expiring', 'Giulia Bianchi'), 0, 'TC-375 [T-25] niente a 29 giorni');
 select is(tt.notifs('cert_expiring', 'Davide Ricci'), 1, 'TC-375 [T-25] a 7 giorni');
-select ok(tt.notifs('cert_expiring', 'Massimiliano') >= 1, 'TC-375 [T-25] a 0 giorni');
-select ok(tt.notifs('cert_expiring', 'Giulia Bianchi') = 0 and tt.notifs('cert_expiring') >= 3, 'TC-375 [T-25] anche agli admin');
+select is(tt.notifs('cert_expiring', 'Massimiliano'), 1, 'TC-375 [T-25] a 0 giorni (la sua)');
+-- D-59 (Andrea, 04/12/2026): agli admin non arriva l'avviso per ogni scadenza, solo il riepilogo settimanale
+select is(tt.notifs('cert_expiring', 'Sara Marini'), 0, 'TC-375 [T-25] D-59: niente avviso singolo agli admin');
+select is(tt.notifs('cert_expiring'), 3, 'TC-375 [T-25] solo i tre operatori');
+select is(tt.notifs('cert_expiring_summary'), 0, 'TC-375 [T-25] D-59: giovedì niente riepilogo (default lunedì)');
 select tt.set('n', tt.notifs('cert_expiring')::text);
 select job_cert_expiry();
 select is(tt.notifs('cert_expiring'), tt.get('n')::int, 'TC-375 [T-25] seconda esecuzione: niente');
@@ -52,6 +55,30 @@ select job_cert_expiry();
 select set_config('app.now', '2026-10-25 07:00+00', true);
 select job_cert_expiry();
 select is((select count(*)::int from job_runs where job = 'job_cert_expiry' and run_key like '2026-10-25%'), 1, 'TC-377 [T-25] il 25/10 una sola esecuzione');
+
+-- ---------- TC-427 [T-25] D-59 riepilogo settimanale delle scadenze agli admin ----------
+delete from notifications;
+delete from job_runs where job in ('job_cert_expiry', 'job_cert_summary');
+select tt.at('2026-11-30 08:00');  -- lunedì
+select job_cert_expiry();
+select is(tt.notifs('cert_expiring_summary', 'Massimiliano'), 1, 'TC-427 [T-25] D-59 lunedì alle 08: un riepilogo a Massimiliano');
+select is(tt.notifs('cert_expiring_summary', 'Sara Marini'), 1, 'TC-427 [T-25] D-59 e a Sara (admin)');
+select is(tt.notifs('cert_expiring_summary', 'Marco Polo'), 0, 'TC-427 [T-25] D-59 non agli operatori');
+select is((select (payload->>'count')::int from notifications where kind = 'cert_expiring_summary' limit 1),
+  (select count(*)::int from operator_certifications oc join certification_types ct on ct.code = oc.cert_code and ct.has_expiry
+     join profiles p on p.id = oc.profile_id and p.active where oc.expires_on - date '2026-11-30' between 0 and 30),
+  'TC-427 [T-25] D-59 il riepilogo conta tutte le scadenze dei prossimi 30 giorni');
+select job_cert_expiry();
+select is(tt.notifs('cert_expiring_summary'), 2, 'TC-427 [T-25] D-59 seconda esecuzione: niente');
+delete from notifications;
+update settings set value = '3' where key = 'cert_summary_weekday';
+select tt.at('2026-12-01 08:00');  -- martedì
+select job_cert_expiry();
+select is(tt.notifs('cert_expiring_summary'), 0, 'TC-427 [T-25] D-59 giorno scelto mercoledì: martedì niente');
+select tt.at('2026-12-02 08:00');
+select job_cert_expiry();
+select is(tt.notifs('cert_expiring_summary'), 2, 'TC-427 [T-25] D-59 mercoledì sì');
+update settings set value = '1' where key = 'cert_summary_weekday';
 
 -- ---------- TC-120 [T-25] job_backup_check ----------
 delete from notifications;

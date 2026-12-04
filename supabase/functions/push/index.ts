@@ -34,6 +34,8 @@ const HIGH = new Set([
   'sos_resolved',
   'backup_missing',
 ]);
+// kind senza suono (D-59)
+const QUIET = new Set(['cert_expiring_summary']);
 // kind con una schermata diversa per gli admin (11: "admin `ore`", "admin `operatori/{id}`")
 const ADMIN_LINK = new Set(['out_of_zone', 'cert_expiring']);
 
@@ -62,8 +64,9 @@ async function deliver(tokens: Token[], kind: string, payload: Record<string, un
       title: c.title,
       body: c.body,
       priority: high ? 'high' : 'default',
-      sound: 'default',
-      channelId: kind === 'sos' ? 'sos' : high ? 'high' : 'default',
+      // D-59: il riepilogo delle scadenze non è invasivo, senza suono (canale "quiet")
+      sound: QUIET.has(kind) ? null : 'default',
+      channelId: kind === 'sos' ? 'sos' : high ? 'high' : QUIET.has(kind) ? 'quiet' : 'default',
       data: { url: c.url, kind: kind, notification_id: notificationId },
     }));
     const auth = Deno.env.get('EXPO_ACCESS_TOKEN');
@@ -97,6 +100,7 @@ async function deliver(tokens: Token[], kind: string, payload: Record<string, un
       title: c.title,
       body: c.body,
       url: c.url,
+      ...(QUIET.has(kind) ? { silent: true } : {}),
       data: { url: c.url, kind: kind, notification_id: notificationId },
     });
     for (const t of web) {

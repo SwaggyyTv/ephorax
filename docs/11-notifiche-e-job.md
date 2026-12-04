@@ -33,7 +33,8 @@ Toccare la notifica apre il **deep link** indicato. Il percorso è lo stesso, ca
 | `expense_report_decided` | operatore | Nota spese approvata / rifiutata | {{approved}} di {{total}} / Motivo: {{reason}} | `spese` | normale |
 | `expense_nudge` | operatore | Invia la nota spese | {{admin}} ti chiede di inviare la nota di {{month}} | `spese` | normale |
 | `expense_reminder` | operatore | Nota spese di {{month}} | Hai {{count}} spese da inviare | `spese` | normale |
-| `cert_expiring` | operatore, admin | Certificazione in scadenza | {{cert}} di {{name}} scade il {{date}} | `altro/certificazioni` / admin `operatori/{id}` | normale |
+| `cert_expiring` | operatore | Certificazione in scadenza | {{cert}} di {{name}} scade il {{date}} | `altro/certificazioni` / admin `operatori/{id}` | normale |
+| `cert_expiring_summary` | admin, una volta a settimana (D-59) | Certificazioni in scadenza | {{count}} scadenze nei prossimi {{days}} giorni | admin `operatori` | normale, **senza suono** (Android canale `quiet`, PWA `silent`) |
 | `sos` | TL del turno (se non è chi lo manda), tutti gli admin | SOS | {{name}} ha chiesto aiuto. Tocca per la posizione (in ritardo: "inviato alle {{time}}") | `sos/{sos_id}` | **critica**: suono di allarme, ignora il silenzioso dove il sistema lo consente (iOS: serve l'entitlement Critical Alerts, D-20) |
 | `sos_resolved` | chi ha mandato l'SOS e gli altri destinatari | SOS gestito | {{actor}} si sta occupando dell'SOS di {{name}} (a chi l'ha mandato: "{{actor}} si sta occupando del tuo SOS") | `sos/{sos_id}` | alta |
 | `storage_low` | admin | Spazio quasi finito | Restano circa {{days}} giorni: scarica gli archivi e libera lo spazio | admin `spese` (Archivio) | normale |
@@ -57,7 +58,7 @@ Sono funzioni SQL chiamate da pg_cron, con `job_runs` per non ripetersi (vedi `0
 |---|---|---|
 | Promemoria oltre la fine presunta | ogni 10 min | R-33 |
 | Richiesta di fine non confermata | ogni 10 min, ripete ogni 30 min | R-30, D-09 |
-| Scadenza certificazioni | ogni giorno 08:00 | R-82 (30, 7, 0 giorni) |
+| Scadenza certificazioni | ogni giorno 08:00 | R-82 (30, 7, 0 giorni all'operatore; agli admin il riepilogo nel giorno di `cert_summary_weekday`, D-59) |
 | Sollecito nota spese | giorni 1, 2, 3 del mese alle 09:00 | R-77 |
 | Scadenza cambi turno | ogni 10 min | `pending` su turni iniziati → `cancelled` |
 | Conservazione | il 1° del mese, 03:00 UTC | R-95: solo mesi chiusi ed esportati, altrimenti `retention_blocked` |
