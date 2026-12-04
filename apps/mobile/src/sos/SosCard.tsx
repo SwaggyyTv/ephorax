@@ -5,6 +5,7 @@
 // gestisce: "{nome} si sta occupando del tuo SOS." (Realtime su sos_events). Su Timbra e in Altro. T-33, TC-69, TC-412.
 // D-69 S-6: finché il suo SOS è aperto chi l'ha mandato vede "Il tuo SOS è attivo." e **Chiudi l'SOS** (apre M-22b,
 // dove lo chiude con una conferma); chiuso da altri: "Chiuso da {nome} alle {ora}" per 24 ore.
+// D-69: per chi lo manda l'SOS è silenzioso; sull'APK una vibrazione breve ogni 10 s finché è aperto (sa che è attivo).
 import { TID, formatTime } from '@ephorax/shared';
 import { router } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -21,6 +22,7 @@ import { sosPosition } from '../timbra/geo';
 import { Button, Card, Sheet, T, typeStyle } from '../ui';
 
 const HOLD_MS = 2000;
+const SOS_PULSE_MS = 10_000; // D-69: vibrazione ogni 10 s a SOS aperto
 const SIZE = 64;
 const mineKey = ['sos', 'mine'] as const;
 
@@ -85,6 +87,12 @@ function Handling() {
     };
   }, [me, qc]);
   const s = q.data;
+  const open = !!s && !s.resolved_at;
+  useEffect(() => {
+    if (!open || Platform.OS === 'web') return;
+    const id = setInterval(() => Vibration.vibrate(150), SOS_PULSE_MS);
+    return () => clearInterval(id);
+  }, [open]);
   if (!s) return null;
   if (s.resolved_at && Date.now() - Date.parse(s.resolved_at) > 24 * 3600_000) return null;
   const first = (s.alerts ?? [])
