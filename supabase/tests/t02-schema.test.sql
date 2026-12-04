@@ -92,7 +92,8 @@ select set_eq(
             ('online_device_at_tolerance_seconds','120'),('max_offline_age_hours','24'),('sos_stale_minutes','10'),
             ('project_chat_access_days','30'),('end_request_reminder_minutes','30'),('min_android_version','"1.0.0"'),
             ('storage_limit_mb','1024'),('db_limit_mb','500'),('storage_warning_months','2'),
-            ('notification_keep_days','90'),('pwa_inactivity_days','30'),('backup_alert_after_hours','36') $$,
+            ('notification_keep_days','90'),('pwa_inactivity_days','30'),('backup_alert_after_hours','36'),
+            ('cert_summary_weekday','1') $$, -- D-59
   'TC-205 [T-02] tutte le chiavi di settings con i loro valori');
 select results_eq(
   $$ select name, read_only, project_id is null from chat_channels where kind = 'announcements' $$,

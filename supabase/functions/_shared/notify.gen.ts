@@ -43,6 +43,8 @@ function notificationPath(kind: string, p: Record<string, unknown>): string | nu
     case 'leave_requested':
     case 'expense_report_sent':
       return 'approva';
+    case 'cert_expiring_summary': // D-59: riepilogo settimanale, solo agli admin
+      return 'operatori';
     case 'cert_expiring':
       return admin && p.profile_id ? `operatori/${String(p.profile_id)}` : 'altro/certificazioni';
     case 'sos':
@@ -202,6 +204,10 @@ export const TEXTS: NotificationTexts = {
   "cert_expiring": {
     "title": "Certificazione in scadenza",
     "body": "{{cert}} di {{name}} scade il {{date}}"
+  },
+  "cert_expiring_summary": {
+    "title": "Certificazioni in scadenza",
+    "body": "{{count}} scadenze nei prossimi {{days}} giorni"
   },
   "sos": {
     "title": "SOS",

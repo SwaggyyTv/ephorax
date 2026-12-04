@@ -481,7 +481,8 @@ insert into settings (key,value) values
  ('storage_warning_months','2'),            -- banner quando restano meno di 2 mesi (R-79)
  ('notification_keep_days','90'),           -- notifiche più vecchie cancellate da job_cleanup_ops (11)
  ('pwa_inactivity_days','30'),              -- PWA non aperta da 30 giorni: l'app esce da sola (15)
- ('backup_alert_after_hours','36');         -- nessun backup riuscito da 36 h: avviso agli admin (11, 15)
+ ('backup_alert_after_hours','36'),         -- nessun backup riuscito da 36 h: avviso agli admin (11, 15)
+ ('cert_summary_weekday','1');              -- giorno del riepilogo settimanale delle scadenze agli admin, 1 = lunedì (D-59)
 
 insert into chat_channels (kind,name,read_only) values
  ('announcements','Annunci',true),

@@ -241,7 +241,7 @@ Il PDF si salva nel bucket privato `archives`, `archive_path = '{yyyy-mm}/{profi
 
 **R-81 Cane personale.** Al massimo uno per operatore. Un cane con un proprietario ha come unico conduttore il proprietario (D-07): `dog_handlers` di un cane personale contiene solo il proprietario, e nell'editor turno il cane personale compare solo nella riga del suo proprietario. L'avviso `dog_owned_by_other` resta come controllo del server per dati vecchi o inseriti a mano. Se un operatore perde il flag K9, il suo cane personale perde il proprietario e diventa del pool (chiedere conferma nel pannello: "Max diventerà un cane del pool. Continuare?").
 
-**R-82 Scadenze.** Job giornaliero alle 08:00: per ogni certificazione con scadenza tra 30, 7 e 0 giorni, notifica `cert_expiring` all'operatore e agli admin. Le certificazioni senza scadenza (K9) non si controllano.
+**R-82 Scadenze.** Job giornaliero alle 08:00: per ogni certificazione con scadenza tra 30, 7 e 0 giorni, notifica `cert_expiring` all'operatore. Gli admin ricevono invece **un solo riepilogo settimanale** (`cert_expiring_summary`, priorità normale, senza suono) con tutte le certificazioni che scadono nei prossimi `cert_expiry_warning_days` giorni (30), alle 08:00 del giorno scelto in A-13 (`settings.cert_summary_weekday`, 1 = lunedì … 7 = domenica, default lunedì); nessuna scadenza vicina, nessun riepilogo (D-59, deciso da Andrea il 04/12/2026). Le certificazioni senza scadenza (K9) non si controllano.
 
 ---
 

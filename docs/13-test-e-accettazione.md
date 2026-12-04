@@ -251,6 +251,8 @@ Casi scritti nella Parte B per coprire ciò che i documenti chiedono e i casi so
 | TC-261 | sessione valida, ultima apertura salvata 31 giorni fa | apertura della PWA | logout e M-01 con "Per sicurezza, dopo 30 giorni senza aprire l'app devi accedere di nuovo." |
 | TC-263 | `prefers-color-scheme: dark` | apertura di Turni | sfondo `#000000`, testo `#F5F5F7` |
 | TC-426 | `Platform.OS` android / web | si crea il client Supabase | su Android lo storage è `expo-secure-store`, sul web lo storage del browser; mai AsyncStorage per il token |
+| TC-427 | scadenze nei prossimi 30 giorni; `cert_summary_weekday` lunedì, poi mercoledì | `job_cert_expiry()` lunedì alle 08 due volte; martedì e mercoledì | un `cert_expiring_summary` a ogni admin con il numero delle scadenze, niente agli operatori, niente alla seconda esecuzione; con mercoledì: martedì niente, mercoledì sì (D-59) |
+| TC-428 | A-13 Parametri | si sceglie Mercoledì nel giorno del riepilogo | default Lunedì; "Salvato"; `cert_summary_weekday` = 3 (D-59) |
 
 ### T-07
 
@@ -447,7 +449,7 @@ Casi scritti nella Parte B per coprire ciò che i documenti chiedono e i casi so
 
 | ID | Dato | Quando | Allora |
 |---|---|---|---|
-| TC-375 | certificazioni che scadono tra 30, 29, 7, 0 giorni e una K9 | `job_cert_expiry()` alle 08 e alle 09 di Roma, due volte | `cert_expiring` a operatore e admin per 30, 7, 0; niente per 29 e K9; niente alle 09 e alla seconda esecuzione |
+| TC-375 | certificazioni che scadono tra 30, 29, 7, 0 giorni e una K9 | `job_cert_expiry()` alle 08 e alle 09 di Roma, due volte | `cert_expiring` all'operatore (non agli admin, D-59) per 30, 7, 0; niente per 29 e K9; niente alle 09 e alla seconda esecuzione |
 | TC-376 | migrazioni applicate | si legge `cron.job` | un job per ogni funzione `job_*` con la frequenza di 07 |
 | TC-377 | 25/10/2026, due ore UTC che a Roma sono le 08 | `job_cert_expiry()` a entrambe | una sola esecuzione (`job_runs`) |
 | TC-378 | adesso gio 26 23:31 | Marco su Timbra; Giulia su Servizio | Marco: "Il turno doveva finire alle 19:30…" con **Termina ora** e **Sto ancora lavorando** (nasconde per 30 min); Giulia: "Servizio oltre la fine presunta di 4 ore…" |

@@ -24,6 +24,12 @@ async function channels() {
     name: 'Notifiche',
     importance: Notifications.AndroidImportance.DEFAULT,
   });
+  // D-59: notifiche senza suono (riepilogo settimanale delle scadenze agli admin)
+  await Notifications.setNotificationChannelAsync('quiet', {
+    name: 'Riepiloghi',
+    importance: Notifications.AndroidImportance.LOW,
+    sound: null,
+  });
   await Notifications.setNotificationChannelAsync('high', {
     name: 'Servizio',
     importance: Notifications.AndroidImportance.HIGH,

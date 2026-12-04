@@ -133,6 +133,10 @@
       "title": "Certificazione in scadenza",
       "body": "{{cert}} di {{name}} scade il {{date}}"
     },
+    "cert_expiring_summary": {
+      "title": "Certificazioni in scadenza",
+      "body": "{{count}} scadenze nei prossimi {{days}} giorni"
+    },
     "sos": {
       "title": "SOS",
       "body": "{{name}} ha chiesto aiuto. Tocca per la posizione (in ritardo: \"inviato alle {{time}}\")",
@@ -431,6 +435,19 @@
         "retention_months": {
           "label": "Conservazione dei dati (mesi)",
           "hint": "Dopo quanti mesi i dati di dettaglio vengono cancellati."
+        },
+        "cert_summary_weekday": {
+          "label": "Giorno del riepilogo delle scadenze",
+          "hint": "Gli admin ricevono una volta a settimana, alle 08:00, l'elenco delle certificazioni che scadono nei prossimi 30 giorni."
+        },
+        "weekday": {
+          "1": "Lunedì",
+          "2": "Martedì",
+          "3": "Mercoledì",
+          "4": "Giovedì",
+          "5": "Venerdì",
+          "6": "Sabato",
+          "7": "Domenica"
         }
       }
     },

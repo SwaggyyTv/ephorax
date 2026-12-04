@@ -40,3 +40,12 @@ test('TC-295 [T-12] parametro riposo minimo: registro "Parametro rest_min_minute
   await page.goto('/registro');
   await expect(page.getByText('Parametro rest_min_minutes: 660 → 600 (Massimiliano)')).toBeVisible();
 });
+
+test('TC-428 [T-12] D-59 giorno del riepilogo delle scadenze: lunedì di default, si cambia e si salva', async ({ page }) => {
+  await page.goto('/impostazioni?tab=parametri');
+  const day = page.getByLabel(t('Giorno del riepilogo delle scadenze'));
+  await expect(day).toHaveValue('1');
+  await day.selectOption({ label: t('Mercoledì') });
+  await expect(page.getByText(t('Salvato'))).toBeVisible();
+  await expect.poll(() => sql<{ v: string }>(`select value::text v from settings where key = 'cert_summary_weekday'`)[0]!.v).toBe('3');
+});
