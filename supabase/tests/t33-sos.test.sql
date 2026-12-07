@@ -1,4 +1,4 @@
--- T-33 SOS (R-85; 07 send_sos, resolve_sos; 11 sos, sos_resolved). TC-117 TC-410 TC-411 TC-429 TC-431 TC-433 TC-434
+-- T-33 SOS (R-85; 07 send_sos, resolve_sos; 11 sos, sos_resolved). TC-117 TC-410 TC-411 TC-429 TC-431 TC-433 TC-434 TC-441
 -- D-69 S-1 (Andrea, 04/12/2026): allarme a tutti gli operatori in servizio, TL e admin; fuori turno sos_low a chi è fuori servizio
 begin;
 \ir _tt.psql
@@ -124,6 +124,19 @@ select tt.login('Davide Ricci');
 select is((select count(*)::int from sos_alerts where sos_id = tt.sos_of('Davide Ricci')), 5, 'TC-429 [T-33] chi l''ha mandato vede chi l''ha ricevuto');
 reset role;
 
+-- ---------- TC-441 [T-33] D-69 S-8: posizione dal vivo, solo chi l'ha mandato e solo a SOS aperto ----------
+select tt.login('Davide Ricci');
+select is(tt.err(format('select update_sos_position(p_sos_id => %L, p_lat => 45.4700, p_lng => 9.1900, p_accuracy_m => 8)', tt.sos_of('Davide Ricci'))), 'ok', 'TC-441 [T-33] Davide aggiorna la posizione del suo SOS');
+select is(tt.err(format('select update_sos_position(p_sos_id => %L, p_lat => 91, p_lng => 9.19, p_accuracy_m => 8)', tt.sos_of('Davide Ricci'))), 'VALIDATION', 'TC-441 [T-33] latitudine 91 → VALIDATION');
+select is(tt.err(format('select update_sos_position(p_sos_id => %L, p_lat => null, p_lng => 9.19, p_accuracy_m => null)', tt.sos_of('Davide Ricci'))), 'VALIDATION', 'TC-441 [T-33] senza latitudine → VALIDATION');
+reset role;
+select is((select (lat, lng, accuracy_m)::text from sos_events where id = tt.sos_of('Davide Ricci')), '(45.47,9.19,8)', 'TC-441 [T-33] lat, lng e precisione sovrascritte');
+select is((select position_at from sos_events where id = tt.sos_of('Davide Ricci')), app_now(), 'TC-441 [T-33] position_at = app_now()');
+select tt.login('Marco Polo');
+select is((select lat from sos_events where id = tt.sos_of('Davide Ricci')), 45.47::double precision, 'TC-441 [T-33] Marco (destinatario) legge la nuova posizione');
+select is(tt.err(format('select update_sos_position(p_sos_id => %L, p_lat => 45.0, p_lng => 9.0, p_accuracy_m => 5)', tt.sos_of('Davide Ricci'))), 'FORBIDDEN', 'TC-441 [T-33] Marco non può aggiornarla → FORBIDDEN');
+reset role;
+
 -- ---------- TC-434 [T-33] D-69 S-6: chi l'ha mandato chiude il proprio SOS, senza motivo ----------
 select tt.login('Massimiliano', 'aal2');
 select is(tt.err(format('select report_sos(p_sos_id => %L, p_text => %L)', tt.sos_of('Davide Ricci'), 'Ancora aperto')), 'INVALID_STATE', 'TC-434 [T-33] report su SOS aperto → INVALID_STATE');
@@ -135,6 +148,9 @@ reset role;
 select is((select resolved_by from sos_events where id = tt.sos_of('Davide Ricci')), tt.uid('Davide Ricci'), 'TC-434 [T-33] chiuso da Davide');
 select is(tt.notifs('sos_resolved', 'Davide Ricci'), 0, 'TC-434 [T-33] niente a chi lo chiude');
 select is(tt.notifs('sos_resolved'), 5, 'TC-434 [T-33] sos_resolved a tutti quelli che l''hanno ricevuto');
+select tt.login('Davide Ricci');
+select is(tt.err(format('select update_sos_position(p_sos_id => %L, p_lat => 45.48, p_lng => 9.20, p_accuracy_m => 8)', tt.sos_of('Davide Ricci'))), 'INVALID_STATE', 'TC-441 [T-33] a SOS chiuso → INVALID_STATE');
+reset role;
 
 select * from finish();
 rollback;

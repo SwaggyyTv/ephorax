@@ -1199,6 +1199,7 @@ export type Database = {
           id: string;
           lat: number | null;
           lng: number | null;
+          position_at: string | null;
           profile_id: string;
           report: string | null;
           report_at: string | null;
@@ -1218,6 +1219,7 @@ export type Database = {
           id?: string;
           lat?: number | null;
           lng?: number | null;
+          position_at?: string | null;
           profile_id: string;
           report?: string | null;
           report_at?: string | null;
@@ -1236,6 +1238,7 @@ export type Database = {
           id?: string;
           lat?: number | null;
           lng?: number | null;
+          position_at?: string | null;
           profile_id?: string;
           report?: string | null;
           report_at?: string | null;
@@ -1828,6 +1831,10 @@ export type Database = {
       swap_payload: { Args: { p_from: string; p_shift: string; p_to: string }; Returns: Json };
       transfer_team_leader: { Args: { p_shift_id: string; p_to_profile: string }; Returns: Json };
       unregister_push_token: { Args: { p_token: string }; Returns: Json };
+      update_sos_position: {
+        Args: { p_accuracy_m: number; p_lat: number; p_lng: number; p_sos_id: string };
+        Returns: Json;
+      };
       vault_secret: { Args: { p_name: string }; Returns: string };
     };
     Enums: {

@@ -629,6 +629,10 @@ export const tests = [
     d: 'SOS di Davide fuori turno, aperto', q: 'un admin scrive il report; Davide chiude il proprio SOS senza motivo', a: 'report su SOS aperto `INVALID_STATE`; chiuso da Davide, `sos_resolved` ai 5 destinatari e non a Davide (D-69 S-6)' },
   { id: 'TC-435', tipo: 'pwa', t: 'T-33', file: PW + 't33-sos.spec.ts', fonte: '08 M-18, M-22b, D-69 S-6', titolo: 'chi l\'ha mandato chiude dalla card SOS',
     d: 'Luca ha mandato un SOS (PWA)', q: 'tocca **Chiudi l\'SOS** nella card, poi conferma in M-22b', a: 'card con "Il tuo SOS è attivo."; dopo la conferma l\'SOS è chiuso da Luca e la card non lo mostra più (D-69 S-6)' },
+  { id: 'TC-441', tipo: 'pgTAP', t: 'T-33', file: DB + 't33-sos.test.sql', fonte: '07 update_sos_position, D-69 S-8', titolo: 'update_sos_position: posizione dal vivo',
+    d: 'SOS di Luca aperto; Marco destinatario', q: 'Luca aggiorna la posizione; Marco la aggiorna; Luca con latitudine 91; Luca dopo la chiusura', a: 'posizione e `position_at = app_now()` aggiornate, `sos_events` letto da Marco con la nuova posizione; `FORBIDDEN`; `VALIDATION`; `INVALID_STATE` (D-69 S-8)' },
+  { id: 'TC-442', tipo: 'pwa', t: 'T-33', file: PW + 't33-sos.spec.ts', fonte: '08 M-18, M-22b, D-69 S-8', titolo: 'posizione dal vivo in M-22b',
+    d: 'Luca manda un SOS dalla PWA; Marco apre M-22b su un secondo telefono', q: 'la posizione di Luca si sposta di 300 m', a: 'la card di Luca mostra "Chi ti aiuta vede dove sei."; entro 30 s la posizione dell\'SOS è quella nuova; Marco vede "Posizione aggiornata alle {ora}" senza ricaricare (D-69 S-8)' },
 
   // ---------------- T-34 Rifiniture ----------------
   { id: 'TC-413', tipo: 'pwa', t: 'T-34', file: PW + 't34-a11y.spec.ts', fonte: '10 Accessibilità, 13 Prima del rilascio', titolo: 'accessibilità automatica',

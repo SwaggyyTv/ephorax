@@ -87,8 +87,21 @@ export async function notify(name: string, kind: string, payload: Record<string,
 export async function holdSos(page: Page, ms: number): Promise<void> {
   const { TID } = await import('../../../../e2e-support');
   const b = page.getByTestId(TID.sosButton);
-  await b.scrollIntoViewIfNeeded(); // la card SOS può stare sotto la piega dello schermo
-  const box = (await b.boundingBox())!;
+  // la card SOS può stare sotto la piega dello schermo. Appena aperta Timbra si ridisegna (card del turno, promemoria):
+  // il pulsante può staccarsi dal DOM durante lo scorrimento, quindi si riprova e si misura solo a schermata ferma.
+  let box: { x: number; y: number; width: number; height: number } | null = null;
+  for (let i = 0; i < 10 && !box; i++) {
+    try {
+      await b.scrollIntoViewIfNeeded({ timeout: 2000 });
+      const a = await b.boundingBox();
+      await page.waitForTimeout(250);
+      const c = await b.boundingBox();
+      if (a && c && a.y === c.y) box = c;
+    } catch {
+      await page.waitForTimeout(250);
+    }
+  }
+  if (!box) throw new Error('pulsante SOS non raggiungibile');
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
   await page.waitForTimeout(ms);
