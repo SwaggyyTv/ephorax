@@ -13,7 +13,10 @@
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.CAMERA",
-        "android.permission.VIBRATE"
+        "android.permission.VIBRATE",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+        "android.permission.ACCESS_NOTIFICATION_POLICY"
       ],
       "blockedPermissions": [
         "android.permission.ACCESS_BACKGROUND_LOCATION"
@@ -34,7 +37,8 @@
           "isIosBackgroundLocationEnabled": false
         }
       ],
-      "expo-image-picker"
+      "expo-image-picker",
+      "./plugins/with-sos-service"
     ],
     "ios": {
       "infoPlist": {

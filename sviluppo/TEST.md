@@ -2,7 +2,7 @@
 
 Generato da `sviluppo/catalogo-test.mjs` con `node scripts/catalogo.mjs md`. Non modificare a mano.
 
-Totale: 365 test (347 automatici, 18 manuali). Con accesso esterno (fuori dal gate finché non arriva): 9.
+Totale: 366 test (348 automatici, 18 manuali). Con accesso esterno (fuori dal gate finché non arriva): 9.
 
 Tipi: `unit` Vitest · `pgTAP` database · `integ` RPC via supabase-js · `edge` Edge Functions (Deno) · `e2e-admin` Playwright sul pannello · `e2e-mobile` Maestro su Android · `pwa` Playwright WebKit sull'export web · `build` controllo su build e configurazione · `ci` passo di CI · `manuale` in `PER-ANDREA.md`.
 
@@ -482,6 +482,7 @@ Tipi: `unit` Vitest · `pgTAP` database · `integ` RPC via supabase-js · `edge`
 
 | ID | Tipo | Cosa | Fonte | File | Accesso |
 |---|---|---|---|---|---|
+| TC-440 | build | SOS nativo: Non disturbare e servizio in primo piano | 08 M-22c, 11 sos, D-69 S-4 S-7 | `scripts/checks/t33-sos-native.test.ts` |  |
 | TC-117 | pgTAP | resolve_sos di Giulia poi admin → INVALID_STATE | 13 | `supabase/tests/t33-sos.test.sql` |  |
 | TC-69 | e2e-mobile+pwa | SOS rilasciato a 1 s: niente; 2 s: foglio | 13 | `apps/mobile/e2e/maestro/t33-tc69.yaml · apps/mobile/e2e/pwa/t33-sos.spec.ts` |  |
 | TC-71 | e2e-mobile+pwa | notifica sos → M-22b → Chiudi con motivo e seconda conferma → "Chiuso da" | 13 | `apps/mobile/e2e/maestro/t33-tc71.yaml · apps/mobile/e2e/pwa/t33-sos.spec.ts` |  |

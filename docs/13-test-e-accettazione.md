@@ -518,6 +518,7 @@ Casi scritti nella Parte B per coprire ciò che i documenti chiedono e i casi so
 
 | ID | Dato | Quando | Allora |
 |---|---|---|---|
+| TC-440 | sorgenti dell'APK | si leggono canale sos, M-22c, servizio, Shell, app.json e plugin | canale `sos` con `bypassDnd`; M-22c apre l'accesso a Non disturbare, voce in Altro solo su Android; servizio "Ephorax: SOS pronto" durante il turno e fermo fuori; permessi e tipo `specialUse` nel manifest |
 | TC-410 | Luca su s3 (TL Giulia); Giulia | Luca senza posizione; Giulia; Luca dalla coda 15 min dopo | `sos` a Giulia, agli admin e agli altri in servizio (Marco; D-69), `sos.sent`; per Giulia agli admin e agli operatori in servizio; `delayed = true` |
 | TC-411 | SOS di Luca | Marco (destinatario, non TL né admin); Giulia senza motivo, con motivo corto, con motivo | `FORBIDDEN`; `REASON_REQUIRED`; `REASON_REQUIRED`; chiuso, motivo salvato e nel registro, `sos_resolved` a Luca, agli admin e agli altri destinatari, non a Giulia (D-69 S-6) |
 | TC-412 | Luca offline; poi Giulia gestisce | SOS 2 s | "SOS in coda: chiama il 112 se è un'emergenza"; dopo l'invio "Il tuo SOS è attivo."; chiuso da Giulia "Chiuso da Giulia Bianchi alle …" (D-69 S-6); card SOS in Altro |

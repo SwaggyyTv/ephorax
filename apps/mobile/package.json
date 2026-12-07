@@ -19,6 +19,7 @@
     "@ephorax/shared": "workspace:*",
     "@ephorax/tokens": "workspace:^",
     "@expo/metro-runtime": "~58.0.17",
+    "@notifee/react-native": "9.1.8",
     "@react-native-community/netinfo": "12.0.1",
     "@supabase/supabase-js": "^2.119.2",
     "@tanstack/react-query": "^5.108.4",

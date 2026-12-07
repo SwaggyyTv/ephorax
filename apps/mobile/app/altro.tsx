@@ -5,7 +5,7 @@ import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { useAuth } from '../src/auth';
 import { useCurrent } from '../src/current';
 import { useOffline } from '../src/offline/OfflineProvider';
@@ -61,6 +61,10 @@ export default function Altro() {
             label: t('screens.certificazioni.title'),
             onPress: () => router.push('/certificazioni'),
           },
+          // S-4 (D-69): solo sull'APK, l'accesso a Non disturbare per il canale SOS
+          ...(Platform.OS === 'android'
+            ? [{ key: 'sos-dnd', label: t('sos.dnd.title'), onPress: () => router.push('/sos/dnd') }]
+            : []),
         ]}
       />
       {/* M-18: card SOS (R-85, T-33) */}

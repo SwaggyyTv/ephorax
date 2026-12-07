@@ -204,6 +204,11 @@ Card per certificazione: nome, chip "Valida" (verde) / "In scadenza" (ambra, ent
 ## M-21 Notifiche
 Lista delle notifiche (ultime 100), non lette in grassetto, tocco → deep link e segna letta. **Segna tutte come lette**.
 
+## M-22c SOS con Non disturbare (solo APK; D-69 S-4)
+Da Altro → **SOS con Non disturbare** (voce solo sull'APK). Card: "Perché un SOS ti avvisi anche con Non disturbare attivo, Ephorax deve avere l'accesso a Non disturbare." e i passi "1. Tocca Apri impostazioni.", "2. Nell'elenco tocca Ephorax e attiva l'accesso.", "3. Torna qui con il tasto indietro.". Pulsante **Apri impostazioni** → pagina di Android "Accesso a Non disturbare".
+
+Durante il turno (timbratura aperta o turno in corso) l'APK tiene un servizio in primo piano con la notifica fissa "Ephorax: SOS pronto" (canale "SOS pronto", silenzioso; D-69 S-7). Fuori turno e all'uscita il servizio si ferma.
+
 ## M-22 SOS (pressione prolungata)
 Su iPhone (PWA) l'SOS è ridotto (D-71, `02`): solo questo pulsante con l'app aperta, niente tasti del volume né diretta da chi lo manda.
 
