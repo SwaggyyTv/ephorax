@@ -1,6 +1,7 @@
 // TC-440 [T-33] D-69 S-4 e S-7: canale SOS che ignora Non disturbare, schermata guidata per l'accesso a Non disturbare,
 // servizio in primo piano "Ephorax: SOS pronto" durante il turno (notifee) con il tipo dichiarato nel manifest.
-// TC-443 [T-33] D-69 S-8 nel servizio (D-72): posizione dal vivo dallo Shell e servizio con tipo location a SOS aperto.
+// TC-443 [T-33] D-69 S-8 nel servizio (D-72): posizione dal vivo dallo Shell e servizio con tipo location.
+// TC-444 [T-33] D-69 tasti del volume (D-74): modulo nativo locale con MediaSession, attivo nello Shell durante il turno.
 import { describe, expect, test } from 'vitest';
 import { serviceMode } from '../../apps/mobile/src/sos/serviceMode';
 import { read } from './_util';
@@ -60,14 +61,39 @@ describe('T-33 SOS nativo (D-69 S-4, S-7)', () => {
     expect(live).toMatch(/readFixOnce\(/);
   });
 
-  test('TC-443 [T-33] S-8 tipo location solo a SOS aperto, permesso dichiarato, niente posizione in background', () => {
+  test('TC-443 [T-33] S-8 tipo location con ripiego su specialUse, permesso dichiarato, niente posizione in background', () => {
     const svc = read('apps/mobile/src/sos/service.native.ts');
-    expect(svc).toMatch(/m === 'sos' \? \[SPECIAL, LOCATION\] : \[SPECIAL\]/);
+    expect(svc).toMatch(/withLocation \? \[SPECIAL, LOCATION\] : \[SPECIAL\]/);
+    expect(svc).toMatch(/show\(want, false\)/);
     expect(svc).toContain("'sos.live'");
     const app = JSON.parse(read('apps/mobile/app.json')) as {
       expo: { android: { permissions: string[]; blockedPermissions: string[] } };
     };
     expect(app.expo.android.permissions).toContain('android.permission.FOREGROUND_SERVICE_LOCATION');
     expect(app.expo.android.blockedPermissions).toContain('android.permission.ACCESS_BACKGROUND_LOCATION');
+  });
+
+  test('TC-444 [T-33] tasti del volume: modulo nativo locale con MediaSession locale attiva solo a schermo spento', () => {
+    const cfg = JSON.parse(read('apps/mobile/modules/sos-volume/expo-module.config.json')) as { platforms: string[] };
+    expect(cfg.platforms).toEqual(['android']);
+    const kt = read('apps/mobile/modules/sos-volume/android/src/main/java/it/k9pro/ephorax/sosvolume/SosVolumeModule.kt');
+    // da Android 13 una sessione con volume remoto senza instradamento media non riceve i tasti: sessione locale
+    expect(kt).toContain('setPlaybackToLocal');
+    expect(kt).not.toContain('setPlaybackToRemote');
+    expect(kt).toContain('PlaybackState.STATE_PLAYING');
+    expect(kt).toContain('android.media.VOLUME_CHANGED_ACTION');
+    expect(kt).toContain('sendEvent("onPress"');
+    // schermo acceso: sessione spenta e volume di prima, i tasti fanno il loro solito lavoro
+    expect(kt).toMatch(/Intent\.ACTION_SCREEN_ON -> screenOn\(\)/);
+    expect(kt).toMatch(/private fun screenOn\(\) \{\s*session\?\.isActive = false\s*restore\(\)/);
+    // musica di un'altra app: il volume non si tocca
+    expect(kt).toMatch(/if \(am\.isMusicActive\) return/);
+  });
+
+  test('TC-444 [T-33] tasti del volume attivi nello Shell solo in turno, senza SOS aperto, e invio dalla coda', () => {
+    expect(read('apps/mobile/src/Shell.tsx')).toMatch(/useVolumeSos\(onDuty && !liveSos && section === 'operator'\)/);
+    const v = read('apps/mobile/src/sos/volume.ts');
+    expect(v).toMatch(/enqueue\(\s*'send_sos'/);
+    expect(v).toMatch(/readFixOnce\(5_000\)/);
   });
 });

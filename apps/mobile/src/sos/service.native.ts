@@ -1,9 +1,12 @@
 // S-7 (D-69, Andrea 04/12/2026): durante il turno un servizio in primo piano con la notifica fissa "Ephorax: SOS pronto",
 // così Android non chiude l'app e l'SOS resta pronto (base per i tasti del volume). Fuori turno il servizio si ferma.
 // S-8 (D-72): finché il proprio SOS è aperto il servizio resta acceso (anche fuori turno), la notifica dice "Il tuo SOS è
-// attivo." / "Chi ti aiuta vede dove sei." e il servizio prende anche il tipo location: con l'app in secondo piano
-// Android continua a dare la posizione e il JS gira (il servizio è un task headless di notifee), quindi la posizione dal
-// vivo dello Shell (sos/live.ts) va avanti. A SOS chiuso torna specialUse: la posizione non si segue più.
+// attivo." / "Chi ti aiuta vede dove sei.": con l'app in secondo piano Android continua a dare la posizione e il JS gira
+// (il servizio è un task headless di notifee), quindi la posizione dal vivo dello Shell (sos/live.ts) va avanti.
+// Tipo del servizio (D-74, da confermare): specialUse + location già da inizio turno, perché un SOS dai tasti del volume
+// parte a schermo spento e Android 14 non lascia aggiungere il tipo location con l'app in secondo piano. Avere il tipo
+// non vuol dire leggere: la posizione si legge solo a SOS aperto (sos/live.ts) e al momento della timbratura.
+// Senza permesso di posizione Android rifiuta il tipo location: si resta su specialUse.
 // notifee: la notifica col servizio sta nel canale "sos-service" (silenzioso); il canale "sos" degli allarmi è in
 // src/notifiche/push.native.ts.
 import notifee, { AndroidForegroundServiceType, AndroidImportance } from '@notifee/react-native';
@@ -23,7 +26,7 @@ function register() {
   notifee.registerForegroundService(() => new Promise<void>(() => undefined));
 }
 
-async function show(m: 'ready' | 'sos') {
+async function show(m: 'ready' | 'sos', withLocation: boolean) {
   register();
   await notifee.createChannel({ id: ID, name: i18n.t('sos.service.channel'), importance: AndroidImportance.LOW });
   await notifee.displayNotification({
@@ -34,8 +37,8 @@ async function show(m: 'ready' | 'sos') {
       channelId: ID,
       asForegroundService: true,
       // Android 14+: il tipo location si può prendere solo con il permesso di posizione e con l'app in primo piano
-      // (l'SOS si manda dall'app); se Android lo rifiuta si resta su specialUse (sotto)
-      foregroundServiceTypes: m === 'sos' ? [SPECIAL, LOCATION] : [SPECIAL],
+      // (inizio turno o SOS dal pulsante); se Android lo rifiuta si resta su specialUse (sotto)
+      foregroundServiceTypes: withLocation ? [SPECIAL, LOCATION] : [SPECIAL],
       ongoing: true,
       pressAction: { id: 'default' },
     },
@@ -53,11 +56,16 @@ export async function syncSosService(s: ServiceState): Promise<void> {
       return;
     }
     try {
-      await show(want);
-    } catch (e) {
+      await show(want, true);
+    } catch {
+      // servizio già acceso (per esempio SOS dai tasti a schermo spento): si tiene com'è, con il tipo che ha già;
+      // ripartire senza location toglierebbe la posizione proprio adesso
+      if (mode !== 'off') {
+        mode = want;
+        return;
+      }
       // senza permesso di posizione: il servizio resta, ma solo con l'app aperta la posizione dal vivo continua
-      if (want !== 'sos') throw e;
-      await show('ready');
+      await show(want, false);
     }
     mode = want;
   } catch {

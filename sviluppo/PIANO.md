@@ -2,7 +2,7 @@
 
 Generato da `node scripts/piano.mjs` da `docs/14`, dal catalogo dei test (`sviluppo/catalogo-test.mjs`, vedi `TEST.md`) e da `sviluppo/piano-dati.mjs` (dipendenze e rischi). Non modificare a mano: si cambiano le fonti e si rigenera.
 
-Ticket: 33. Test: 367 (349 automatici, 18 manuali). Ogni test appartiene a un solo ticket.
+Ticket: 33. Test: 368 (350 automatici, 18 manuali). Ogni test appartiene a un solo ticket.
 
 ## Ordine
 
@@ -309,7 +309,7 @@ Unico scostamento previsto, per non restare fermo ad aspettare Andrea: le prove 
 
 - **Leggi**: 05 R-85; 06 SOS; 08 M-22, M-22b; 07 `send_sos`, `resolve_sos`..
 - **Fatto quando** (docs/14): TC-69, TC-71, TC-117; notifica critica a TL e admin; dalla notifica si apre M-22b con posizione, **Apri in Mappe** e **Gestito**.
-- **Test automatici** (17): build: TC-440, TC-443 · db: TC-117, TC-410, TC-411, TC-429, TC-431, TC-433, TC-434, TC-441 · maestro: TC-69, TC-71 · pwa: TC-69, TC-71, TC-412, TC-430, TC-432, TC-435, TC-442
+- **Test automatici** (18): build: TC-440, TC-443 · db: TC-117, TC-410, TC-411, TC-429, TC-431, TC-433, TC-434, TC-441 · maestro: TC-69, TC-71 · pwa: TC-69, TC-71, TC-412, TC-430, TC-432, TC-435, TC-442 · unit: TC-444
 - **Dipende da**: T-24, T-19.
 - **Rischi e come verificarli presto**:
   - Notifica critica: su Android canale ad alta priorità; su iPhone la PWA non ha notifiche critiche (si verifica in MAN-01).
