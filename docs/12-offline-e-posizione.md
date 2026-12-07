@@ -62,7 +62,7 @@ Regole:
 ## Posizione
 
 - Permesso richiesto **solo** "Mentre usi l'app" (iOS `NSLocationWhenInUseUsageDescription`, Android `ACCESS_FINE_LOCATION`). Mai il permesso in background (`ACCESS_BACKGROUND_LOCATION` bloccato). Unica eccezione, solo sull'APK: finché il proprio SOS è aperto il servizio SOS (S-7) prende il tipo `location` e la posizione dal vivo continua anche con l'app in secondo piano, con la notifica "Il tuo SOS è attivo." sempre visibile (D-69 S-8, D-72).
-- Testo del permesso (it): "Ephorax usa la posizione solo quando timbri o invii un SOS, per verificare che tu sia sul punto di servizio. Non ti segue mai."
+- Testo del permesso (it): "Ephorax usa la posizione quando timbri e, durante un tuo SOS, per far vedere dove sei a chi ti aiuta. Non ti segue durante il turno."
 - Lettura: all'apertura di Timbra si avvia `watchPositionAsync` (precisione `High`, intervallo 5 s) per mostrare "In zona, a 12 m". Si ferma uscendo dalla schermata.
 - Alla pressione di Inizia turno si usa l'ultima posizione se ha meno di 15 s, altrimenti `getCurrentPositionAsync` con timeout 8 s.
 - Permesso negato: Timbra mostra "Posizione non disponibile. La timbratura sarà segnalata al team leader." e il pulsante resta attivo (finisce fuori zona, R-22).

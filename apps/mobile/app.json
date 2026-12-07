@@ -33,7 +33,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Ephorax usa la posizione solo quando timbri o invii un SOS, per verificare che tu sia sul punto di servizio. Non ti segue mai.",
+          "locationWhenInUsePermission": "Ephorax usa la posizione quando timbri e, durante un tuo SOS, per far vedere dove sei a chi ti aiuta. Non ti segue durante il turno.",
           "isAndroidBackgroundLocationEnabled": false,
           "isIosBackgroundLocationEnabled": false
         }
@@ -43,7 +43,7 @@
     ],
     "ios": {
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "Ephorax usa la posizione solo quando timbri o invii un SOS, per verificare che tu sia sul punto di servizio. Non ti segue mai."
+        "NSLocationWhenInUseUsageDescription": "Ephorax usa la posizione quando timbri e, durante un tuo SOS, per far vedere dove sei a chi ti aiuta. Non ti segue durante il turno."
       }
     }
   }

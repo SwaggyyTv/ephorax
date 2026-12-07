@@ -3,7 +3,7 @@
 import { describe, expect, test } from 'vitest';
 import { read } from './_util';
 
-const PERM = 'Ephorax usa la posizione solo quando timbri o invii un SOS, per verificare che tu sia sul punto di servizio. Non ti segue mai.';
+const PERM = 'Ephorax usa la posizione quando timbri e, durante un tuo SOS, per far vedere dove sei a chi ti aiuta. Non ti segue durante il turno.';
 
 type AppJson = {
   expo: {
