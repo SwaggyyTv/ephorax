@@ -209,7 +209,7 @@ Da Altro → **SOS con Non disturbare** (voce solo sull'APK). Card: "Perché un 
 
 Durante il turno (timbratura aperta o turno in corso) l'APK tiene un servizio in primo piano con la notifica fissa "Ephorax: SOS pronto" (canale "SOS pronto", silenzioso; D-69 S-7). Fuori turno e all'uscita il servizio si ferma. Finché il proprio SOS è aperto il servizio resta acceso anche fuori turno e la notifica diventa "Il tuo SOS è attivo." con sotto "Chi ti aiuta vede dove sei.": la posizione dal vivo continua con l'app in secondo piano (D-69 S-8, D-72). A SOS chiuso torna "Ephorax: SOS pronto" (o si ferma, fuori turno).
 
-Tasti del volume (D-69, D-74; solo APK): durante il turno, senza un SOS aperto, 4 pressioni dei tasti del volume (su o giù, anche mescolati) entro 3 s mandano l'SOS, anche a schermo spento e con l'app chiusa nelle recenti. È lo stesso invio del pulsante (posizione la migliore entro 5 s, `send_sos` dalla coda), con la vibrazione forte e nessun suono; dopo un invio i tasti non contano per 10 s. Con lo schermo acceso i tasti regolano il volume come sempre.
+Tasti del volume (D-69, D-74; solo APK): durante il turno, senza un SOS aperto, a schermo spento (telefono in tasca) 4 pressioni dei tasti del volume (su o giù, anche mescolati) entro 3 s mandano l'SOS, anche con l'app chiusa nelle recenti. È lo stesso invio del pulsante (posizione la migliore entro 5 s, `send_sos` dalla coda), con la vibrazione forte e nessun suono; dopo un invio i tasti non contano per 10 s. Con lo schermo acceso i tasti regolano il volume come sempre e l'SOS si manda con il pulsante.
 
 ## M-22 SOS (pressione prolungata)
 Su iPhone (PWA) l'SOS è ridotto (D-71, `02`): solo questo pulsante con l'app aperta, niente tasti del volume né diretta da chi lo manda.

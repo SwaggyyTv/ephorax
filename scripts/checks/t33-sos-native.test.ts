@@ -73,15 +73,21 @@ describe('T-33 SOS nativo (D-69 S-4, S-7)', () => {
     expect(app.expo.android.blockedPermissions).toContain('android.permission.ACCESS_BACKGROUND_LOCATION');
   });
 
-  test('TC-444 [T-33] tasti del volume: modulo nativo locale con MediaSession e volume remoto', () => {
+  test('TC-444 [T-33] tasti del volume: modulo nativo locale con MediaSession locale attiva solo a schermo spento', () => {
     const cfg = JSON.parse(read('apps/mobile/modules/sos-volume/expo-module.config.json')) as { platforms: string[] };
     expect(cfg.platforms).toEqual(['android']);
     const kt = read('apps/mobile/modules/sos-volume/android/src/main/java/it/k9pro/ephorax/sosvolume/SosVolumeModule.kt');
-    expect(kt).toContain('setPlaybackToRemote');
+    // da Android 13 una sessione con volume remoto senza instradamento media non riceve i tasti: sessione locale
+    expect(kt).toContain('setPlaybackToLocal');
+    expect(kt).not.toContain('setPlaybackToRemote');
     expect(kt).toContain('PlaybackState.STATE_PLAYING');
+    expect(kt).toContain('android.media.VOLUME_CHANGED_ACTION');
     expect(kt).toContain('sendEvent("onPress"');
-    // schermo acceso: i tasti regolano ancora il volume
-    expect(kt).toMatch(/isInteractive[\s\S]{0,120}adjustSuggestedStreamVolume/);
+    // schermo acceso: sessione spenta e volume di prima, i tasti fanno il loro solito lavoro
+    expect(kt).toMatch(/Intent\.ACTION_SCREEN_ON -> screenOn\(\)/);
+    expect(kt).toMatch(/private fun screenOn\(\) \{\s*session\?\.isActive = false\s*restore\(\)/);
+    // musica di un'altra app: il volume non si tocca
+    expect(kt).toMatch(/if \(am\.isMusicActive\) return/);
   });
 
   test('TC-444 [T-33] tasti del volume attivi nello Shell solo in turno, senza SOS aperto, e invio dalla coda', () => {

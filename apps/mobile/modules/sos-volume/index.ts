@@ -4,7 +4,7 @@ import { requireOptionalNativeModule } from 'expo';
 export interface SosVolumeModule {
   start(): void;
   stop(): void;
-  addListener(event: 'onPress', cb: (p: { direction: number; interactive: boolean }) => void): { remove(): void };
+  addListener(event: 'onPress', cb: (p: { direction: number }) => void): { remove(): void };
 }
 
 export const SosVolume = requireOptionalNativeModule<SosVolumeModule>('SosVolume');
