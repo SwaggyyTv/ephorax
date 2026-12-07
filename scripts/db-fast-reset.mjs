@@ -45,6 +45,11 @@ function fullReset(file) {
 }
 
 function snapshot(file) {
+  // I job di pg_cron girano finché il test mode è spento (app_test_mode): in CI la copia si salva subito dopo
+  // `supabase start`, e se nel frattempo scatta un multiplo di 10 minuti job_overtime scrive una notifica vera (con
+  // l'ora vera) che poi torna a ogni ripristino: TC-371 ne contava 4 invece di 3 (07/12/2026). Il seed non ha
+  // notifiche né job_runs: si accende il test mode e si svuotano prima di salvare.
+  psqlAdmin(`alter database postgres set app.test_mode = 'on'; delete from public.notifications; delete from public.job_runs;`);
   const dump = dbExec(['pg_dump', '-U', 'supabase_admin', '-d', 'postgres', '--data-only', ...SCHEMAS.flatMap((s) => ['-n', s]), ...KEEP.flatMap((t) => ['-T', t])]);
   writeFileSync(file, dump);
 }
