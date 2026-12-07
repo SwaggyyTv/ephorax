@@ -222,6 +222,9 @@ Non è una RPC: Postgres non può firmare URL dello Storage. Il client chiama `s
 ### `respond_sos`
 `p_sos_id`, `p_response` (`accepted` | `declined`). Solo chi l'ha ricevuto (riga in `sos_alerts`, altrimenti `FORBIDDEN`), finché l'SOS non è gestito (`INVALID_STATE`); risposta non valida `VALIDATION`. Si può cambiare risposta. Scrive `response` e `responded_at` (D-69 S-2, schermata M-22b).
 
+### `update_sos_position`
+`p_sos_id`, `p_lat`, `p_lng`, `p_accuracy_m` (nullable). Solo chi l'ha mandato (`FORBIDDEN`), finché l'SOS è aperto (`INVALID_STATE`); coordinate mancanti o fuori intervallo, precisione negativa `VALIDATION`. Sovrascrive `lat`, `lng`, `accuracy_m` e mette `position_at = app_now()`; niente registro (sono coordinate). Non passa dalla coda offline (D-69 S-8, R-85).
+
 ### `resolve_sos`
 `p_sos_id`, `p_reason` (facoltativo). Chiude l'SOS (D-69 S-6): chi l'ha mandato senza motivo; admin o TL del turno al suo posto solo con un motivo di almeno 5 caratteri (`REASON_REQUIRED`), altri `FORBIDDEN`. Solo se non è già chiuso (`INVALID_STATE`). Imposta `resolved_by`, `resolved_at`, `closed_reason`; registro `sos.resolved` con il motivo; notifica `sos_resolved` a chi l'ha mandato (se non l'ha chiuso lui) e agli altri destinatari (`sos_alerts`), mai a chi chiude. R-85, schermata M-22b.
 

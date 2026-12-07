@@ -35,7 +35,7 @@ select columns_are('public', 'chat_members', array['channel_id','profile_id','la
 select columns_are('public', 'chat_messages', array['id','channel_id','author_id','body','created_at'], 'TC-203 [T-02] chat_messages');
 select columns_are('public', 'notifications', array['id','profile_id','kind','payload','read_at','pushed_at','created_at'], 'TC-203 [T-02] notifications');
 select columns_are('public', 'push_tokens', array['id','profile_id','token','platform','web_keys','updated_at'], 'TC-203 [T-02] push_tokens');
-select columns_are('public', 'sos_events', array['id','client_op_id','profile_id','shift_id','lat','lng','accuracy_m','device_at','delayed',
+select columns_are('public', 'sos_events', array['id','client_op_id','profile_id','shift_id','lat','lng','accuracy_m','position_at','device_at','delayed',
   'created_at','resolved_by','resolved_at','closed_reason','report','report_by','report_at'], 'TC-203 [T-02] sos_events');
 select columns_are('public', 'audit_log', array['id','at','actor_id','action','entity','entity_id','before','after','reason'], 'TC-203 [T-02] audit_log');
 select columns_are('public', 'client_ops', array['client_op_id','profile_id','rpc','result','created_at'], 'TC-203 [T-02] client_ops');

@@ -5,7 +5,8 @@
 // chiuso: card grigia "Chiuso da {nome} alle {ora}". Il report lo scrive chi ha accettato per primo, un admin lo
 // completa (report_sos).
 // T-33, TC-71. D-69 S-2: chi l'ha ricevuto (sos_alerts) risponde Accetta / Rifiuta (respond_sos); chi l'ha mandato e gli
-// admin vedono "Accettato da: …".
+// admin vedono "Accettato da: …". D-69 S-8, D-72: "Ultima posizione aggiornata {n} secondi fa"; Apri in Mappe
+// usa l'ultima.
 import { TID, errorText, formatTime } from '@ephorax/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
@@ -26,6 +27,7 @@ interface Sos {
   lat: number | null;
   lng: number | null;
   accuracy_m: number | null;
+  position_at: string | null;
   device_at: string;
   delayed: boolean;
   resolved_by: string | null;
@@ -46,7 +48,7 @@ async function loadSos(id: string) {
   const { data, error } = await supabase
     .from('sos_events')
     .select(
-      'id, profile_id, shift_id, lat, lng, accuracy_m, device_at, delayed, resolved_by, resolved_at, closed_reason, report, report_by, shift:shifts(project:projects(code_name))',
+      'id, profile_id, shift_id, lat, lng, accuracy_m, position_at, device_at, delayed, resolved_by, resolved_at, closed_reason, report, report_by, shift:shifts(project:projects(code_name))',
     )
     .eq('id', id)
     .maybeSingle();
@@ -71,6 +73,20 @@ async function loadSos(id: string) {
     phone: ((ph.data as { phone: string | null } | null)?.phone ?? null) as string | null,
     alerts: (al.data ?? []) as Alert[],
   };
+}
+
+/** D-72: "Ultima posizione aggiornata {n} secondi fa", che avanza ogni secondo; oltre un minuto in minuti. */
+function PositionAgo({ at }: { at: string }) {
+  const { t } = useTranslation();
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const sec = Math.max(0, Math.floor((now - Date.parse(at)) / 1000));
+  return (
+    <T muted>{sec < 60 ? t('sos.positionAgo', { count: sec }) : t('sos.positionAgoMin', { count: Math.floor(sec / 60) })}</T>
+  );
 }
 
 export default function SosScreen() {
@@ -179,6 +195,8 @@ export default function SosScreen() {
               ? ''
               : t('sos.noPosition')}
         </T>
+        {/* D-69 S-8: posizione aggiornata dal vivo da chi l'ha mandato (Realtime su sos_events) */}
+        {hasPos && s.position_at && !s.resolved_at ? <PositionAgo at={s.position_at} /> : null}
       </Card>
       {mine && !s.resolved_at ? (
         <View style={{ gap: 8 }}>

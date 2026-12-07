@@ -369,6 +369,7 @@ create table sos_events (
   lat          double precision,
   lng          double precision,
   accuracy_m   double precision,
+  position_at  timestamptz,                    -- D-69 S-8: ultimo aggiornamento dal vivo di lat/lng/accuracy_m (null: posizione dell'invio)
   device_at    timestamptz not null,            -- quando è stato premuto
   delayed      boolean not null default false,  -- arrivato dalla coda oltre sos_stale_minutes dopo device_at
   created_at   timestamptz not null default now(),

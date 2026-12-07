@@ -2,7 +2,7 @@
 
 Generato da `sviluppo/catalogo-test.mjs` con `node scripts/catalogo.mjs md`. Non modificare a mano.
 
-Totale: 364 test (346 automatici, 18 manuali). Con accesso esterno (fuori dal gate finché non arriva): 9.
+Totale: 366 test (348 automatici, 18 manuali). Con accesso esterno (fuori dal gate finché non arriva): 9.
 
 Tipi: `unit` Vitest · `pgTAP` database · `integ` RPC via supabase-js · `edge` Edge Functions (Deno) · `e2e-admin` Playwright sul pannello · `e2e-mobile` Maestro su Android · `pwa` Playwright WebKit sull'export web · `build` controllo su build e configurazione · `ci` passo di CI · `manuale` in `PER-ANDREA.md`.
 
@@ -496,6 +496,8 @@ Tipi: `unit` Vitest · `pgTAP` database · `integ` RPC via supabase-js · `edge`
 | TC-433 | pgTAP | report_sos: chi ha accettato per primo, l'admin completa | 07 report_sos, D-69 S-6 | `supabase/tests/t33-sos.test.sql` |  |
 | TC-434 | pgTAP | chi l'ha mandato chiude il proprio SOS | 07 resolve_sos, D-69 S-6 | `supabase/tests/t33-sos.test.sql` |  |
 | TC-435 | pwa | chi l'ha mandato chiude dalla card SOS | 08 M-18, M-22b, D-69 S-6 | `apps/mobile/e2e/pwa/t33-sos.spec.ts` |  |
+| TC-441 | pgTAP | update_sos_position: posizione dal vivo | 07 update_sos_position, D-69 S-8 | `supabase/tests/t33-sos.test.sql` |  |
+| TC-442 | pwa | posizione dal vivo in M-22b | 08 M-18, M-22b, D-69 S-8 | `apps/mobile/e2e/pwa/t33-sos.spec.ts` |  |
 
 ## T-34
 

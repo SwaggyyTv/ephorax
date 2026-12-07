@@ -1,4 +1,4 @@
-// T-33 SOS (08 M-22, M-22b, M-18; R-85…). TC-69 TC-71 TC-412 TC-430 TC-432 TC-435
+// T-33 SOS (08 M-22, M-22b, M-18; R-85…). TC-69 TC-71 TC-412 TC-430 TC-432 TC-435 TC-442
 // L'orologio della pagina non si ferma qui: l'anello dei 2 s usa il tempo vero. Si ferma solo quello del database.
 import { expect, test } from '@playwright/test';
 import { goTab, holdSos, moveTo, openApp, resetDb, secondPhone, setNow, SEED_NOW, sql, t, uid } from './_pwa';
@@ -91,6 +91,30 @@ test('TC-432 [T-33] D-69 S-2: Marco (in servizio) accetta l\'SOS di Luca; Luca v
   await m.page.getByRole('button', { name: t('Accetta') }).click();
   await expect(m.page.getByText(t("Hai accettato: chi l'ha mandato sa che arrivi."))).toBeVisible();
   await expect(page.getByText(t('{nome} si sta occupando del tuo SOS.', { nome: 'Polo M.' }))).toBeVisible({ timeout: 20_000 });
+  await m.ctx.close();
+});
+
+test('TC-442 [T-33] D-69 S-8: Luca si sposta di 300 m, Marco vede la posizione aggiornata in M-22b', async ({ page, browser, context }) => {
+  await openApp(page, 'Luca Testa');
+  await goTab(page, 'Timbra');
+  await holdSos(page, 2300);
+  await expect.poll(() => sosOf('Luca Testa').length).toBe(1);
+  await page.getByRole('dialog').getByRole('button', { name: t('Chiudi') }).click();
+  await expect(page.getByText(t('Chi ti aiuta vede dove sei.'))).toBeVisible({ timeout: 15_000 });
+  const id = sosOf('Luca Testa')[0]!.id;
+  const m = await secondPhone(browser);
+  await moveTo(m.ctx, 'VIP-A', 5);
+  await openApp(m.page, 'Marco Polo');
+  await m.page.goto(`/sos/${id}`);
+  await expect(m.page.getByRole('heading', { name: t('SOS di {nome}', { nome: 'Testa L.' }) })).toBeVisible();
+  const vip = sql<{ lat: number }>(`select lat from projects where code_name = 'VIP-A'`)[0]!.lat;
+  await moveTo(context, 'VIP-A', 320);
+  // entro 30 s (D-72) la posizione nel database è quella nuova, con position_at
+  await expect
+    .poll(() => sql<{ lat: number; at: string | null }>(`select lat, position_at as at from sos_events where id = '${id}'`)[0], { timeout: 40_000 })
+    .toMatchObject({ lat: expect.closeTo(vip + 320 / 111_320, 5) as unknown as number, at: expect.any(String) as unknown as string });
+  // D-72: "Ultima posizione aggiornata {n} secondi fa" (l'orologio della pagina non è quello fermo del DB: si guarda il testo)
+  await expect(m.page.getByText(/Ultima posizione aggiornata \d+ (secondo|secondi|minuto|minuti) fa/)).toBeVisible({ timeout: 20_000 });
   await m.ctx.close();
 });
 

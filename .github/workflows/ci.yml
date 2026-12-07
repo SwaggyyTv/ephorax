@@ -3,10 +3,12 @@
 # solo a mano (workflow_dispatch, alla chiusura del ticket: durante il lavoro girano in locale con Docker).
 # Prima di una run a mano si fa il push con [skip ci] nel messaggio: il push e la run a mano sono nello stesso gruppo e la
 # seconda annullerebbe la prima;
-# test:all solo su main e a mano con all=true. Scelta di Andrea del 29/11/2026.
+# test:all solo a mano con all=true (29/11/2026; dal 07/12 non più a ogni push su main, per i minuti).
 name: ci
 on:
   push:
+    # solo documenti e note di sviluppo: niente CI (minuti di Actions, 07/12/2026)
+    paths-ignore: ['docs/**', 'sviluppo/**', '**/*.md']
   workflow_dispatch:
     inputs:
       all:
@@ -156,7 +158,8 @@ jobs:
         with: { name: maestro-out, path: .maestro-out, retention-days: 3, include-hidden-files: true }
 
   all:
-    if: github.ref == 'refs/heads/main' || inputs.all
+    # solo a mano con all=true: tutti i ticket sono nel codice e a ogni push su main costava 40 minuti (07/12/2026)
+    if: inputs.all
     runs-on: ubuntu-latest
     timeout-minutes: 40
     continue-on-error: true # PROMPT Parte B punto 4: può restare rosso fino alla fine

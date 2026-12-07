@@ -529,6 +529,8 @@ Casi scritti nella Parte B per coprire ciò che i documenti chiedono e i casi so
 | TC-433 | SOS di Luca chiuso da Giulia; Marco ha accettato per primo | Davide e Giulia scrivono il report; Marco con 2 caratteri, poi un testo; un admin lo completa | `FORBIDDEN`; `FORBIDDEN`; `VALIDATION`; report di Marco; poi report_by = admin (D-69 S-6) |
 | TC-434 | SOS di Davide fuori turno, aperto | un admin scrive il report; Davide chiude il proprio SOS senza motivo | report su SOS aperto `INVALID_STATE`; chiuso da Davide, `sos_resolved` ai 5 destinatari e non a Davide (D-69 S-6) |
 | TC-435 | Luca ha mandato un SOS (PWA) | tocca **Chiudi l'SOS** nella card, poi conferma in M-22b | card con "Il tuo SOS è attivo."; dopo la conferma l'SOS è chiuso da Luca e la card non lo mostra più (D-69 S-6) |
+| TC-441 | SOS di Luca aperto; Marco destinatario | Luca aggiorna la posizione; Marco la aggiorna; Luca con latitudine 91; Luca dopo la chiusura | posizione e `position_at = app_now()` aggiornate, `sos_events` letto da Marco con la nuova posizione; `FORBIDDEN`; `VALIDATION`; `INVALID_STATE` (D-69 S-8) |
+| TC-442 | Luca manda un SOS dalla PWA; Marco apre M-22b su un secondo telefono | la posizione di Luca si sposta di 300 m | la card di Luca mostra "Chi ti aiuta vede dove sei."; entro 30 s la posizione dell'SOS è quella nuova; Marco vede "Ultima posizione aggiornata {n} secondi fa" senza ricaricare (D-69 S-8) |
 
 ### T-34
 

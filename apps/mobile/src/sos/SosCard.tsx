@@ -6,6 +6,7 @@
 // D-69 S-6: finché il suo SOS è aperto chi l'ha mandato vede "Il tuo SOS è attivo." e **Chiudi l'SOS** (apre M-22b,
 // dove lo chiude con una conferma); chiuso da altri: "Chiuso da {nome} alle {ora}" per 24 ore.
 // D-69: per chi lo manda l'SOS è silenzioso; sull'APK una vibrazione breve ogni 10 s finché è aperto (sa che è attivo).
+// D-69 S-8: finché è aperto manda la posizione dal vivo ("Chi ti aiuta vede dove sei.", sos/live.ts).
 import { TID, formatTime } from '@ephorax/shared';
 import { router } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -19,6 +20,7 @@ import { supabase } from '../supabase';
 import { useTheme } from '../theme';
 import type { Fix } from '../location';
 import { sosPosition } from '../timbra/geo';
+import { useLiveSosPosition } from './live';
 import { Button, Card, Sheet, T, typeStyle } from '../ui';
 
 const HOLD_MS = 2000;
@@ -93,6 +95,7 @@ function Handling() {
     const id = setInterval(() => Vibration.vibrate(150), SOS_PULSE_MS);
     return () => clearInterval(id);
   }, [open]);
+  useLiveSosPosition(open && s ? s.id : null); // D-69 S-8: posizione dal vivo finché è aperto
   if (!s) return null;
   if (s.resolved_at && Date.now() - Date.parse(s.resolved_at) > 24 * 3600_000) return null;
   const first = (s.alerts ?? [])
@@ -107,6 +110,7 @@ function Handling() {
   return (
     <View style={{ gap: 8 }}>
       <T color={c.bad}>{t('sos.active')}</T>
+      <T>{t('sos.live')}</T>
       {first ? <T color={c.bad}>{t('sos.handling', { nome: names.data?.[first.profile_id] ?? '' })}</T> : null}
       <Button kind="secondary" label={t('sos.resolve')} onPress={() => router.push(`/sos/${s.id}`)} />
     </View>
