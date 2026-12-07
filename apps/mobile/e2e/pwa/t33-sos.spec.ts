@@ -113,7 +113,8 @@ test('TC-442 [T-33] D-69 S-8: Luca si sposta di 300 m, Marco vede la posizione a
   await expect
     .poll(() => sql<{ lat: number; at: string | null }>(`select lat, position_at as at from sos_events where id = '${id}'`)[0], { timeout: 40_000 })
     .toMatchObject({ lat: expect.closeTo(vip + 320 / 111_320, 5) as unknown as number, at: expect.any(String) as unknown as string });
-  await expect(m.page.getByText(/Posizione aggiornata alle \d\d:\d\d/)).toBeVisible({ timeout: 20_000 });
+  // D-72: "Ultima posizione aggiornata {n} secondi fa" (l'orologio della pagina non è quello fermo del DB: si guarda il testo)
+  await expect(m.page.getByText(/Ultima posizione aggiornata \d+ (secondo|secondi|minuto|minuti) fa/)).toBeVisible({ timeout: 20_000 });
   await m.ctx.close();
 });
 

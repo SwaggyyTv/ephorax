@@ -632,7 +632,7 @@ export const tests = [
   { id: 'TC-441', tipo: 'pgTAP', t: 'T-33', file: DB + 't33-sos.test.sql', fonte: '07 update_sos_position, D-69 S-8', titolo: 'update_sos_position: posizione dal vivo',
     d: 'SOS di Luca aperto; Marco destinatario', q: 'Luca aggiorna la posizione; Marco la aggiorna; Luca con latitudine 91; Luca dopo la chiusura', a: 'posizione e `position_at = app_now()` aggiornate, `sos_events` letto da Marco con la nuova posizione; `FORBIDDEN`; `VALIDATION`; `INVALID_STATE` (D-69 S-8)' },
   { id: 'TC-442', tipo: 'pwa', t: 'T-33', file: PW + 't33-sos.spec.ts', fonte: '08 M-18, M-22b, D-69 S-8', titolo: 'posizione dal vivo in M-22b',
-    d: 'Luca manda un SOS dalla PWA; Marco apre M-22b su un secondo telefono', q: 'la posizione di Luca si sposta di 300 m', a: 'la card di Luca mostra "Chi ti aiuta vede dove sei."; entro 30 s la posizione dell\'SOS è quella nuova; Marco vede "Posizione aggiornata alle {ora}" senza ricaricare (D-69 S-8)' },
+    d: 'Luca manda un SOS dalla PWA; Marco apre M-22b su un secondo telefono', q: 'la posizione di Luca si sposta di 300 m', a: 'la card di Luca mostra "Chi ti aiuta vede dove sei."; entro 30 s la posizione dell\'SOS è quella nuova; Marco vede "Ultima posizione aggiornata {n} secondi fa" senza ricaricare (D-69 S-8)' },
 
   // ---------------- T-34 Rifiniture ----------------
   { id: 'TC-413', tipo: 'pwa', t: 'T-34', file: PW + 't34-a11y.spec.ts', fonte: '10 Accessibilità, 13 Prima del rilascio', titolo: 'accessibilità automatica',
