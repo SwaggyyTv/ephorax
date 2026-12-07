@@ -6,7 +6,8 @@
 // D-69 S-6: finché il suo SOS è aperto chi l'ha mandato vede "Il tuo SOS è attivo." e **Chiudi l'SOS** (apre M-22b,
 // dove lo chiude con una conferma); chiuso da altri: "Chiuso da {nome} alle {ora}" per 24 ore.
 // D-69: per chi lo manda l'SOS è silenzioso; sull'APK una vibrazione breve ogni 10 s finché è aperto (sa che è attivo).
-// D-69 S-8: finché è aperto manda la posizione dal vivo ("Chi ti aiuta vede dove sei.", sos/live.ts).
+// D-69 S-8: finché è aperto la posizione dal vivo la manda lo Shell ("Chi ti aiuta vede dove sei.", sos/live.ts), così
+// continua su ogni scheda e, sull'APK, con l'app in secondo piano grazie al servizio di S-7.
 import { TID, formatTime } from '@ephorax/shared';
 import { router } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -20,24 +21,17 @@ import { supabase } from '../supabase';
 import { useTheme } from '../theme';
 import type { Fix } from '../location';
 import { sosPosition } from '../timbra/geo';
-import { useLiveSosPosition } from './live';
+import { loadMine, mineKey, mineRefetch } from './mine';
 import { Button, Card, Sheet, T, typeStyle } from '../ui';
 
 const HOLD_MS = 2000;
 const SOS_PULSE_MS = 10_000; // D-69: vibrazione ogni 10 s a SOS aperto
 const SIZE = 64;
-const mineKey = ['sos', 'mine'] as const;
 
 const vibrate = (ms: number) => {
   if (Platform.OS !== 'web') Vibration.vibrate(ms);
 };
 
-interface Mine {
-  id: string;
-  resolved_by: string | null;
-  resolved_at: string | null;
-  alerts: { profile_id: string; response: string | null; responded_at: string | null }[];
-}
 
 /** Ultimo SOS di chi l'ha mandato: aperto → "Il tuo SOS è attivo.", chi l'ha accettato per primo (D-69 S-2) e
  *  Chiudi l'SOS (S-6); chiuso da altri → "Chiuso da {nome} alle {ora}" nelle 24 ore dopo. */
@@ -50,18 +44,8 @@ function Handling() {
   const q = useQuery({
     queryKey: mineKey,
     enabled: !!me,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('sos_events')
-        .select('id, resolved_by, resolved_at, alerts:sos_alerts(profile_id, response, responded_at)')
-        .eq('profile_id', me)
-        .order('created_at', { ascending: false })
-        .limit(1);
-      if (error) throw error;
-      return ((data ?? []) as Mine[])[0] ?? null;
-    },
-    // ripiego se Realtime non arriva: finché l'ultimo SOS è aperto
-    refetchInterval: (query) => (query.state.data && !query.state.data.resolved_at ? 15_000 : false),
+    queryFn: () => loadMine(me),
+    refetchInterval: (query) => mineRefetch(query.state.data),
   });
   const names = useQuery({
     queryKey: namesKey,
@@ -95,7 +79,6 @@ function Handling() {
     const id = setInterval(() => Vibration.vibrate(150), SOS_PULSE_MS);
     return () => clearInterval(id);
   }, [open]);
-  useLiveSosPosition(open && s ? s.id : null); // D-69 S-8: posizione dal vivo finché è aperto
   if (!s) return null;
   if (s.resolved_at && Date.now() - Date.parse(s.resolved_at) > 24 * 3600_000) return null;
   const first = (s.alerts ?? [])

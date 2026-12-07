@@ -5,6 +5,8 @@ import { useEffect, useRef } from 'react';
 import { View } from 'react-native';
 import { useAuth } from './auth';
 import { useCurrent } from './current';
+import { useLiveSosPosition } from './sos/live';
+import { loadMine, mineKey, mineRefetch } from './sos/mine';
 import { syncSosService } from './sos/service';
 import { startTab, tabsFor, type Tab } from './nav';
 import { listenPushTaps, syncPushToken } from './notifiche/push';
@@ -28,10 +30,20 @@ export function Shell() {
   const tabs = tabsFor(nav);
   // S-7 (D-69): servizio "Ephorax: SOS pronto" durante il turno (timbratura aperta o turno in corso); si ferma all'uscita
   const onDuty = !!(cur.data?.hasOpenEntry || cur.data?.currentShiftId);
+  // D-69 S-8 (D-72): finché il proprio SOS è aperto lo Shell (sempre montato) manda la posizione dal vivo; sull'APK il
+  // servizio di S-7 resta acceso anche fuori turno e prende anche il tipo "posizione", così continua in secondo piano
+  const mine = useQuery({
+    queryKey: mineKey,
+    enabled: !!profile?.id,
+    queryFn: () => loadMine(profile!.id),
+    refetchInterval: (query) => mineRefetch(query.state.data),
+  });
+  const liveSos = mine.data && !mine.data.resolved_at ? mine.data.id : null;
+  useLiveSosPosition(liveSos);
   useEffect(() => {
-    void syncSosService(onDuty);
-  }, [onDuty]);
-  useEffect(() => () => void syncSosService(false), []);
+    void syncSosService({ onDuty, sosOpen: !!liveSos });
+  }, [onDuty, !!liveSos]);
+  useEffect(() => () => void syncSosService({ onDuty: false, sosOpen: false }), []);
   // badge della scheda Servizio: "da gestire" (08 M-09; T-19), stessi dati della scheda
   const svcShift = nav.isTeamLeader ? (cur.data?.currentShiftId ?? null) : null;
   const svc = useQuery({
