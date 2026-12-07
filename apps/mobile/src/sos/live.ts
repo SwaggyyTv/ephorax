@@ -1,15 +1,19 @@
 // D-69 S-8 (R-85, D-72): posizione dal vivo durante l'SOS. Finché il suo SOS è aperto e l'app è aperta, il telefono di
 // chi l'ha mandato segue la posizione e la manda con update_sos_position quando si sposta di almeno 10 m, e comunque
 // ogni 30 s, mai più di una volta ogni 10 s. Non passa dalla coda offline: senza rete un aggiornamento si perde.
+// Sull'APK con l'app in secondo piano (servizio SOS di tipo location, sos/service.native.ts) expo-location sospende il
+// watch: si fa una lettura singola ogni 10 s al suo posto.
 import { haversine } from '@ephorax/shared';
 import { useEffect, useRef } from 'react';
+import { AppState, Platform } from 'react-native';
 import type { Fix } from '../location';
 import { supabase } from '../supabase';
-import { useFix } from '../timbra/geo';
+import { readFixOnce, useFix } from '../timbra/geo';
 
 const MIN_GAP_MS = 10_000;
 const MAX_GAP_MS = 30_000;
 const MIN_MOVE_M = 10;
+const BG_READ_MS = 10_000;
 
 export interface Sent {
   at: number;
@@ -31,14 +35,24 @@ export function useLiveSosPosition(sosId: string | null) {
   const last = useRef<Sent | null>(null);
   const busy = useRef(false);
   const latest = useRef<Fix | null>(null);
-  latest.current = fix;
+  if (fix && (!latest.current || fix.timestamp >= latest.current.timestamp)) latest.current = fix;
+  const reading = useRef(false);
+  const lastRead = useRef(0);
 
   useEffect(() => {
     last.current = null;
     if (!sosId) return;
     const tick = () => {
-      const f = latest.current;
       const now = Date.now();
+      if (Platform.OS !== 'web' && AppState.currentState !== 'active' && !reading.current && now - lastRead.current >= BG_READ_MS) {
+        reading.current = true;
+        lastRead.current = now;
+        void readFixOnce(8_000).then((r) => {
+          if (r) latest.current = r;
+          reading.current = false;
+        });
+      }
+      const f = latest.current;
       if (!f || busy.current || !shouldSendLive(f, last.current, now)) return;
       busy.current = true;
       void supabase

@@ -16,6 +16,7 @@
         "android.permission.VIBRATE",
         "android.permission.FOREGROUND_SERVICE",
         "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+        "android.permission.FOREGROUND_SERVICE_LOCATION",
         "android.permission.ACCESS_NOTIFICATION_POLICY"
       ],
       "blockedPermissions": [

@@ -207,7 +207,7 @@ Lista delle notifiche (ultime 100), non lette in grassetto, tocco → deep link 
 ## M-22c SOS con Non disturbare (solo APK; D-69 S-4)
 Da Altro → **SOS con Non disturbare** (voce solo sull'APK). Card: "Perché un SOS ti avvisi anche con Non disturbare attivo, Ephorax deve avere l'accesso a Non disturbare." e i passi "1. Tocca Apri impostazioni.", "2. Nell'elenco tocca Ephorax e attiva l'accesso.", "3. Torna qui con il tasto indietro.". Pulsante **Apri impostazioni** → pagina di Android "Accesso a Non disturbare".
 
-Durante il turno (timbratura aperta o turno in corso) l'APK tiene un servizio in primo piano con la notifica fissa "Ephorax: SOS pronto" (canale "SOS pronto", silenzioso; D-69 S-7). Fuori turno e all'uscita il servizio si ferma.
+Durante il turno (timbratura aperta o turno in corso) l'APK tiene un servizio in primo piano con la notifica fissa "Ephorax: SOS pronto" (canale "SOS pronto", silenzioso; D-69 S-7). Fuori turno e all'uscita il servizio si ferma. Finché il proprio SOS è aperto il servizio resta acceso anche fuori turno e la notifica diventa "Il tuo SOS è attivo." con sotto "Chi ti aiuta vede dove sei.": la posizione dal vivo continua con l'app in secondo piano (D-69 S-8, D-72). A SOS chiuso torna "Ephorax: SOS pronto" (o si ferma, fuori turno).
 
 ## M-22 SOS (pressione prolungata)
 Su iPhone (PWA) l'SOS è ridotto (D-71, `02`): solo questo pulsante con l'app aperta, niente tasti del volume né diretta da chi lo manda.
