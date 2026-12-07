@@ -16,7 +16,7 @@ Lo stack è fissato (decisione D-01, confermata il 26/11/2026). Non aggiungere l
 | Stato locale mobile | Zustand | 4 |
 | Coda offline | expo-sqlite su Android; IndexedDB (idb-keyval) sulla PWA, dietro la stessa interfaccia `src/offline/store.ts` | — |
 | Posizione | expo-location, solo foreground | — |
-| SOS nativo (D-69) | `@notifee/react-native` 9: servizio in primo piano durante il turno (tipo `specialUse`, plugin locale `apps/mobile/plugins/with-sos-service.js`, che aggiunge anche le regole R8 per il database Room di WorkManager, senza le quali l'APK release si chiude all'avvio) | 9.1 |
+| SOS nativo (D-69) | `@notifee/react-native` 9: servizio in primo piano durante il turno (tipo `specialUse`, plugin locale `apps/mobile/plugins/with-sos-service.js`, che forza anche WorkManager 2.10 e aggiunge le regole R8 per il suo database Room: senza, l'APK release si chiude all'avvio) | 9.1 |
 | Foto scontrino | expo-image-picker + expo-image-manipulator (JPEG, lato lungo 1600 px, qualità 0.7) | — |
 | Notifiche push | Android: expo-notifications + Expo Push Service, che consegna tramite Firebase Cloud Messaging (serve un progetto Firebase, vedi "Rilascio"). PWA: Web Push (service worker + chiavi VAPID, libreria `web-push` nella Edge Function; se non gira nel runtime Deno, una libreria basata su Web Crypto, da verificare in T-08) | — |
 | i18n | i18next + react-i18next, file in `packages/shared/i18n/it.json` (l'inglese `en.json` arriva dopo il primo rilascio, D-13) | — |

@@ -118,7 +118,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: apps/mobile/android/app/build/outputs/apk/release/app-release.apk
-          key: apk-e2e-${{ hashFiles('apps/mobile/app/**', 'apps/mobile/src/**', 'apps/mobile/assets/**', 'apps/mobile/app.json', 'apps/mobile/package.json', 'apps/mobile/scripts/android-e2e.sh', 'packages/shared/**', 'packages/tokens/**', 'pnpm-lock.yaml') }}
+          key: apk-e2e-${{ hashFiles('apps/mobile/app/**', 'apps/mobile/src/**', 'apps/mobile/assets/**', 'apps/mobile/plugins/**', 'apps/mobile/app.json', 'apps/mobile/package.json', 'apps/mobile/scripts/android-e2e.sh', 'packages/shared/**', 'packages/tokens/**', 'pnpm-lock.yaml') }}
       # cache di Gradle (dipendenze e build) per quando l'APK va ricostruito
       - if: steps.need.outputs.maestro == 'true' && steps.apk.outputs.cache-hit != 'true'
         uses: actions/cache@v4
