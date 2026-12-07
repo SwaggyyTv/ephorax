@@ -32,4 +32,15 @@ if [ "$step" = install ] || [ "$step" = all ]; then
   adb shell settings put global network_location_opt_in 1 || true
   adb shell settings put secure location_providers_allowed +network || true
   adb shell settings put global assisted_gps_enabled 1 || true
+  # Prova di avvio: se l'APK si chiude all'avvio (come il 04/12 con WorkManager) si ferma qui, con il crash nel log,
+  # invece di far cadere uno per uno tutti i flussi Maestro (~1 minuto e mezzo ciascuno). Minuti di Actions (07/12).
+  adb logcat -c || true
+  adb shell monkey -p it.k9pro.ephorax -c android.intent.category.LAUNCHER 1 > /dev/null
+  sleep 20
+  if ! adb shell pidof it.k9pro.ephorax > /dev/null; then
+    echo "::error::L'app si chiude all'avvio"
+    adb logcat -d -b crash | head -n 80 || adb logcat -d | grep -A 40 'FATAL EXCEPTION' | head -n 80
+    exit 1
+  fi
+  adb shell am force-stop it.k9pro.ephorax
 fi
