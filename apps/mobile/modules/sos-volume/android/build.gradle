@@ -1,0 +1,16 @@
+// D-69 tasti del volume: modulo nativo locale (nessuna libreria), vedi SosVolumeModule.kt
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'it.k9pro.ephorax'
+version = '1.0.0'
+
+android {
+  namespace "it.k9pro.ephorax.sosvolume"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+  }
+}

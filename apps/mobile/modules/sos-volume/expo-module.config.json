@@ -1,0 +1,6 @@
+{
+  "platforms": ["android"],
+  "android": {
+    "modules": ["it.k9pro.ephorax.sosvolume.SosVolumeModule"]
+  }
+}
