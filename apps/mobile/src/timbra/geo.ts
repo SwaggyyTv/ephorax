@@ -173,3 +173,14 @@ export function sosPosition(): Promise<Fix | null> {
         })();
   return Promise.race([read, new Promise<null>((done) => setTimeout(() => done(null), 5000))]);
 }
+
+/** D-69 S-8 (D-72): una lettura singola senza chiedere il permesso, per la posizione dal vivo con l'app in secondo piano
+ * sull'APK: expo-location sospende i watch quando l'app va in secondo piano, getCurrentPositionAsync no (e con il
+ * servizio SOS di tipo location Android la concede). Errore o niente permesso → null. */
+export async function readFixOnce(timeoutMs: number): Promise<Fix | null> {
+  try {
+    return await geo.current(timeoutMs);
+  } catch {
+    return null;
+  }
+}

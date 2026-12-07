@@ -54,6 +54,10 @@ describe('T-33 SOS nativo (D-69 S-4, S-7)', () => {
     expect(shell).toMatch(/useLiveSosPosition\(liveSos\)/);
     expect(shell).toMatch(/queryKey: mineKey/);
     expect(read('apps/mobile/src/sos/SosCard.tsx')).not.toMatch(/useLiveSosPosition/);
+    // in secondo piano expo-location sospende il watch: letture singole ogni 10 s
+    const live = read('apps/mobile/src/sos/live.ts');
+    expect(live).toMatch(/AppState\.currentState !== 'active'/);
+    expect(live).toMatch(/readFixOnce\(/);
   });
 
   test('TC-443 [T-33] S-8 tipo location solo a SOS aperto, permesso dichiarato, niente posizione in background', () => {
