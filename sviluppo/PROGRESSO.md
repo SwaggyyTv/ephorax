@@ -27,7 +27,7 @@
 - Controllare il risultato dei job (`gh run view --json jobs`), non l'uscita di `gh run watch`.
 
 ## Prossimo passo
-(07/12) Tutti i ticket sono in main; D-40…D-67 confermate o decise da Andrea il 04/12. D-23 e D-33…D-39 confermate il 07/12: nessuna decisione aperta. CI ancora ferma per la fatturazione (anche i backup del 05/12 e 06/12 falliti in 5 s): serve Andrea. Quando riparte: capire perché sono cadute le due CI complete di `sos-s4-s7`, poi merge, poi S-2b, S-8, S-9. Resta T-36 con Andrea (produzione, EAS/Firebase, tag v1.0.0) e la lista manuale di T-34.
+(07/12) Tutti i ticket sono in main; D-40…D-67 confermate o decise da Andrea il 04/12. D-23 e D-33…D-39 confermate il 07/12: nessuna decisione aperta. CI ancora ferma per la fatturazione (anche i backup del 05/12 e 06/12 falliti in 5 s): serve Andrea. Quando riparte: CI di `sos-s4-s7` (cadute il 04/12 perché l'APK release si chiudeva all'avvio: WorkDatabase di WorkManager tolto da R8; correzione cfb1249 con WorkManager 2.10 + regole R8 + plugin nella chiave della cache dell'APK, da provare), poi merge, poi S-2b, S-8, S-9. Resta T-36 con Andrea (produzione, EAS/Firebase, tag v1.0.0) e la lista manuale di T-34.
 
 ## Ambiente (provato il 2026-11-27, PC Windows 11 di Andrea, F:\Ephorax)
 | Cosa | Esito |
