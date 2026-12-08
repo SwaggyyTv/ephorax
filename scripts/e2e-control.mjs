@@ -6,7 +6,7 @@
 //   POST /fixture?name=...           dati di partenza nominati (elenco in FIXTURES)
 //   GET  /totp?name=Massimiliano     codice TOTP di prova dell'admin (crea e verifica il fattore la prima volta)
 //   POST /screen?on=0|1              spegne o riaccende lo schermo dell'emulatore (e toglie il blocco)
-//   POST /volume?n=4&dir=up|down     n pressioni "fisiche" dei tasti del volume (TC-445, D-74)
+//   POST /volume?keys=up,down,...    pressioni "fisiche" dei tasti del volume, in fila (TC-445, D-74)
 // Ascolta solo su 127.0.0.1; non accetta SQL libero.
 import { execSync } from 'node:child_process';
 import { createHmac } from 'node:crypto';
@@ -147,23 +147,24 @@ const routes = {
     }
     return pos;
   },
-  'POST /screen': (q) => {
+  'POST /screen': async (q) => {
     if (q.get('on') === '1') {
       execSync('adb shell input keyevent KEYCODE_WAKEUP', { stdio: 'ignore' });
       execSync('adb shell wm dismiss-keyguard', { stdio: 'ignore' });
     } else {
       execSync('adb shell input keyevent KEYCODE_SLEEP', { stdio: 'ignore' });
+      await new Promise((r) => setTimeout(r, 1500)); // il modulo sos-volume si accorge dello schermo spento
     }
     return { ok: true };
   },
   'POST /volume': async (q) => {
     // A schermo spento `input keyevent` non arriva (nessuna finestra in primo piano): si scrive sul dispositivo dei
     // tasti come farebbe il tasto vero (sendevent, serve adb root, fatto da android-e2e.sh).
-    const n = Math.min(Number(q.get('n') ?? 1), 10);
-    const code = q.get('dir') === 'down' ? 114 : 115; // KEY_VOLUMEDOWN, KEY_VOLUMEUP
+    // keys=up,up,down,down: una chiamata sola, così le pressioni stanno nei 3 s di D-74.
+    const keys = (q.get('keys') ?? 'up').split(',').slice(0, 10);
     const dev = volumeDevice();
-    await new Promise((r) => setTimeout(r, 1500)); // il modulo sos-volume si accorge dello schermo spento
-    for (let i = 0; i < n; i++) {
+    for (const k of keys) {
+      const code = k === 'down' ? 114 : 115; // KEY_VOLUMEDOWN, KEY_VOLUMEUP
       execSync(`adb shell "sendevent ${dev} 1 ${code} 1; sendevent ${dev} 0 0 0; sendevent ${dev} 1 ${code} 0; sendevent ${dev} 0 0 0"`, { stdio: 'ignore' });
       await new Promise((r) => setTimeout(r, 300));
     }

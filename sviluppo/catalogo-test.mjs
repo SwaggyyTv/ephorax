@@ -640,7 +640,7 @@ export const tests = [
   { id: 'TC-444', tipo: 'unit', t: 'T-33', file: MU + 't33-volume.test.ts · ' + CK + 't33-sos-native.test.ts', fonte: '02 SOS, D-69, D-74', titolo: 'SOS con 4 pressioni dei tasti del volume',
     d: 'contatore delle pressioni; sorgenti dell\'APK (modulo sos-volume, Shell)', q: '4 pressioni entro 3 s; 3 pressioni; pressioni distanziate; pressioni subito dopo un invio', a: 'SOS alla quarta pressione entro 3 s, niente con 3 o distanziate, 10 s di pausa dopo un invio; MediaSession locale attiva solo a schermo spento (il volume multimediale torna com\'era alla riaccensione), con lo schermo acceso i tasti fanno il loro solito lavoro; attivo solo in turno e senza SOS aperto; invio send_sos dalla coda con la posizione' },
   { id: 'TC-445', tipo: 'e2e-mobile', t: 'T-33', file: MA + 't33-tc445-volume.yaml', fonte: 'D-69, D-74', titolo: 'SOS dai tasti del volume a schermo spento',
-    d: 'Davide in turno su s3 (APK)', q: 'schermo spento, 2 pressioni di volume su e 2 di volume giù; schermo riacceso', a: 'l\'SOS parte senza toccare lo schermo: la card mostra "Il tuo SOS è attivo." (D-74)' },
+    d: 'Davide in turno su s3 (APK)', q: 'schermo spento, 4 pressioni: volume su, giù, su, giù; schermo riacceso', a: 'l\'SOS parte senza toccare lo schermo: la card mostra "Il tuo SOS è attivo." (D-74)' },
 
   // ---------------- T-34 Rifiniture ----------------
   { id: 'TC-413', tipo: 'pwa', t: 'T-34', file: PW + 't34-a11y.spec.ts', fonte: '10 Accessibilità, 13 Prima del rilascio', titolo: 'accessibilità automatica',
