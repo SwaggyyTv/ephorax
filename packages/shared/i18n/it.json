@@ -241,6 +241,8 @@
     },
     "button": "SOS",
     "hold": "Tieni premuto 2 secondi",
+    "volumeTitle": "Stai attivando SOS",
+    "volumeSend": "Invia SOS",
     "sent": "SOS inviato a team leader e admin. Resta dove sei se puoi.",
     "queued": "SOS in coda: chiama il 112 se è un'emergenza",
     "call112": "Chiama 112",

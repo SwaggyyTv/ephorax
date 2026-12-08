@@ -6,7 +6,7 @@
 //   POST /fixture?name=...           dati di partenza nominati (elenco in FIXTURES)
 //   GET  /totp?name=Massimiliano     codice TOTP di prova dell'admin (crea e verifica il fattore la prima volta)
 //   POST /screen?on=0|1              spegne o riaccende lo schermo dell'emulatore (e toglie il blocco)
-//   POST /volume?keys=up,down,...    pressioni "fisiche" dei tasti del volume, in fila (TC-445, D-74)
+//   POST /volume?keys=up,down,...&wait=ms pressioni "fisiche" dei tasti del volume, in fila (TC-445, D-74)
 // Ascolta solo su 127.0.0.1; non accetta SQL libero.
 import { execSync } from 'node:child_process';
 import { createHmac } from 'node:crypto';
@@ -162,6 +162,8 @@ const routes = {
     // tasti come farebbe il tasto vero (sendevent, serve adb root, fatto da android-e2e.sh).
     // keys=up,up,down,down: una chiamata sola, così le pressioni stanno nei 3 s di D-74.
     const keys = (q.get('keys') ?? 'up').split(',').slice(0, 10);
+    // wait=ms prima delle pressioni (per esempio i 10 s di pausa dopo un invio o un annullamento, D-74)
+    await new Promise((r) => setTimeout(r, Math.min(Number(q.get('wait') ?? 0), 15_000)));
     const dev = volumeDevice();
     for (const k of keys) {
       const code = k === 'down' ? 114 : 115; // KEY_VOLUMEDOWN, KEY_VOLUMEUP
