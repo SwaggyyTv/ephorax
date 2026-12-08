@@ -13,6 +13,7 @@ import { useVolumeSos } from './sos/volume';
 import { VolumeConfirm } from './sos/VolumeConfirm';
 import { startTab, tabsFor, type Tab } from './nav';
 import { listenPushTaps, syncPushToken } from './notifiche/push';
+import { listenRing } from './sos/ring';
 import { loadService, serviceKey } from './servizio/data';
 import { StorageBanner } from './StorageBanner';
 import { useTheme } from './theme';
@@ -78,7 +79,13 @@ export function Shell() {
   useEffect(() => {
     if (!profile?.id) return;
     void syncPushToken().catch(() => undefined);
-    return listenPushTaps((p) => router.push(p as never));
+    const offPush = listenPushTaps((p) => router.push(p as never));
+    // D-79: squillo dell'SOS (notifee): Accetta, tocco o schermo intero aprono M-22b
+    const offRing = listenRing((p) => router.push(p as never));
+    return () => {
+      offPush();
+      offRing();
+    };
   }, [profile?.id]);
   if (!ready) return <View style={{ flex: 1, backgroundColor: c.bg }} />;
   return (

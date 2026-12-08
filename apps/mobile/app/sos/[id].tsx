@@ -19,6 +19,7 @@ import { loadNames, namesKey } from '../../src/chat/data';
 import { mapsUrl } from '../../src/maps';
 import { LiveView } from '../../src/sos/LiveView';
 import { supabase } from '../../src/supabase';
+import { stopRing } from '../../src/sos/ring';
 import { useTheme } from '../../src/theme';
 import { Button, Card, Field, Screen, Sheet, T } from '../../src/ui';
 
@@ -157,6 +158,7 @@ export default function SosScreen() {
     setErr(null);
     const { error } = await supabase.rpc('respond_sos', { p_sos_id: s.id, p_response: response });
     setBusy(false);
+    if (!error) void stopRing(s.id); // D-79: risposto dalla schermata, lo squillo smette
     if (error) setErr(errorText(error.message));
     await qc.invalidateQueries({ queryKey: key });
   }

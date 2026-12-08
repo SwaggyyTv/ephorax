@@ -84,6 +84,17 @@ Ognuna con: cosa preparo io, cosa fai tu, cosa deve succedere. Le faccio partire
 | MAN-12 | T-34 | computer | con la chiave age stampata, ripristino completo di prova (database e file da R2) su un progetto vuoto | stessi conteggi e stessi file |
 | MAN-13 | T-34 | Android pulito | installi l'APK dal link con "origini sconosciute"; poi alzo `min_android_version` | installazione riuscita; poi foglio "C'è una nuova versione di Ephorax" che non si chiude |
 
+## Prova dello squillo SOS ad app chiusa (S-2b, D-79), 10 minuti
+Serve l'APK nuovo (chiedimi la build) su due Android, con due utenti di staging in servizio (timbratura aperta) sullo stesso turno.
+1. Sul telefono B chiudi Ephorax (scorri via dalle app recenti) e blocca lo schermo.
+2. Dal telefono A manda un SOS (tieni premuto 2 s).
+3. Su B: entro pochi secondi si accende lo schermo con l'SOS a tutto schermo e squilla di continuo, anche con Non disturbare (se hai dato l'accesso in M-22c).
+4. Non rispondere: dopo 60 s smette e resta la notifica "SOS" con Accetta e Rifiuta.
+5. Rifai con un altro SOS e tocca **Rifiuta**: smette, l'app non si apre; su A nella schermata dell'SOS B risulta che ha rifiutato.
+6. Rifai e tocca **Accetta**: smette, si apre la schermata dell'SOS; su A compare "{nome} si sta occupando del tuo SOS."
+7. Rifai e, mentre B squilla, chiudi l'SOS da A: su B lo squillo smette.
+Dimmi a quale punto qualcosa non va.
+
 ## Passo per passo: prove di T-08
 
 Il codice delle prove è pronto. TC-275 (Web Push), TC-276 (PDF) e TC-279 (intestazioni del pannello su Workers) sono già verdi. Mancano le prove che chiedono te o un tuo account. Nessuna blocca i ticket successivi: intanto vado avanti con T-10.

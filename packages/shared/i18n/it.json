@@ -283,7 +283,11 @@
     "decline": "Rifiuta",
     "accepted": "Hai accettato: chi l'ha mandato sa che arrivi.",
     "declined": "Hai rifiutato.",
-    "acceptedBy": "Accettato da: {{nomi}}"
+    "acceptedBy": "Accettato da: {{nomi}}",
+    "ring": {
+      "channel": "SOS in arrivo",
+      "afterChannel": "SOS senza risposta"
+    }
   },
   "chat": {
     "readOnly": "Solo lettura",

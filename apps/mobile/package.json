@@ -55,5 +55,5 @@
     "fake-indexeddb": "^6.2.8",
     "wrangler": "^4.169.0"
   },
-  "main": "expo-router/entry"
+  "main": "index.ts"
 }

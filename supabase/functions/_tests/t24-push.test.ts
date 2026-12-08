@@ -79,3 +79,46 @@ Deno.test('TC-366 [T-24] push: priorità alta per out_of_zone (11)', async () =>
     await fake.close();
   }
 });
+
+Deno.test('D-79 [S-2b] push: sos sull APK solo dati con ring; sos_resolved con il messaggio che ferma lo squillo', async () => {
+  const giulia = uid('Giulia Bianchi');
+  const fake = fakePushServer();
+  const sosId = '22222222-2222-2222-2222-222222222222';
+  type Msg = { to: string; title?: string; body?: string; priority?: string; data?: Record<string, unknown> };
+  const send = async (kind: string, payload: Record<string, unknown>): Promise<Msg[]> => {
+    const n = sql<{ id: string }>(`insert into notifications (profile_id, kind, payload) values ('${giulia}', '${kind}', '${JSON.stringify(payload)}') returning id`)[0]!.id;
+    const record = sql(`select * from notifications where id = '${n}'`)[0];
+    fake.received.length = 0;
+    const ok = await callFn('push', { type: 'INSERT', table: 'notifications', record }, { secret: FN_ENV.PUSH_WEBHOOK_SECRET });
+    assertEquals(ok.status, 200);
+    await ok.body?.cancel();
+    return fake.received.filter((r) => r.path === '/expo').flatMap((r) => JSON.parse(new TextDecoder().decode(r.body)) as Msg[])
+      .filter((x) => x.to === 'ExponentPushToken[giulia-s2b]');
+  };
+  try {
+    exec(`delete from push_tokens where profile_id = '${giulia}'`);
+    exec(`insert into push_tokens (profile_id, token, platform) values ('${giulia}', 'ExponentPushToken[giulia-s2b]', 'android')`);
+    const sos = await send('sos', { name: 'Luca Testa', sos_id: sosId });
+    assertEquals(sos.length, 1);
+    assertEquals(sos[0]!.title, undefined, 'solo dati: niente titolo, la notifica la mostra il telefono');
+    assertEquals(sos[0]!.priority, 'high');
+    assertEquals(sos[0]!.data?.ring, true);
+    assertEquals(sos[0]!.data?.sos_id, sosId);
+    assertEquals(sos[0]!.data?.title, 'SOS');
+    assertEquals(sos[0]!.data?.body, 'Luca Testa ha chiesto aiuto. Tocca per la posizione');
+    assertEquals(sos[0]!.data?.url, `ephorax://sos/${sosId}`);
+
+    const low = await send('sos_low', { name: 'Luca Testa', sos_id: sosId });
+    assertEquals(low.length, 1);
+    assertEquals(low[0]!.title, 'SOS', 'sos_low resta una notifica normale');
+    assertEquals(low[0]!.data?.ring, undefined);
+
+    const done = await send('sos_resolved', { name: 'Luca Testa', actor: 'Marco Polo', sos_id: sosId });
+    assertEquals(done.length, 2);
+    assertEquals(done[0]!.title, 'SOS chiuso');
+    assertEquals(done[1]!.data, { kind: 'sos_stop', sos_id: sosId });
+  } finally {
+    exec(`delete from push_tokens where profile_id = '${giulia}'`);
+    await fake.close();
+  }
+});

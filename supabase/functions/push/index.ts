@@ -59,16 +59,30 @@ async function deliver(tokens: Token[], kind: string, payload: Record<string, un
   const expo = tokens.filter((t) => t.platform !== 'web');
   if (expo.length) {
     const c = notificationContentWith(TEXTS, kind, payload, 'android');
-    const messages = expo.map((t) => ({
-      to: t.token,
-      title: c.title,
-      body: c.body,
-      priority: high ? 'high' : 'default',
-      // D-59: il riepilogo delle scadenze non è invasivo, senza suono (canale "quiet")
-      sound: QUIET.has(kind) ? null : 'default',
-      channelId: kind === 'sos' ? 'sos' : high ? 'high' : QUIET.has(kind) ? 'quiet' : 'default',
-      data: { url: c.url, kind: kind, notification_id: notificationId },
-    }));
+    const data = { url: c.url, kind: kind, notification_id: notificationId };
+    const sosId = payload.sos_id ? String(payload.sos_id) : null;
+    // D-79 (S-2b): l'SOS a piena intensità arriva come messaggio di soli dati; sul telefono un task in background
+    // (anche ad app chiusa) mostra la notifica a schermo intero che squilla 60 s con Accetta/Rifiuta.
+    // sos_resolved: oltre alla notifica, un messaggio di soli dati che ferma lo squillo.
+    const items = expo.flatMap((t) => {
+      if (kind === 'sos')
+        return [{ token: t.token, msg: { to: t.token, priority: 'high', data: { ...data, ring: true, sos_id: sosId, title: c.title, body: c.body } } }];
+      const msg = {
+        to: t.token,
+        title: c.title,
+        body: c.body,
+        priority: high ? 'high' : 'default',
+        // D-59: il riepilogo delle scadenze non è invasivo, senza suono (canale "quiet")
+        sound: QUIET.has(kind) ? null : 'default',
+        channelId: high ? 'high' : QUIET.has(kind) ? 'quiet' : 'default',
+        data,
+      };
+      const out = [{ token: t.token, msg: msg as Record<string, unknown> }];
+      if (kind === 'sos_resolved' && sosId)
+        out.push({ token: t.token, msg: { to: t.token, priority: 'high', data: { kind: 'sos_stop', sos_id: sosId } } });
+      return out;
+    });
+    const messages = items.map((x) => x.msg);
     const auth = Deno.env.get('EXPO_ACCESS_TOKEN');
     const res = await fetch(Deno.env.get('EXPO_PUSH_URL') ?? 'https://exp.host/--/api/v2/push/send', {
       method: 'POST',
@@ -82,7 +96,7 @@ async function deliver(tokens: Token[], kind: string, payload: Record<string, un
     const r = (await res.json().catch(() => ({}))) as { data?: { status: string; details?: { error?: string } }[] };
     (r.data ?? []).forEach((x, i) => {
       if (x.status === 'ok') sent++;
-      else if (x.details?.error === 'DeviceNotRegistered') dead.push(expo[i]!.token);
+      else if (x.details?.error === 'DeviceNotRegistered' && !dead.includes(items[i]!.token)) dead.push(items[i]!.token);
     });
   }
 
