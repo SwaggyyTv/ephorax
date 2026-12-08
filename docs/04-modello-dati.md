@@ -370,6 +370,7 @@ create table sos_events (
   lng          double precision,
   accuracy_m   double precision,
   position_at  timestamptz,                    -- D-69 S-8: ultimo aggiornamento dal vivo di lat/lng/accuracy_m (null: posizione dell'invio)
+  live_at      timestamptz,                    -- D-69 S-9: diretta audio/video attiva da (null: nessuna diretta; D-75)
   device_at    timestamptz not null,            -- quando è stato premuto
   delayed      boolean not null default false,  -- arrivato dalla coda oltre sos_stale_minutes dopo device_at
   created_at   timestamptz not null default now(),
@@ -389,6 +390,18 @@ create table sos_alerts (
   response     text check (response in ('accepted','declined')),
   responded_at timestamptz,
   primary key (sos_id, profile_id)
+);
+
+-- D-69 S-9 (D-75): sessioni del Cloudflare Realtime SFU della diretta, di chi manda (publisher) e di chi guarda (viewer).
+-- RLS senza policy: la leggono e scrivono solo le RPC sos_live_* (07). Niente audio né video: solo id e tracce.
+create table sos_live_sessions (
+  session_id text primary key,
+  sos_id     uuid not null references sos_events(id) on delete cascade,
+  profile_id uuid not null references profiles(id) on delete cascade,
+  role       text not null check (role in ('publisher','viewer')),
+  tracks     jsonb not null default '[]',      -- [{ "mid": "0", "trackName": "audio" }, ...]
+  started_at timestamptz not null,
+  ended_at   timestamptz
 );
 
 create table audit_log (

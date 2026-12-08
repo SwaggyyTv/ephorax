@@ -2,7 +2,7 @@
 
 Generato da `sviluppo/catalogo-test.mjs` con `node scripts/catalogo.mjs md`. Non modificare a mano.
 
-Totale: 371 test (353 automatici, 18 manuali). Con accesso esterno (fuori dal gate finché non arriva): 9.
+Totale: 377 test (357 automatici, 20 manuali). Con accesso esterno (fuori dal gate finché non arriva): 11.
 
 Tipi: `unit` Vitest · `pgTAP` database · `integ` RPC via supabase-js · `edge` Edge Functions (Deno) · `e2e-admin` Playwright sul pannello · `e2e-mobile` Maestro su Android · `pwa` Playwright WebKit sull'export web · `build` controllo su build e configurazione · `ci` passo di CI · `manuale` in `PER-ANDREA.md`.
 
@@ -503,6 +503,12 @@ Tipi: `unit` Vitest · `pgTAP` database · `integ` RPC via supabase-js · `edge`
 | TC-445 | e2e-mobile | SOS dai tasti del volume a schermo spento | D-69, D-74 | `apps/mobile/e2e/maestro/t33-tc445-volume.yaml` |  |
 | TC-446 | e2e-mobile | tasti del volume a schermo acceso: prima la conferma | D-69, D-74 | `apps/mobile/e2e/maestro/t33-tc446-volume-acceso.yaml` |  |
 | TC-447 | e2e-mobile | schermata di conferma aperta e i tasti continuano | D-69, D-74 | `apps/mobile/e2e/maestro/t33-tc447-volume-insiste.yaml` |  |
+| TC-448 | pgTAP | diretta dell'SOS: chi la manda, chi la guarda, chiusura | 07 sos_live_*, 04 sos_live_sessions, D-69 S-9, D-75 | `supabase/tests/t33-sos-live.test.sql` |  |
+| TC-449 | edge | Edge Function sos-live con un SFU finto | 07 sos-live, D-69 S-9, D-75 | `supabase/functions/_tests/t33-sos-live.test.ts` |  |
+| TC-450 | unit | diretta lato telefono: quando, qualità, scambio SDP | 02 SOS, D-69 S-9, D-71, D-75 | `apps/mobile/src/__tests__/t33-live.test.ts` |  |
+| TC-451 | build | diretta: WebRTC sull'APK, nessuna registrazione, token solo nella Edge Function | 02 SOS, 15 Segreti, D-69 S-9, D-71, D-75 | `scripts/checks/t33-sos-native.test.ts` |  |
+| TC-452 | manuale | diretta vera da Android a Android e iPhone (PWA) | 08 M-22, M-22b, D-69 S-9, D-71, D-75 | `sviluppo/PER-ANDREA.md` | android,iphone,cloudflare |
+| TC-453 | manuale | diretta ferma in secondo piano e a SOS chiuso, nessuna registrazione, traffico | 05 R-85, D-69 S-9, D-75 | `sviluppo/PER-ANDREA.md` | android,iphone,cloudflare |
 
 ## T-34
 

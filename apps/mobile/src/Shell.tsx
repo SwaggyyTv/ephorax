@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import { useAuth } from './auth';
 import { useCurrent } from './current';
 import { useLiveSosPosition } from './sos/live';
+import { useSosLivePublish } from './sos/publish';
 import { loadMine, mineKey, mineRefetch } from './sos/mine';
 import { syncSosService } from './sos/service';
 import { useVolumeSos } from './sos/volume';
@@ -42,6 +43,8 @@ export function Shell() {
   });
   const liveSos = mine.data && !mine.data.resolved_at ? mine.data.id : null;
   useLiveSosPosition(liveSos);
+  // D-69 S-9 (D-75): diretta audio/video dall'APK finché l'SOS è aperto e l'app è davanti (PWA: niente, D-71)
+  useSosLivePublish(liveSos);
   useEffect(() => {
     void syncSosService({ onDuty, sosOpen: !!liveSos });
   }, [onDuty, !!liveSos]);

@@ -177,6 +177,8 @@ R2_BACKUP_BUCKET=                 # solo CI: bucket dei backup cifrati
 AGE_RECIPIENT=                    # solo CI: chiave pubblica age (la privata la tiene l'admin)
 SUPABASE_DB_URL=                  # solo CI: Session pooler (IPv4, porta 5432) per db dump
 EXPO_TOKEN=                       # solo CI: EAS Build
+CF_REALTIME_APP_ID=               # solo Edge Function sos-live: app del Cloudflare Realtime SFU (D-69 S-9, D-75)
+CF_REALTIME_TOKEN=                # solo Edge Function sos-live: token dell'app SFU, mai nei client
 ```
 
 Le variabili `NEXT_PUBLIC_*` ed `EXPO_PUBLIC_*` finiscono nel codice pubblicato: mai segreti lì. Pannello e PWA sono statici: le loro variabili entrano nel build (una build per ambiente) e non hanno segreti. I segreti stanno solo nei secret di GitHub Actions e delle Edge Functions (`supabase secrets set`). La chiave FCM per le push Android non è una variabile: si carica una volta su EAS (vedi "Rilascio").
