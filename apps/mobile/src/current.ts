@@ -1,6 +1,8 @@
 // Turno corrente (R-20), TL del turno corrente (08 Navigazione) e timbratura aperta (R-27), via RLS.
 import { useQuery } from '@tanstack/react-query';
 import { currentAssignment, type AssignmentLite } from './nav';
+import { withOfflineCopy } from './offline/copy';
+import { kv } from './offline/db';
 import { supabase } from './supabase';
 
 export interface CurrentInfo {
@@ -47,11 +49,20 @@ export async function loadCurrent(profileId: string, now = new Date()): Promise<
   };
 }
 
+/**
+ * 12 (T-17): l'app si apre anche senza rete. Senza rete vale l'ultimo turno corrente letto (come il profilo in
+ * auth.tsx); senza copia la richiesta fallisce. networkMode 'always': offline React Query non la mette in pausa,
+ * altrimenti resterebbe in attesa per sempre e lo Shell vuoto (TC-331, CI 08/12/2026).
+ */
+export const loadCurrentCached = (profileId: string) =>
+  withOfflineCopy(`current:${profileId}`, () => loadCurrent(profileId), kv);
+
 export function useCurrent(profileId: string | undefined) {
   return useQuery({
     queryKey: ['current', profileId],
-    queryFn: () => loadCurrent(profileId!),
+    queryFn: () => loadCurrentCached(profileId!),
     enabled: !!profileId,
+    networkMode: 'always',
     refetchInterval: 60_000,
   });
 }
