@@ -32,3 +32,17 @@ test('TC-331 [T-17] useCurrent non va in pausa senza rete e usa la copia', async
   expect(src).toMatch(/networkMode: 'always'/);
   expect(src).toMatch(/queryFn: \(\) => loadCurrentCached\(profileId!\)/);
 });
+
+test('TC-331 [T-17] un inizio turno in coda vale come timbratura aperta (si apre Timbra anche senza rete)', async () => {
+  const { hasQueuedPunchIn } = await import('../offline/optimistic');
+  expect(hasQueuedPunchIn([{ rpc: 'punch_in' }, { rpc: 'start_break' }])).toBe(true);
+  expect(hasQueuedPunchIn([{ rpc: 'start_break' }])).toBe(false);
+  expect(hasQueuedPunchIn([])).toBe(false);
+});
+
+test('TC-331 [T-17] I miei turni senza rete: ultima copia sul telefono', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../../app/turni/index.tsx', import.meta.url), 'utf8');
+  expect(src).toMatch(/withOfflineCopy\(`upcoming:\$\{me\}`/);
+  expect(src).toMatch(/networkMode: 'always'/);
+});

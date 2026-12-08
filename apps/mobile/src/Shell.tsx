@@ -14,6 +14,8 @@ import { VolumeConfirm } from './sos/VolumeConfirm';
 import { startTab, tabsFor, type Tab } from './nav';
 import { listenPushTaps, syncPushToken } from './notifiche/push';
 import { listenRing } from './sos/ring';
+import { useOffline } from './offline/OfflineProvider';
+import { hasQueuedPunchIn } from './offline/optimistic';
 import { loadService, serviceKey } from './servizio/data';
 import { StorageBanner } from './StorageBanner';
 import { useTheme } from './theme';
@@ -25,15 +27,18 @@ export function Shell() {
   const router = useRouter();
   const path = usePathname();
   const cur = useCurrent(section === 'operator' ? profile?.id : undefined);
+  const offline = useOffline();
   // pronto una volta, pronto per sempre: se il navigatore (Slot) si smonta mentre i dati si ricaricano, al rimontaggio
   // expo-router riparte da "/" (pagina vuota) e si perde la scheda aperta (TC-330, ritorno della rete sulla PWA)
   const wasReady = useRef(false);
-  if (section === 'admin' || cur.isSuccess || cur.isError) wasReady.current = true;
+  // T-17: si aspetta anche la lettura della coda, perché un inizio turno in coda apre Timbra (anche senza rete)
+  if (section === 'admin' || ((cur.isSuccess || cur.isError) && offline.loaded)) wasReady.current = true;
   const ready = wasReady.current;
-  const nav = { section, isTeamLeader: cur.data?.isTeamLeader ?? false, hasOpenEntry: cur.data?.hasOpenEntry ?? false };
+  const openEntry = !!cur.data?.hasOpenEntry || hasQueuedPunchIn(offline.queued);
+  const nav = { section, isTeamLeader: cur.data?.isTeamLeader ?? false, hasOpenEntry: openEntry };
   const tabs = tabsFor(nav);
   // S-7 (D-69): servizio "Ephorax: SOS pronto" durante il turno (timbratura aperta o turno in corso); si ferma all'uscita
-  const onDuty = !!(cur.data?.hasOpenEntry || cur.data?.currentShiftId);
+  const onDuty = !!(openEntry || cur.data?.currentShiftId);
   // D-69 S-8 (D-72): finché il proprio SOS è aperto lo Shell (sempre montato) manda la posizione dal vivo; sull'APK il
   // servizio di S-7 resta acceso anche fuori turno e prende anche il tipo "posizione", così continua in secondo piano
   const mine = useQuery({

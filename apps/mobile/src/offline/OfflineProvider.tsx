@@ -15,6 +15,8 @@ import type { FailedOp, OutboxRow, QueuedRpc, RpcOutcome } from './types';
 
 interface OfflineValue {
   online: boolean;
+  /** La coda è stata letta almeno una volta (T-17: la scheda di apertura dipende da un inizio turno in coda). */
+  loaded: boolean;
   queued: OutboxRow[];
   failed: FailedOp[];
   /** Scrive l'azione in coda e prova subito a inviarla (regola 1). */
@@ -46,6 +48,7 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
   const store = offlineStore();
   const [online, setOnline] = useState(true);
   const [queued, setQueued] = useState<OutboxRow[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState<FailedOp[]>([]);
   const windows = useRef(new Map<string, { s: number; e: number }>());
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -54,6 +57,7 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
     const id = meRef.current;
     setQueued(id ? await store.list(id) : []);
     setFailed((await store.listFailed()).filter((f) => !f.seen));
+    setLoaded(true);
   }, [store]);
 
   const sync = useMemo(
@@ -160,6 +164,7 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
   const value = useMemo<OfflineValue>(
     () => ({
       online,
+      loaded,
       queued,
       failed,
       async enqueue(rpc, shiftId, params, deviceAt = new Date(), file) {
@@ -210,7 +215,7 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
         windows.current.set(shiftId, { s: Date.parse(s), e: Date.parse(e) });
       },
     }),
-    [online, queued, failed, me, sync, store, refresh],
+    [online, loaded, queued, failed, me, sync, store, refresh],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

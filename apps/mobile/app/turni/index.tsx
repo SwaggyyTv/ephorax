@@ -10,6 +10,8 @@ import { Pressable, View } from 'react-native';
 import { useAuth } from '../../src/auth';
 import { Bell } from '../../src/notifiche/Bell';
 import { loadUpcoming, type Shift, type ShiftData } from '../../src/turni/data';
+import { withOfflineCopy } from '../../src/offline/copy';
+import { kv } from '../../src/offline/db';
 import { ShiftDetail } from '../../src/turni/ShiftDetail';
 import { SwapBoxes } from '../../src/turni/Swap';
 import { useTheme } from '../../src/theme';
@@ -81,7 +83,13 @@ export default function Turni() {
   const { profile } = useAuth();
   const me = profile?.id ?? '';
   const today = shiftDay(new Date());
-  const q = useQuery({ queryKey: ['upcoming', me, today], queryFn: () => loadUpcoming(today), enabled: !!me });
+  // T-17 (12): senza rete vale l'ultima copia sul telefono; networkMode always perché offline la richiesta non resti in pausa
+  const q = useQuery({
+    queryKey: ['upcoming', me, today],
+    queryFn: () => withOfflineCopy(`upcoming:${me}`, () => loadUpcoming(today), kv),
+    enabled: !!me,
+    networkMode: 'always',
+  });
   const data = q.data;
   const now = Date.now();
   const limit = Date.parse(`${addLocalDays(today, 31)}T00:00:00Z`);

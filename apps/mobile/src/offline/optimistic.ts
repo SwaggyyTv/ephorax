@@ -9,6 +9,9 @@ export interface ServerEntry {
   breaks: { startedAt: string; endedAt: string | null }[];
 }
 
+/** T-17: un inizio turno ancora in coda vale come timbratura aperta (scheda di apertura Timbra, servizio SOS pronto). */
+export const hasQueuedPunchIn = (queued: Pick<OutboxRow, 'rpc'>[]) => queued.some((r) => r.rpc === 'punch_in');
+
 export type TimbraStatus = 'idle' | 'in_service' | 'on_break' | 'end_requested' | 'done';
 
 const atOf = (r: OutboxRow) => {
