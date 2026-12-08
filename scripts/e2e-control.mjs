@@ -5,6 +5,8 @@
 //   GET  /place?project=VIP-A&m=0    coordinate del progetto spostate di m metri a nord, impostate sul GPS dell'emulatore
 //   POST /fixture?name=...           dati di partenza nominati (elenco in FIXTURES)
 //   GET  /totp?name=Massimiliano     codice TOTP di prova dell'admin (crea e verifica il fattore la prima volta)
+//   POST /screen?on=0|1              spegne o riaccende lo schermo dell'emulatore (e toglie il blocco)
+//   POST /volume?n=4&dir=up|down     n pressioni "fisiche" dei tasti del volume (TC-445, D-74)
 // Ascolta solo su 127.0.0.1; non accetta SQL libero.
 import { execSync } from 'node:child_process';
 import { createHmac } from 'node:crypto';
@@ -50,7 +52,21 @@ function setPhoneClock(local) {
   return d;
 }
 
-const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+// Dispositivo di input con KEY_VOLUMEUP (sull'AVD di prova /dev/input/event13, ma cambia con l'immagine).
+let volDev = null;
+function volumeDevice() {
+  if (volDev) return volDev;
+  const out = execSync('adb shell getevent -lp', { encoding: 'utf8' });
+  let cur = null;
+  for (const line of out.split(/\r?\n/)) {
+    const m = line.match(/add device \d+: (\S+)/);
+    if (m) cur = m[1];
+    else if (cur && line.includes('KEY_VOLUMEUP')) return (volDev = cur);
+  }
+  throw new Error('nessun dispositivo con i tasti del volume');
+}
+
+const B32 ='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 function totp(secret, at = Date.now()) {
   let bits = '';
   for (const c of secret.replace(/=+$/, '').toUpperCase()) bits += B32.indexOf(c).toString(2).padStart(5, '0');
@@ -130,6 +146,28 @@ const routes = {
       console.log(`[place] geo fix non riuscito: ${String(e).slice(0, 200)}`);
     }
     return pos;
+  },
+  'POST /screen': (q) => {
+    if (q.get('on') === '1') {
+      execSync('adb shell input keyevent KEYCODE_WAKEUP', { stdio: 'ignore' });
+      execSync('adb shell wm dismiss-keyguard', { stdio: 'ignore' });
+    } else {
+      execSync('adb shell input keyevent KEYCODE_SLEEP', { stdio: 'ignore' });
+    }
+    return { ok: true };
+  },
+  'POST /volume': async (q) => {
+    // A schermo spento `input keyevent` non arriva (nessuna finestra in primo piano): si scrive sul dispositivo dei
+    // tasti come farebbe il tasto vero (sendevent, serve adb root, fatto da android-e2e.sh).
+    const n = Math.min(Number(q.get('n') ?? 1), 10);
+    const code = q.get('dir') === 'down' ? 114 : 115; // KEY_VOLUMEDOWN, KEY_VOLUMEUP
+    const dev = volumeDevice();
+    await new Promise((r) => setTimeout(r, 1500)); // il modulo sos-volume si accorge dello schermo spento
+    for (let i = 0; i < n; i++) {
+      execSync(`adb shell "sendevent ${dev} 1 ${code} 1; sendevent ${dev} 0 0 0; sendevent ${dev} 1 ${code} 0; sendevent ${dev} 0 0 0"`, { stdio: 'ignore' });
+      await new Promise((r) => setTimeout(r, 300));
+    }
+    return { ok: true, dev };
   },
   'POST /fixture': (q) => {
     const f = FIXTURES[q.get('name') ?? ''];

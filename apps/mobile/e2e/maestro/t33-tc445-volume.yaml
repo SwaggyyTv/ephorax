@@ -1,0 +1,20 @@
+appId: ${MAESTRO_APP_ID}
+name: 'TC-445 [T-33] in turno, schermo spento: 4 pressioni del volume mandano l SOS'
+tags: [T-33]
+---
+- runFlow: { file: _lib/start.yaml, env: { NOW: "2026-11-26 07:40" } }
+- runFlow: { file: _lib/place.yaml, env: { PROJECT: VIP-A, M: "10" } }
+- runFlow: { file: _lib/login.yaml, env: { EMAIL: "${MAESTRO_EMAIL_DAVIDE}" } }
+- tapOn: { id: "tab-timbra" }
+- tapOn: "Inizia turno.*"
+- assertVisible: { id: "timer" }
+- assertNotVisible: "Il tuo SOS è attivo\."
+# schermo spento (telefono in tasca), 4 pressioni su e giù mescolate (D-74)
+- runScript: { file: _lib/ctl.js, env: { CTL: "${MAESTRO_CTL}", P: "/screen?on=0" } }
+- runScript: { file: _lib/ctl.js, env: { CTL: "${MAESTRO_CTL}", P: "/volume?n=2&dir=up" } }
+- runScript: { file: _lib/ctl.js, env: { CTL: "${MAESTRO_CTL}", P: "/volume?n=2&dir=down" } }
+- runScript: { file: _lib/ctl.js, env: { CTL: "${MAESTRO_CTL}", P: "/screen?on=1" } }
+- tapOn: { id: "tab-timbra", optional: true }
+- extendedWaitUntil:
+    visible: "Il tuo SOS è attivo\."
+    timeout: 30000

@@ -2,7 +2,7 @@
 
 Generato da `sviluppo/catalogo-test.mjs` con `node scripts/catalogo.mjs md`. Non modificare a mano.
 
-Totale: 368 test (350 automatici, 18 manuali). Con accesso esterno (fuori dal gate finché non arriva): 9.
+Totale: 369 test (351 automatici, 18 manuali). Con accesso esterno (fuori dal gate finché non arriva): 9.
 
 Tipi: `unit` Vitest · `pgTAP` database · `integ` RPC via supabase-js · `edge` Edge Functions (Deno) · `e2e-admin` Playwright sul pannello · `e2e-mobile` Maestro su Android · `pwa` Playwright WebKit sull'export web · `build` controllo su build e configurazione · `ci` passo di CI · `manuale` in `PER-ANDREA.md`.
 
@@ -500,6 +500,7 @@ Tipi: `unit` Vitest · `pgTAP` database · `integ` RPC via supabase-js · `edge`
 | TC-442 | pwa | posizione dal vivo in M-22b | 08 M-18, M-22b, D-69 S-8 | `apps/mobile/e2e/pwa/t33-sos.spec.ts` |  |
 | TC-443 | build | posizione dal vivo con l'app in secondo piano (servizio SOS) | 08 M-18, 11 sos, D-69 S-7 S-8, D-72 | `scripts/checks/t33-sos-native.test.ts` |  |
 | TC-444 | unit | SOS con 4 pressioni dei tasti del volume | 02 SOS, D-69, D-74 | `apps/mobile/src/__tests__/t33-volume.test.ts · scripts/checks/t33-sos-native.test.ts` |  |
+| TC-445 | e2e-mobile | SOS dai tasti del volume a schermo spento | D-69, D-74 | `apps/mobile/e2e/maestro/t33-tc445-volume.yaml` |  |
 
 ## T-34
 
