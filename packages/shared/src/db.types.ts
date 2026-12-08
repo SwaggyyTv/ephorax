@@ -1198,7 +1198,6 @@ export type Database = {
           device_at: string;
           id: string;
           lat: number | null;
-          live_at: string | null;
           lng: number | null;
           position_at: string | null;
           profile_id: string;
@@ -1219,7 +1218,6 @@ export type Database = {
           device_at: string;
           id?: string;
           lat?: number | null;
-          live_at?: string | null;
           lng?: number | null;
           position_at?: string | null;
           profile_id: string;
@@ -1239,7 +1237,6 @@ export type Database = {
           device_at?: string;
           id?: string;
           lat?: number | null;
-          live_at?: string | null;
           lng?: number | null;
           position_at?: string | null;
           profile_id?: string;
@@ -1277,52 +1274,6 @@ export type Database = {
             columns: ['shift_id'];
             isOneToOne: false;
             referencedRelation: 'shifts';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
-      sos_live_sessions: {
-        Row: {
-          ended_at: string | null;
-          profile_id: string;
-          role: string;
-          session_id: string;
-          sos_id: string;
-          started_at: string;
-          tracks: NonNullable<Json>;
-        };
-        ComputedFields: never;
-        Insert: {
-          ended_at?: string | null;
-          profile_id: string;
-          role: string;
-          session_id: string;
-          sos_id: string;
-          started_at: string;
-          tracks?: NonNullable<Json>;
-        };
-        Update: {
-          ended_at?: string | null;
-          profile_id?: string;
-          role?: string;
-          session_id?: string;
-          sos_id?: string;
-          started_at?: string;
-          tracks?: NonNullable<Json>;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'sos_live_sessions_profile_id_fkey';
-            columns: ['profile_id'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
-          },
-          {
-            foreignKeyName: 'sos_live_sessions_sos_id_fkey';
-            columns: ['sos_id'];
-            isOneToOne: false;
-            referencedRelation: 'sos_events';
             referencedColumns: ['id'];
           },
         ];
@@ -1843,43 +1794,6 @@ export type Database = {
       setting_int: { Args: { p_default: number; p_key: string }; Returns: number };
       shares_shift_with: { Args: { p_profile: string }; Returns: boolean };
       shift_history: { Args: { p_shift_id: string }; Returns: Json };
-      sos_live_can_view: { Args: { p_sender: string; p_shift: string; p_sos: string }; Returns: boolean };
-      sos_live_get: {
-        Args: { p_sos_id: string };
-        Returns: {
-          accuracy_m: number | null;
-          client_op_id: string;
-          closed_reason: string | null;
-          created_at: string;
-          delayed: boolean;
-          device_at: string;
-          id: string;
-          lat: number | null;
-          live_at: string | null;
-          lng: number | null;
-          position_at: string | null;
-          profile_id: string;
-          report: string | null;
-          report_at: string | null;
-          report_by: string | null;
-          resolved_at: string | null;
-          resolved_by: string | null;
-          shift_id: string | null;
-        };
-        SetofOptions: {
-          from: '*';
-          to: 'sos_events';
-          isOneToOne: true;
-          isSetofReturn: false;
-        };
-      };
-      sos_live_publish_check: { Args: { p_sos_id: string }; Returns: Json };
-      sos_live_session: { Args: { p_session_id: string }; Returns: Json };
-      sos_live_started: { Args: { p_session_id: string; p_sos_id: string; p_tracks: Json }; Returns: Json };
-      sos_live_stop: { Args: { p_sos_id: string }; Returns: Json };
-      sos_live_view_check: { Args: { p_sos_id: string }; Returns: Json };
-      sos_live_viewer_ended: { Args: { p_session_id: string }; Returns: Json };
-      sos_live_viewer_started: { Args: { p_session_id: string; p_sos_id: string; p_tracks: Json }; Returns: Json };
       sos_shift: { Args: { p_at: string; p_profile: string }; Returns: string };
       sos_targets: {
         Args: { p_sender: string; p_shift: string };
