@@ -308,7 +308,9 @@
     "step_add": "Aggiungi alla schermata Home",
     "step_open": "Apri dall'icona",
     "continue": "Continua nel browser",
-    "android": "Scarica per Android"
+    "android": "Scarica per Android",
+    "openApp": "Apri l'app",
+    "androidHint": "Se l'app è già installata si apre da sola; altrimenti parte il download dell'APK. Se il telefono lo chiede, permetti l'installazione da questa fonte."
   },
   "login": {
     "email": "Email",
