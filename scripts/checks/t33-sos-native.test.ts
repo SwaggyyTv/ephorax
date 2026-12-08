@@ -101,7 +101,9 @@ describe('T-33 SOS nativo (D-69 S-4, S-7)', () => {
     expect(v).toMatch(/enqueue\(\s*'send_sos'/);
     expect(v).toMatch(/readFixOnce\(5_000\)/);
     // a schermo acceso prima "Stai attivando SOS": si manda solo con Invia SOS (D-74, Andrea 08/12)
-    expect(v).toMatch(/if \(p\.screenOn\) \{\s*Vibration\.vibrate\(200\);\s*setConfirming\(true\);\s*\} else \{\s*void send\.current/);
+    expect(v).toMatch(/if \(p\.screenOn\) \{\s*Vibration\.vibrate\(200\);\s*open\(true\);\s*\} else \{\s*void send\.current/);
+    // schermata aperta ma i tasti continuano: altre 4 pressioni entro 5 s mandano comunque (Andrea 08/12)
+    expect(v).toMatch(/if \(pending\.current\(now\)\) \{\s*open\(false\);\s*void send\.current/);
     expect(read('apps/mobile/src/Shell.tsx')).toContain('<VolumeConfirm v={volumeSos} />');
     const ui = read('apps/mobile/src/sos/VolumeConfirm.tsx');
     expect(ui).toContain("t('sos.volumeTitle')");

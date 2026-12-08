@@ -1,0 +1,18 @@
+appId: ${MAESTRO_APP_ID}
+name: 'TC-447 [T-33] Stai attivando SOS aperta e i tasti continuano: l SOS parte senza toccare'
+tags: [T-33]
+---
+- runFlow: { file: _lib/start.yaml, env: { NOW: "2026-11-26 07:40" } }
+- runFlow: { file: _lib/place.yaml, env: { PROJECT: VIP-A, M: "10" } }
+- runFlow: { file: _lib/login.yaml, env: { EMAIL: "${MAESTRO_EMAIL_DAVIDE}" } }
+- tapOn: { id: "tab-timbra" }
+- tapOn: "Inizia turno.*"
+- assertVisible: { id: "timer" }
+- runScript: { file: _lib/ctl.js, env: { CTL: "${MAESTRO_CTL}", P: "/volume?keys=up,up,up,up" } }
+- assertVisible: { id: "sos-volume-confirm" }
+# nessuno tocca lo schermo ma le pressioni continuano: altre 4 entro 5 s (D-74, Andrea 08/12)
+- runScript: { file: _lib/ctl.js, env: { CTL: "${MAESTRO_CTL}", P: "/volume?keys=down,down,down,down" } }
+- assertNotVisible: { id: "sos-volume-confirm" }
+- extendedWaitUntil:
+    visible: 'Il tuo SOS è attivo\.'
+    timeout: 30000

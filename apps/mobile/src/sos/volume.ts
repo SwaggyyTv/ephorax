@@ -3,7 +3,8 @@
 // contano per 10 s (niente secondo SOS per sbaglio); l'invio è lo stesso del pulsante (send_sos dalla coda, posizione
 // la migliore entro 5 s), con la vibrazione forte del pulsante; per chi lo manda resta silenzioso.
 // A schermo spento l'SOS parte subito; a schermo acceso (Ephorax davanti) si apre "Stai attivando SOS" e parte solo con
-// Invia SOS (Andrea 08/12/2026: per non mandarlo per sbaglio). Il modulo nativo (modules/sos-volume) riceve i tasti con
+// Invia SOS (Andrea 08/12/2026: per non mandarlo per sbaglio); se però con la schermata aperta le pressioni continuano
+// (altre 4 entro 5 s) l'SOS parte comunque (Andrea 08/12/2026). Il modulo nativo (modules/sos-volume) riceve i tasti con
 // una MediaSession; qui si contano.
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
@@ -12,7 +13,7 @@ import { SosVolume } from '../../modules/sos-volume';
 import { useOffline } from '../offline/OfflineProvider';
 import { readFixOnce } from '../timbra/geo';
 import { mineKey } from './mine';
-import { pressCounter } from './volumeCount';
+import { CONFIRM_WINDOW_MS, pressCounter } from './volumeCount';
 
 export interface VolumeSos {
   /** schermata "Stai attivando SOS" aperta (4 pressioni a schermo acceso) */
@@ -26,6 +27,12 @@ export function useVolumeSos(enabled: boolean): VolumeSos {
   const { enqueue } = useOffline();
   const qc = useQueryClient();
   const [confirming, setConfirming] = useState(false);
+  // contatore delle pressioni con la schermata aperta (null = schermata chiusa)
+  const pending = useRef<((now: number) => boolean) | null>(null);
+  const open = (on: boolean) => {
+    pending.current = on ? pressCounter(CONFIRM_WINDOW_MS, 0) : null;
+    setConfirming(on);
+  };
   const send = useRef<(at: Date) => Promise<void>>(async () => undefined);
   send.current = async (at) => {
     Vibration.vibrate(400);
@@ -41,15 +48,23 @@ export function useVolumeSos(enabled: boolean): VolumeSos {
   };
 
   useEffect(() => {
-    if (!enabled) setConfirming(false);
+    if (!enabled) open(false);
     if (!enabled || !SosVolume) return;
     const count = pressCounter();
     const sub = SosVolume.addListener('onPress', (p) => {
       const now = Date.now();
+      if (pending.current) {
+        // schermata aperta e i tasti continuano: altre 4 pressioni entro 5 s → SOS senza Invia SOS
+        if (pending.current(now)) {
+          open(false);
+          void send.current(new Date(now));
+        }
+        return;
+      }
       if (!count(now)) return;
       if (p.screenOn) {
         Vibration.vibrate(200);
-        setConfirming(true);
+        open(true);
       } else {
         void send.current(new Date(now));
       }
@@ -64,9 +79,9 @@ export function useVolumeSos(enabled: boolean): VolumeSos {
   return {
     confirming,
     confirm: () => {
-      setConfirming(false);
+      open(false);
       void send.current(new Date());
     },
-    cancel: () => setConfirming(false),
+    cancel: () => open(false),
   };
 }
