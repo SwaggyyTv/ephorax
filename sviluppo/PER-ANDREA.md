@@ -103,6 +103,8 @@ Scrivimi "R2 fatto": lancio il backup di staging con il ripristino di prova.
 3. Dimmi a quali tue caselle Gmail e Outlook mando l'invito e il reset (gli indirizzi puoi scriverli in chat: non sono segreti).
 
 ### D. Push su Android (TC-278)
+**Fatto l'08/12/2026** (Claude in Chrome, con il sì di Andrea): progetto Firebase `ephorax-48f14` (Spark), app Android `it.k9pro.ephorax`, `GOOGLE_SERVICES_JSON` (file, segreto, preview + production) e chiave FCM V1 su expo.dev (account `k9pro`, progetto `ephorax`, `extra.eas.projectId` in app.json); robot Expo `ephorax-ci` (Developer) con token in `%USERPROFILE%\.ephorax-secrets\expo-token.txt` (da mettere come secret `EXPO_TOKEN` quando si riattiva la CI); variabili EAS `preview` con l'indirizzo e la chiave anonima di staging; keystore generato da EAS alla prima build. I passi sotto restano come riferimento.
+
 1. Crea un account su expo.dev, poi **Account settings → Access tokens → Create token**: salvalo come secret `EXPO_TOKEN`.
 2. console.firebase.google.com → **Aggiungi progetto** `ephorax` (Analytics non serve) → aggiungi un'app **Android** con package `it.k9pro.ephorax` → scarica `google-services.json` → caricalo su expo.dev → progetto Ephorax → **Environment variables** → `GOOGLE_SERVICES_JSON`, tipo **File**, ambienti *preview* e *production* (l'APK si costruisce sui server di EAS, che non vedono i secret di GitHub; dal T-36 lo legge `apps/mobile/scripts/google-services.mjs`).
 3. Firebase → Impostazioni progetto → **Account di servizio** → **Genera nuova chiave privata** (file JSON) → caricalo su expo.dev → progetto Ephorax → **Credentials → Android → FCM V1 service account key**.
