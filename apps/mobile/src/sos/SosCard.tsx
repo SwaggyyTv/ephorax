@@ -13,7 +13,7 @@
 import { TID, formatTime } from '@ephorax/shared';
 import { router } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Platform, Pressable, Text, Vibration, View } from 'react-native';
 import { useAuth } from '../auth';
@@ -33,7 +33,6 @@ const SIZE = 64;
 const vibrate = (ms: number) => {
   if (Platform.OS !== 'web') Vibration.vibrate(ms);
 };
-
 
 /** Ultimo SOS di chi l'ha mandato: aperto → "Il tuo SOS è attivo.", chi l'ha accettato per primo (D-69 S-2) e
  *  Chiudi l'SOS (S-6); chiuso da altri → "Chiuso da {nome} alle {ora}" nelle 24 ore dopo. */
@@ -89,7 +88,9 @@ function Handling() {
   if (s.resolved_at) {
     if (!s.resolved_by || s.resolved_by === me) return null;
     return (
-      <T muted>{t('sos.resolvedBy', { nome: names.data?.[s.resolved_by] ?? '', ora: formatTime(new Date(s.resolved_at)) })}</T>
+      <T muted>
+        {t('sos.resolvedBy', { nome: names.data?.[s.resolved_by] ?? '', ora: formatTime(new Date(s.resolved_at)) })}
+      </T>
     );
   }
   return (
@@ -102,6 +103,14 @@ function Handling() {
     </View>
   );
 }
+
+// PWA su iPhone: tenendo premuto Safari seleziona il testo e apre il menu, il tocco viene annullato e l'SOS non parte.
+// Sul pulsante e sulla card niente selezione, niente menu e niente gesti del browser.
+const NO_SELECT = (
+  Platform.OS === 'web'
+    ? { userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', touchAction: 'none' }
+    : {}
+) as object;
 
 export function SosCard() {
   const { t } = useTranslation();
@@ -122,6 +131,19 @@ export function SosCard() {
     setProgress(0);
   };
   useEffect(() => stop, []);
+  const button = useRef<ComponentRef<typeof Pressable>>(null);
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const el = button.current as unknown as HTMLElement | null;
+    if (!el?.addEventListener) return;
+    const block = (e: Event) => e.preventDefault();
+    el.addEventListener('contextmenu', block);
+    el.addEventListener('selectstart', block);
+    return () => {
+      el.removeEventListener('contextmenu', block);
+      el.removeEventListener('selectstart', block);
+    };
+  }, []);
 
   async function send(pressedAt: Date) {
     vibrate(400);
@@ -156,7 +178,7 @@ export function SosCard() {
 
   return (
     <Card tone="bad">
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+      <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 12 }, NO_SELECT]}>
         <View style={{ flex: 1, gap: 4 }}>
           <T v="headline" color={c.bad}>
             {t('more.sosTitle')}
@@ -166,6 +188,7 @@ export function SosCard() {
           <T v="footnote">{t('sos.hold')}</T>
         </View>
         <Pressable
+          ref={button}
           testID={TID.sosButton}
           role="button"
           aria-label={t('sos.button')}
@@ -173,15 +196,18 @@ export function SosCard() {
           onPressOut={() => {
             if (start.current !== null) stop(); // rilasciato prima dei 2 s: niente
           }}
-          style={{
-            width: SIZE,
-            height: SIZE,
-            borderRadius: SIZE / 2,
-            backgroundColor: c.bad,
-            alignItems: 'center',
-            justifyContent: 'center',
-            overflow: 'hidden',
-          }}
+          style={[
+            {
+              width: SIZE,
+              height: SIZE,
+              borderRadius: SIZE / 2,
+              backgroundColor: c.bad,
+              alignItems: 'center',
+              justifyContent: 'center',
+              overflow: 'hidden',
+            },
+            NO_SELECT,
+          ]}
         >
           {/* anello che si riempie: un riempimento dal basso dentro il cerchio */}
           <View
@@ -196,7 +222,9 @@ export function SosCard() {
               opacity: 0.45,
             }}
           />
-          <Text style={[typeStyle('headline'), { color: c['on-ink'] }]}>{t('sos.button')}</Text>
+          <Text selectable={false} style={[typeStyle('headline'), { color: c['on-ink'] }]}>
+            {t('sos.button')}
+          </Text>
         </Pressable>
       </View>
       <Handling />
