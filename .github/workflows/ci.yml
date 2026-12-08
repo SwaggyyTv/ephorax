@@ -120,8 +120,11 @@ jobs:
             ~/.gradle/wrapper
           key: gradle-${{ hashFiles('pnpm-lock.yaml', 'apps/mobile/app.json') }}
           restore-keys: gradle-
+      # la build legge la chiave anon dallo stack locale (supabase status): basta il database, senza gli altri servizi
       - if: steps.need.outputs.maestro == 'true' && steps.apk.outputs.cache-hit != 'true'
-        run: pnpm --filter @ephorax/mobile android:e2e:build
+        run: |
+          pnpm exec supabase start -x gotrue,realtime,storage-api,imgproxy,kong,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+          pnpm --filter @ephorax/mobile android:e2e:build
       - if: steps.need.outputs.maestro == 'true'
         uses: actions/upload-artifact@v5
         with: { name: apk-e2e, path: apps/mobile/android/app/build/outputs/apk/release/app-release.apk, retention-days: 1 }
