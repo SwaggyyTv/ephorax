@@ -2,6 +2,7 @@
   "expo": {
     "name": "Ephorax",
     "slug": "ephorax",
+    "owner": "k9pro",
     "scheme": "ephorax",
     "version": "1.0.0",
     "orientation": "default",
@@ -44,6 +45,11 @@
     "ios": {
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "Ephorax usa la posizione quando timbri e, durante un tuo SOS, per far vedere dove sei a chi ti aiuta. Non ti segue durante il turno."
+      }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "44a6b848-84bb-454a-8bb8-5a656191ab5c"
       }
     }
   }
