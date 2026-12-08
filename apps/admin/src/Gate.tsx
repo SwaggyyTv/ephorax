@@ -1,6 +1,6 @@
 'use client';
 // Porta del pannello: A-01 Login, configurazione e verifica MFA, poi la struttura con barra laterale (09).
-import { t, TID } from '@ephorax/shared';
+import { authRedirect, passwordProblem, t, TID, type AuthLinkKind } from '@ephorax/shared';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { AuthProvider, useAuth, type Enrollment } from './auth';
 import { Shell } from './Shell';
@@ -18,7 +18,7 @@ function Logo() {
 }
 
 function Login({ blocked, badCredentials }: { blocked?: boolean; badCredentials?: boolean }) {
-  const { signIn } = useAuth();
+  const { signIn, passwordLink } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -30,7 +30,8 @@ function Login({ blocked, badCredentials }: { blocked?: boolean; badCredentials?
     setBusy(false);
   };
   const forgot = async () => {
-    if (email.trim()) await supabase().auth.resetPasswordForEmail(email.trim());
+    if (email.trim())
+      await supabase().auth.resetPasswordForEmail(email.trim(), { redirectTo: authRedirect(window.location.origin, 'recovery') });
   };
   return (
     <main className="auth">
@@ -39,6 +40,11 @@ function Login({ blocked, badCredentials }: { blocked?: boolean; badCredentials?
         {blocked ? (
           <p className="notice" role="alert">
             {t('admin.operatorBlocked')}
+          </p>
+        ) : null}
+        {passwordLink.expired ? (
+          <p className="error" role="alert">
+            {t(passwordLink.kind === 'recovery' ? 'login.setPassword.expiredRecovery' : 'login.setPassword.expiredInvite')}
           </p>
         ) : null}
         <label className="field">
@@ -113,9 +119,55 @@ function Mfa({ enrollment }: { enrollment?: Enrollment }) {
   );
 }
 
+/** D-77: "Scegli la password" dal link di invito o di reset; minimo 10 caratteri (docs/15). Poi l'MFA. */
+function SetPassword({ kind }: { kind: AuthLinkKind }) {
+  const { passwordSet } = useAuth();
+  const [pw, setPw] = useState('');
+  const [again, setAgain] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (busy) return;
+    const problem = passwordProblem(pw, again);
+    if (problem) return setError(t(`login.setPassword.${problem}`));
+    setBusy(true);
+    setError(null);
+    const { error: err } = await supabase().auth.updateUser({ password: pw });
+    setBusy(false);
+    if (err) return setError(t('common.loadError'));
+    passwordSet();
+  };
+  return (
+    <main className="auth">
+      <form className="auth-card" onSubmit={submit}>
+        <Logo />
+        <h1 className="auth-title">{t(kind === 'invite' ? 'login.setPassword.titleInvite' : 'login.setPassword.titleRecovery')}</h1>
+        <label className="field">
+          {t('login.setPassword.new')}
+          <input type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} required autoFocus />
+        </label>
+        <label className="field">
+          {t('login.setPassword.again')}
+          <input type="password" autoComplete="new-password" value={again} onChange={(e) => setAgain(e.target.value)} required />
+        </label>
+        {error ? (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        ) : null}
+        <button className="btn btn-primary" type="submit" disabled={busy}>
+          {t('login.setPassword.submit')}
+        </button>
+      </form>
+    </main>
+  );
+}
+
 function Door({ children }: { children: ReactNode }) {
-  const { phase } = useAuth();
+  const { phase, passwordLink } = useAuth();
   if (phase.kind === 'loading') return <main className="auth" aria-busy="true" />;
+  if (passwordLink.kind && !passwordLink.expired && phase.kind !== 'signedOut') return <SetPassword kind={passwordLink.kind} />;
   if (phase.kind === 'signedOut') return <Login blocked={phase.blocked} badCredentials={phase.badCredentials} />;
   if (phase.kind === 'enroll') return <Mfa enrollment={phase.enrollment} />;
   if (phase.kind === 'verify') return <Mfa />;

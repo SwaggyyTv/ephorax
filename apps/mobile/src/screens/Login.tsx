@@ -3,14 +3,14 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { useAuth } from '../auth';
-import { supabase } from '../supabase';
+import { recoveryRedirect, supabase } from '../supabase';
 import { useTheme } from '../theme';
 import { Button, Field, Screen, T } from '../ui';
 
 export function Login() {
   const { t } = useTranslation();
   const { c } = useTheme();
-  const { signIn, notice } = useAuth();
+  const { signIn, notice, passwordLink } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -26,7 +26,7 @@ export function Login() {
     else if (r.error) setError(t('common.loadError'));
   };
   const forgot = async () => {
-    if (email.trim()) await supabase.auth.resetPasswordForEmail(email.trim());
+    if (email.trim()) await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: recoveryRedirect() });
   };
 
   return (
@@ -49,6 +49,11 @@ export function Login() {
         <T v="title">{t('common.appName')}</T>
       </View>
       {notice ? <T muted>{t('login.inactive', { days: notice.days })}</T> : null}
+      {passwordLink.expired ? (
+        <T color={c.bad}>
+          {t(passwordLink.kind === 'recovery' ? 'login.setPassword.expiredRecovery' : 'login.setPassword.expiredInvite')}
+        </T>
+      ) : null}
       <Field
         label={t('login.email')}
         value={email}

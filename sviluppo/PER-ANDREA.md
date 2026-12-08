@@ -28,6 +28,8 @@ Il workflow `deploy.yml` è pronto: a ogni merge su `main` pubblica migrazioni, 
 
 Ogni secret si salva in GitHub: repository **SwaggyyTv/ephorax** → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**. Nome esattamente come scritto qui, valore incollato lì (mai in chat).
 
+**Email di invito e reset (D-76, 08/12):** partono da Resend (dominio k9pro.it già verificato). Staging: mittente `ephorax-test@k9pro.it`, chiave Resend `ephorax-staging` messa da Andrea in Supabase → Authentication → Emails → SMTP Settings (host `smtp.resend.com`, porta 465, utente `resend`). Al rilascio, lo stesso su `ephorax-prod` con mittente `noreply@k9pro.it`, nome `Ephorax` e una chiave Resend nuova `ephorax-prod`: compilo io i campi su Chrome, Andrea crea la chiave e la incolla nel campo Password. Testi, indirizzi e password minima li applica il deploy (`scripts/auth-config.mjs`).
+
 ### 1. Cloudflare (piano Free)
 1. Entra su dash.cloudflare.com (o crea l'account) e apri **Workers & Pages**.
 2. Se te lo chiede, scegli il sottodominio **`k9pro`** (D-24): gli indirizzi saranno `*.k9pro.workers.dev`. Si sceglie una volta sola.

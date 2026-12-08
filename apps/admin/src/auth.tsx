@@ -3,7 +3,8 @@
 // Operatore → messaggio e logout. Admin senza fattore → configurazione con QR; con fattore ma aal1 → codice.
 import type { Session } from '@supabase/supabase-js';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { supabase } from './supabase';
+import { NO_AUTH_LINK, type AuthLink } from '@ephorax/shared';
+import { authLink, supabase } from './supabase';
 
 export interface Profile {
   id: string;
@@ -27,6 +28,10 @@ export type Phase =
 
 interface AuthValue {
   phase: Phase;
+  /** D-77: arrivati da un link di invito o di reset (scaduto o da cui scegliere la password). */
+  passwordLink: AuthLink;
+  /** D-77: password scelta, si prosegue con l'MFA. */
+  passwordSet(): void;
   signIn(email: string, password: string): Promise<void>;
   /** Conferma il codice TOTP (configurazione o verifica). false se il codice non è valido. */
   submitCode(code: string): Promise<boolean>;
@@ -39,6 +44,7 @@ const Ctx = createContext<AuthValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [phase, setPhase] = useState<Phase>({ kind: 'loading' });
+  const [passwordLink, setPasswordLink] = useState<AuthLink>(NO_AUTH_LINK);
 
   const enter = useCallback(async (s: Session) => {
     const sb = supabase();
@@ -75,6 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let alive = true;
     const sb = supabase();
+    setPasswordLink(authLink());
     void sb.auth.getSession().then(({ data }) => {
       if (!alive) return;
       if (data.session) void enter(data.session);
@@ -129,7 +136,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setPhase({ kind: 'signedOut' });
   }, []);
 
-  const value = useMemo<AuthValue>(() => ({ phase, signIn, submitCode, requireAal2, signOut }), [phase, signIn, submitCode, requireAal2, signOut]);
+  const passwordSet = useCallback(() => setPasswordLink(NO_AUTH_LINK), []);
+  const value = useMemo<AuthValue>(
+    () => ({ phase, passwordLink, passwordSet, signIn, submitCode, requireAal2, signOut }),
+    [phase, passwordLink, passwordSet, signIn, submitCode, requireAal2, signOut],
+  );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

@@ -313,7 +313,18 @@
     "forgot": "Password dimenticata?",
     "badCredentials": "Email o password non corretti.",
     "inactive": "Per sicurezza, dopo {{days}} giorni senza aprire l'app devi accedere di nuovo.",
-    "notificationsAsk": "Ti avvisiamo per turni, conferme del team leader e SOS."
+    "notificationsAsk": "Ti avvisiamo per turni, conferme del team leader e SOS.",
+    "setPassword": {
+      "titleInvite": "Scegli la password",
+      "titleRecovery": "Scegli la nuova password",
+      "new": "Nuova password",
+      "again": "Ripeti password",
+      "submit": "Salva e accedi",
+      "short": "La password deve avere almeno 10 caratteri.",
+      "mismatch": "Le due password non sono uguali.",
+      "expiredInvite": "Il link è scaduto. Chiedi un nuovo invito all'amministratore.",
+      "expiredRecovery": "Il link è scaduto. Chiedi un nuovo link da Password dimenticata?"
+    }
   },
   "mfa": {
     "prompt": "Inserisci il codice a 6 cifre dell'app di autenticazione.",

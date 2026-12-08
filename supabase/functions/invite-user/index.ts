@@ -10,7 +10,8 @@ const ROLES = ['operator', 'admin']; // enum system_role (04; niente planner, D-
 function redirectFor(role: string): string | undefined {
   // gli operatori entrano dal telefono (PWA), gli admin dal pannello (09)
   const url = role === 'admin' ? Deno.env.get('NEXT_PUBLIC_ADMIN_URL') : Deno.env.get('NEXT_PUBLIC_APP_URL');
-  return url || undefined;
+  // D-77: ?link=invite fa aprire "Scegli la password" (e dice che era un invito se il link è scaduto)
+  return url ? `${url.replace(/\/+$/, '')}/?link=invite` : undefined;
 }
 
 Deno.serve(

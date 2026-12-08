@@ -76,3 +76,4 @@ export function compressReceipt(size: { width: number; height: number }): {
   const k = Math.min(1, RECEIPT_MAX_SIDE / Math.max(size.width, size.height));
   return { width: Math.round(size.width * k), height: Math.round(size.height * k), quality: RECEIPT_QUALITY, format: 'jpeg' };
 }
+export * from './authLink';

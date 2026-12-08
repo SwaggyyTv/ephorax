@@ -4,13 +4,13 @@ import { kv } from './offline/db';
 import { offlineStore } from './offline/shared';
 import { unregisterPush } from './notifiche/push';
 import { logout } from './offline/sync';
-import { STORAGE_KEYS } from '@ephorax/shared';
+import { NO_AUTH_LINK, STORAGE_KEYS, type AuthLink } from '@ephorax/shared';
 import type { Session } from '@supabase/supabase-js';
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 import type { Section } from './nav';
-import { supabase } from './supabase';
+import { authLink, supabase } from './supabase';
 import { timbraKey, timbraQuery } from './timbra/data';
 
 export interface Profile {
@@ -36,6 +36,10 @@ interface AuthValue {
   /** M-01b da mostrare. */
   mfaPrompt: boolean;
   section: Section;
+  /** D-77: arrivati da un link di invito o di reset (scaduto o da cui scegliere la password). */
+  passwordLink: AuthLink;
+  /** D-77: password scelta, si prosegue come dopo l'accesso. */
+  passwordSet(): void;
   signIn(email: string, password: string): Promise<{ error: 'badCredentials' | 'network' | null }>;
   verifyMfa(code: string): Promise<boolean>;
   dismissMfa(): void;
@@ -77,6 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [hasFactor, setHasFactor] = useState(false);
   const [mfaPrompt, setMfaPrompt] = useState(false);
   const [section, setSection] = useState<Section>('operator');
+  const [passwordLink, setPasswordLink] = useState<AuthLink>(authLink);
   const qc = useQueryClient();
 
   /** Carica profilo e stato MFA della sessione e sceglie sezione e M-01b. */
@@ -214,6 +219,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       hasFactor,
       mfaPrompt,
       section,
+      passwordLink,
+      passwordSet: () => setPasswordLink(NO_AUTH_LINK),
       signIn,
       verifyMfa,
       dismissMfa: () => setMfaPrompt(false),
@@ -229,6 +236,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       hasFactor,
       mfaPrompt,
       section,
+      passwordLink,
       signIn,
       verifyMfa,
       chooseSection,

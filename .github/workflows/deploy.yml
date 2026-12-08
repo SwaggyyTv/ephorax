@@ -75,6 +75,10 @@ jobs:
           if [ -n "$EXPO_ACCESS_TOKEN" ]; then pnpm exec supabase secrets set --yes EXPO_ACCESS_TOKEN="$EXPO_ACCESS_TOKEN" > /dev/null; fi
           # D-69 S-9 (D-75): Cloudflare Realtime SFU per la diretta dell'SOS; il token resta nella Edge Function sos-live
           if [ -n "$CF_REALTIME_TOKEN" ]; then pnpm exec supabase secrets set --yes CF_REALTIME_APP_ID="$CF_REALTIME_APP_ID" CF_REALTIME_TOKEN="$CF_REALTIME_TOKEN" > /dev/null; fi
+          # D-77: invite-user manda gli operatori alla PWA e gli admin al pannello (?link=invite → "Scegli la password")
+          pnpm exec supabase secrets set --yes NEXT_PUBLIC_APP_URL="$APP_STAGING" NEXT_PUBLIC_ADMIN_URL="$ADMIN_STAGING" > /dev/null
+          # docs/15, D-76, D-77: indirizzi dei link, password di almeno 10 caratteri, email di invito e reset in italiano
+          node scripts/auth-config.mjs "$REF" "$APP_STAGING" "$ADMIN_STAGING"
       - name: Pannello → ephorax-admin-staging
         if: steps.ok.outputs.go == 'true'
         env:
@@ -180,6 +184,10 @@ jobs:
           if [ -n "$EXPO_ACCESS_TOKEN" ]; then pnpm exec supabase secrets set --yes EXPO_ACCESS_TOKEN="$EXPO_ACCESS_TOKEN" > /dev/null; fi
           # D-69 S-9 (D-75): Cloudflare Realtime SFU per la diretta dell'SOS; il token resta nella Edge Function sos-live
           if [ -n "$CF_REALTIME_TOKEN" ]; then pnpm exec supabase secrets set --yes CF_REALTIME_APP_ID="$CF_REALTIME_APP_ID" CF_REALTIME_TOKEN="$CF_REALTIME_TOKEN" > /dev/null; fi
+          # D-77: invite-user manda gli operatori alla PWA e gli admin al pannello (?link=invite → "Scegli la password")
+          pnpm exec supabase secrets set --yes NEXT_PUBLIC_APP_URL="$APP_PROD" NEXT_PUBLIC_ADMIN_URL="$ADMIN_PROD" > /dev/null
+          # docs/15, D-76, D-77: indirizzi dei link, password di almeno 10 caratteri, email di invito e reset in italiano
+          node scripts/auth-config.mjs "$REF" "$APP_PROD" "$ADMIN_PROD"
       - name: Pannello → ephorax-admin
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_PROD_URL }}

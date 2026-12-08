@@ -9,6 +9,7 @@ import { OfflineProvider } from '../src/offline/OfflineProvider';
 import { Install, isStandalone } from '../src/screens/Install';
 import { Login } from '../src/screens/Login';
 import { Mfa } from '../src/screens/Mfa';
+import { SetPassword } from '../src/screens/SetPassword';
 import { Shell } from '../src/Shell';
 import { UpdateGate } from '../src/UpdateGate';
 import { useTheme } from '../src/theme';
@@ -18,7 +19,7 @@ const web = Platform.OS === 'web';
 
 function Root() {
   const { c } = useTheme();
-  const { phase, mfaPrompt } = useAuth();
+  const { phase, mfaPrompt, passwordLink } = useAuth();
   const [continued, setContinued] = useState(() => !web || isStandalone());
 
   useEffect(() => {
@@ -31,6 +32,11 @@ function Root() {
     if (web && 'serviceWorker' in navigator) void navigator.serviceWorker.register('/sw.js').catch(() => undefined);
   }, []);
 
+  // D-77: dal link di invito o di reset si sceglie la password prima di tutto (anche prima di M-00 nel browser)
+  if (passwordLink.kind && !passwordLink.expired && phase !== 'signedOut') {
+    if (phase === 'loading') return <View style={{ flex: 1, backgroundColor: c.bg }} />;
+    return <SetPassword kind={passwordLink.kind} />;
+  }
   if (!continued) return <Install onContinue={() => setContinued(true)} />;
   if (phase === 'loading') return <View style={{ flex: 1, backgroundColor: c.bg }} />;
   if (phase === 'signedOut') return <Login />;
