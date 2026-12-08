@@ -19,7 +19,7 @@ function serviceRoleJwts(src: string): string[] {
   return out;
 }
 
-const NAMES = ['SUPABASE_SERVICE_ROLE_KEY', 'VAPID_PRIVATE_KEY', 'PUSH_WEBHOOK_SECRET', 'CLOUDFLARE_API_TOKEN', 'EXPO_TOKEN', 'SUPABASE_ACCESS_TOKEN', 'R2_SECRET_ACCESS_KEY'];
+const NAMES = ['SUPABASE_SERVICE_ROLE_KEY', 'VAPID_PRIVATE_KEY', 'PUSH_WEBHOOK_SECRET', 'CLOUDFLARE_API_TOKEN', 'EXPO_TOKEN', 'SUPABASE_ACCESS_TOKEN', 'R2_SECRET_ACCESS_KEY', 'CF_REALTIME_TOKEN'];
 
 // valori reali dei segreti, se il job li ha nell'ambiente (in CI): non devono comparire nei file
 const VALUES = NAMES.map((n) => process.env[n]).filter((v): v is string => !!v && v.length >= 16);

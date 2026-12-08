@@ -25,6 +25,8 @@ export const TID = {
   sosDndOpen: 'sos-dnd-open',
   sosClose: 'sos-close', // M-22b Chiudi l'SOS
   sosReasonNext: 'sos-reason-next', // M-22b motivo scritto → seconda conferma
+  sosLiveWatch: 'sos-live-watch', // M-22b Guarda e ascolta (D-69 S-9)
+  sosLiveStop: 'sos-live-stop', // M-22b Chiudi la diretta (D-69 S-9)
   sosVolumeConfirm: 'sos-volume-confirm', // "Stai attivando SOS" dopo 4 pressioni del volume a schermo acceso (D-74)
   // Servizio (M-09…M-12)
   serviceCount: 'service-count',

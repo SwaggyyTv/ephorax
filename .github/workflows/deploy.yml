@@ -58,6 +58,8 @@ jobs:
           VAPID_PRIVATE_KEY: ${{ secrets.STAGING_VAPID_PRIVATE_KEY }}
           PUSH_WEBHOOK_SECRET: ${{ secrets.STAGING_PUSH_WEBHOOK_SECRET }}
           EXPO_ACCESS_TOKEN: ${{ secrets.EXPO_ACCESS_TOKEN }}
+          CF_REALTIME_APP_ID: ${{ secrets.CF_REALTIME_APP_ID }}
+          CF_REALTIME_TOKEN: ${{ secrets.CF_REALTIME_TOKEN }}
         run: |
           REF=$(node -e 'console.log(new URL(process.env.SB_URL).hostname.split(".")[0])')
           pnpm exec supabase link --project-ref "$REF"
@@ -68,6 +70,8 @@ jobs:
           # T-24: segreto del webhook notifications → push (D-29) e indirizzo della PWA per data.url (11); il database lo legge da Vault (PER-ANDREA)
           if [ -n "$PUSH_WEBHOOK_SECRET" ]; then pnpm exec supabase secrets set --yes PUSH_WEBHOOK_SECRET="$PUSH_WEBHOOK_SECRET" APP_URL="$APP_STAGING" VAPID_SUBJECT="mailto:noreply@k9pro.it" > /dev/null; fi
           if [ -n "$EXPO_ACCESS_TOKEN" ]; then pnpm exec supabase secrets set --yes EXPO_ACCESS_TOKEN="$EXPO_ACCESS_TOKEN" > /dev/null; fi
+          # D-69 S-9 (D-75): Cloudflare Realtime SFU per la diretta dell'SOS; il token resta nella Edge Function sos-live
+          if [ -n "$CF_REALTIME_TOKEN" ]; then pnpm exec supabase secrets set --yes CF_REALTIME_APP_ID="$CF_REALTIME_APP_ID" CF_REALTIME_TOKEN="$CF_REALTIME_TOKEN" > /dev/null; fi
       - name: Pannello → ephorax-admin-staging
         if: steps.ok.outputs.go == 'true'
         env:
@@ -157,6 +161,8 @@ jobs:
           VAPID_PUBLIC_KEY: ${{ secrets.PROD_VAPID_PUBLIC_KEY }}
           VAPID_PRIVATE_KEY: ${{ secrets.PROD_VAPID_PRIVATE_KEY }}
           EXPO_ACCESS_TOKEN: ${{ secrets.EXPO_ACCESS_TOKEN }}
+          CF_REALTIME_APP_ID: ${{ secrets.CF_REALTIME_APP_ID }}
+          CF_REALTIME_TOKEN: ${{ secrets.CF_REALTIME_TOKEN }}
         run: |
           REF=$(node -e 'console.log(new URL(process.env.SB_URL).hostname.split(".")[0])')
           pnpm exec supabase link --project-ref "$REF"
@@ -166,6 +172,8 @@ jobs:
           if [ -n "$PUSH_WEBHOOK_SECRET" ]; then pnpm exec supabase secrets set --yes PUSH_WEBHOOK_SECRET="$PUSH_WEBHOOK_SECRET" APP_URL="$APP_PROD" VAPID_SUBJECT="mailto:noreply@k9pro.it" > /dev/null; fi
           if [ -n "$VAPID_PUBLIC_KEY" ]; then pnpm exec supabase secrets set --yes VAPID_PUBLIC_KEY="$VAPID_PUBLIC_KEY" VAPID_PRIVATE_KEY="$VAPID_PRIVATE_KEY" > /dev/null; fi
           if [ -n "$EXPO_ACCESS_TOKEN" ]; then pnpm exec supabase secrets set --yes EXPO_ACCESS_TOKEN="$EXPO_ACCESS_TOKEN" > /dev/null; fi
+          # D-69 S-9 (D-75): Cloudflare Realtime SFU per la diretta dell'SOS; il token resta nella Edge Function sos-live
+          if [ -n "$CF_REALTIME_TOKEN" ]; then pnpm exec supabase secrets set --yes CF_REALTIME_APP_ID="$CF_REALTIME_APP_ID" CF_REALTIME_TOKEN="$CF_REALTIME_TOKEN" > /dev/null; fi
       - name: Pannello → ephorax-admin
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_PROD_URL }}

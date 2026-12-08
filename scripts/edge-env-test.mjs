@@ -21,6 +21,10 @@ const env = {
   EXPO_PUSH_URL: `http://host.docker.internal:${FAKE}/expo`,
   NEXT_PUBLIC_APP_URL: 'http://localhost:8081',
   NEXT_PUBLIC_ADMIN_URL: 'http://localhost:3000',
+  // D-69 S-9: valori finti; i test della diretta usano un SFU finto, mai Cloudflare (D-75)
+  CF_REALTIME_APP_ID: 'test-app',
+  CF_REALTIME_TOKEN: b64u(randomBytes(24)),
+  CF_REALTIME_API: `http://host.docker.internal:${FAKE}/sfu`,
 };
 writeFileSync(
   'supabase/functions/.env.test',

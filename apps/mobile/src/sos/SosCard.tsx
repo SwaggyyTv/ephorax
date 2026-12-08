@@ -8,6 +8,8 @@
 // D-69: per chi lo manda l'SOS è silenzioso; sull'APK una vibrazione breve ogni 10 s finché è aperto (sa che è attivo).
 // D-69 S-8: finché è aperto la posizione dal vivo la manda lo Shell ("Chi ti aiuta vede dove sei.", sos/live.ts), così
 // continua su ogni scheda e, sull'APK, con l'app in secondo piano grazie al servizio di S-7.
+// D-69 S-9 (D-75): sull'APK, con l'app davanti, anche microfono e telecamera in diretta ("Chi ti aiuta ti vede e ti
+// sente."), senza registrazione; la manda lo Shell (sos/publish.native.ts).
 import { TID, formatTime } from '@ephorax/shared';
 import { router } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -94,6 +96,7 @@ function Handling() {
     <View style={{ gap: 8 }}>
       <T color={c.bad}>{t('sos.active')}</T>
       <T>{t('sos.live')}</T>
+      {Platform.OS === 'android' ? <T>{t('sos.liveMedia')}</T> : null}
       {first ? <T color={c.bad}>{t('sos.handling', { nome: names.data?.[first.profile_id] ?? '' })}</T> : null}
       <Button kind="secondary" label={t('sos.resolve')} onPress={() => router.push(`/sos/${s.id}`)} />
     </View>

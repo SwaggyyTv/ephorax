@@ -2,9 +2,12 @@
 // servizio in primo piano "Ephorax: SOS pronto" durante il turno (notifee) con il tipo dichiarato nel manifest.
 // TC-443 [T-33] D-69 S-8 nel servizio (D-72): posizione dal vivo dallo Shell e servizio con tipo location.
 // TC-444 [T-33] D-69 tasti del volume (D-74): modulo nativo locale con MediaSession, attivo nello Shell durante il turno.
+// TC-451 [T-33] D-69 S-9 diretta audio/video (D-75): WebRTC sull'APK, solo guardare dalla PWA, nessuna registrazione,
+// token di Cloudflare Realtime solo nella Edge Function sos-live.
+import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { serviceMode } from '../../apps/mobile/src/sos/serviceMode';
-import { read } from './_util';
+import { read, walk } from './_util';
 
 describe('T-33 SOS nativo (D-69 S-4, S-7)', () => {
   test('TC-440 [T-33] S-4 canale sos con bypassDnd e importanza massima', () => {
@@ -110,5 +113,50 @@ describe('T-33 SOS nativo (D-69 S-4, S-7)', () => {
     expect(ui).toContain("t('sos.volumeTitle')");
     expect(ui).toMatch(/label=\{t\('sos\.volumeSend'\)\} onPress=\{v\.confirm\}/);
     expect(ui).toMatch(/label=\{t\('common\.cancel'\)\} onPress=\{v\.cancel\}/);
+  });
+
+  test("TC-451 [T-33] S-9 diretta dall'APK: plugin WebRTC, microfono e telecamera, nello Shell solo a SOS aperto", () => {
+    const app = JSON.parse(read('apps/mobile/app.json')) as {
+      expo: { android: { permissions: string[]; blockedPermissions: string[] }; plugins: unknown[] };
+    };
+    expect(app.expo.plugins).toContain('@config-plugins/react-native-webrtc');
+    for (const p of ['CAMERA', 'RECORD_AUDIO']) expect(app.expo.android.permissions).toContain(`android.permission.${p}`);
+    // il plugin dichiara anche la finestra sopra le altre app: non serve
+    expect(app.expo.android.blockedPermissions).toContain('android.permission.SYSTEM_ALERT_WINDOW');
+    const shell = read('apps/mobile/src/Shell.tsx');
+    expect(shell).toMatch(/useSosLivePublish\(liveSos\)/);
+    const pub = read('apps/mobile/src/sos/publish.native.ts');
+    expect(pub).toMatch(/shouldPublish\(\{ sosId, active, os: Platform\.OS \}\)/);
+    expect(pub).toMatch(/sendEncodings\(track\.kind\)/);
+    expect(pub).toMatch(/direction: 'sendonly'/);
+    // all'uscita (secondo piano, SOS chiuso): tracce ferme, PeerConnection chiusa, sessioni chiuse sull'SFU
+    expect(pub).toMatch(/getTracks\(\)\.forEach\(\(t\) => t\.stop\(\)\)/);
+    expect(pub).toMatch(/pc\?\.close\(\)/);
+    expect(pub).toMatch(/action: 'stop'/);
+    // PWA (iPhone): dalla PWA la diretta non parte (D-71)
+    expect(read('apps/mobile/src/sos/publish.ts')).not.toMatch(/getUserMedia/);
+  });
+
+  test("TC-451 [T-33] S-9 M-22b: Guarda e ascolta solo a SOS aperto, mai per chi l'ha mandato; solo ricezione", () => {
+    const m22b = read('apps/mobile/app/sos/[id].tsx');
+    expect(m22b).toContain('s.live_at && !s.resolved_at && !own ? <LiveView sosId={s.id} liveAt={s.live_at} />');
+    expect(read('apps/mobile/src/sos/LivePanel.tsx')).toContain("t('sos.liveWatch')");
+    for (const f of ['apps/mobile/src/sos/LiveView.tsx', 'apps/mobile/src/sos/LiveView.native.tsx', 'apps/mobile/src/sos/liveViewer.ts'])
+      expect(read(f)).not.toMatch(/getUserMedia|addTransceiver/);
+  });
+
+  test('TC-451 [T-33] S-9 niente registrazione e token di Cloudflare Realtime mai nei client', () => {
+    const client = [...walk('apps/mobile/src'), ...walk('apps/mobile/app'), ...walk('apps/admin/src')].filter((f) => /\.(ts|tsx|js|mjs)$/.test(f));
+    expect(client.length).toBeGreaterThan(20);
+    for (const f of client) {
+      const src = readFileSync(f, 'utf8');
+      expect(src, f).not.toMatch(/MediaRecorder|CF_REALTIME|rtc\.live\.cloudflare\.com/);
+    }
+    const fn = read('supabase/functions/sos-live/index.ts') + read('supabase/functions/_shared/sfu.ts');
+    expect(fn).toContain("'CF_REALTIME_TOKEN'");
+    expect(fn).toContain('https://rtc.live.cloudflare.com/v1');
+    expect(fn).not.toMatch(/MediaRecorder|recording/i);
+    // il token arriva alla funzione dai secret di GitHub Actions, mai scritto nel repository
+    expect(read('.github/workflows/deploy.yml')).toMatch(/CF_REALTIME_TOKEN: \$\{\{ secrets\.CF_REALTIME_TOKEN \}\}/);
   });
 });
