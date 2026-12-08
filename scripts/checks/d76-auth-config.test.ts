@@ -13,6 +13,11 @@ describe('D-76 D-77 configurazione di Supabase Auth', () => {
   test('password di almeno 10 caratteri (docs/15)', () => {
     expect(cfg.password_min_length).toBe(10);
   });
+  test('D-77 link validi 24 ore, e le email lo dicono', () => {
+    expect(cfg.mailer_otp_exp).toBe(86400);
+    expect(String(cfg.mailer_templates_invite_content)).toContain('Il link vale 24 ore.');
+    expect(String(cfg.mailer_templates_recovery_content)).toContain('Il link vale 24 ore.');
+  });
   test('email in italiano, con il link di Supabase e i colori dei token', () => {
     expect(cfg.mailer_subjects_invite).toBe('Ti hanno invitato su Ephorax');
     expect(cfg.mailer_subjects_recovery).toBe('Reimposta la password di Ephorax');

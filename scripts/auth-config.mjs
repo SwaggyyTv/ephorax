@@ -1,5 +1,5 @@
 // Impostazioni di Supabase Auth applicate dal deploy (docs/15, D-76, D-77): indirizzi di ritorno dei link,
-// password di almeno 10 caratteri, oggetti e testi in italiano delle email di invito e di reset.
+// password di almeno 10 caratteri, link validi 24 ore, oggetti e testi in italiano delle email di invito e di reset.
 // L'SMTP (Resend) no: la sua password è una chiave che Andrea mette una volta dalla dashboard.
 // Uso: node scripts/auth-config.mjs <project-ref> <url PWA> <url pannello> [--dry]
 // Serve SUPABASE_ACCESS_TOKEN (lo stesso della CLI).
@@ -30,6 +30,8 @@ export function authConfig(app, admin) {
     site_url: a,
     uri_allow_list: `${a}/**,${p}/**`,
     password_min_length: 10,
+    // D-77: i link di invito e di reset valgono 24 ore (lo dicono anche le email)
+    mailer_otp_exp: 86400,
     mailer_subjects_invite: SUBJECTS.invite,
     mailer_templates_invite_content: template('invite'),
     mailer_subjects_recovery: SUBJECTS.recovery,
