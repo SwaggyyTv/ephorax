@@ -30,7 +30,8 @@ describe('T-33 SOS nativo (D-69 S-4, S-7)', () => {
     expect(svc).toMatch(/stopForegroundService/);
     expect(svc).toContain("sos.service.title");
     const shell = read('apps/mobile/src/Shell.tsx');
-    expect(shell).toMatch(/hasOpenEntry \|\| cur\.data\?\.currentShiftId/);
+    expect(shell).toMatch(/openEntry \|\| cur\.data\?\.currentShiftId/);
+    expect(shell).toMatch(/hasOpenEntry \|\| hasQueuedPunchIn\(offline\.queued\)/); // T-17: anche l'inizio turno in coda
     expect(shell).toMatch(/syncSosService\(\{ onDuty, sosOpen: !!liveSos \}\)/);
     expect(read('apps/mobile/src/sos/service.ts')).toMatch(/syncSosService/); // PWA: nessun servizio (D-71)
   });
