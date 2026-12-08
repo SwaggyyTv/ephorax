@@ -2,9 +2,11 @@
 // A schermo spento Android manda i tasti del volume solo alla MediaSession "in riproduzione" (senza servizio di
 // accessibilità non c'è altro modo). Una sessione con volume remoto non va bene: da Android 13 riceve i tasti solo se ha
 // anche un instradamento media vero (cast), quindi la sessione è locale e i tasti cambiano il volume multimediale, che non
-// suona niente; la pressione si riconosce dal cambio (VOLUME_CHANGED_ACTION). Per sentire anche le pressioni a volume
-// massimo o minimo, a schermo spento il volume multimediale si porta a metà e ci si rimette dopo ogni pressione; alla
-// riaccensione dello schermo torna quello di prima. Se sta suonando musica di un'altra app i tasti restano suoi e il
+// suona niente; la pressione si riconosce dal cambio del volume, letto ogni 80 ms a schermo spento (l'avviso
+// VOLUME_CHANGED_ACTION da Android 14 arriva alle app in secondo piano con mezzo secondo di ritardo e solo l'ultimo
+// valore: con pressioni rapide su e giù se ne perdono). Per sentire anche le pressioni a volume massimo o minimo, a
+// schermo spento il volume multimediale si porta a metà e ci si rimette dopo ogni pressione; alla riaccensione dello
+// schermo torna quello di prima. Se sta suonando musica di un'altra app i tasti restano suoi e il
 // volume non si tocca. Con lo schermo acceso la sessione è spenta: i tasti fanno il loro solito lavoro.
 // Il processo resta vivo grazie al servizio SOS in primo piano (S-7). Il conteggio delle pressioni è nel JS
 // (src/sos/volumeCount.ts).
@@ -26,9 +28,7 @@ import androidx.core.os.bundleOf
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 
-private const val VOLUME_CHANGED = "android.media.VOLUME_CHANGED_ACTION"
-private const val EXTRA_STREAM = "android.media.EXTRA_VOLUME_STREAM_TYPE"
-private const val EXTRA_VALUE = "android.media.EXTRA_VOLUME_STREAM_VALUE"
+private const val POLL_MS = 80L // una pressione dura più di 80 ms: nessuna si perde
 
 class SosVolumeModule : Module() {
   private val main = Handler(Looper.getMainLooper())
@@ -37,6 +37,13 @@ class SosVolumeModule : Module() {
   private var audio: AudioManager? = null
   private var saved: Int? = null // volume multimediale da rimettere alla riaccensione dello schermo
   private var mid = 0
+  private var last = 0 // volume multimediale alla lettura precedente
+  private val poll = object : Runnable {
+    override fun run() {
+      check()
+      main.postDelayed(this, POLL_MS)
+    }
+  }
 
   override fun definition() = ModuleDefinition {
     Name("SosVolume")
@@ -63,16 +70,14 @@ class SosVolumeModule : Module() {
         when (i.action) {
           Intent.ACTION_SCREEN_OFF -> screenOff()
           Intent.ACTION_SCREEN_ON -> screenOn()
-          VOLUME_CHANGED -> volumeChanged(i)
         }
       }
     }
     val f = IntentFilter().apply {
       addAction(Intent.ACTION_SCREEN_OFF)
       addAction(Intent.ACTION_SCREEN_ON)
-      addAction(VOLUME_CHANGED)
     }
-    if (Build.VERSION.SDK_INT >= 33) ctx.registerReceiver(r, f, Context.RECEIVER_EXPORTED) else ctx.registerReceiver(r, f)
+    if (Build.VERSION.SDK_INT >= 33) ctx.registerReceiver(r, f, Context.RECEIVER_NOT_EXPORTED) else ctx.registerReceiver(r, f)
     receiver = r
     val power = ctx.getSystemService(Context.POWER_SERVICE) as PowerManager
     if (!power.isInteractive) screenOff()
@@ -81,12 +86,17 @@ class SosVolumeModule : Module() {
   private fun screenOff() {
     val am = audio ?: return
     session?.isActive = true
-    if (am.isMusicActive) return
-    if (saved == null) saved = am.getStreamVolume(AudioManager.STREAM_MUSIC)
-    am.setStreamVolume(AudioManager.STREAM_MUSIC, mid, 0)
+    if (!am.isMusicActive) {
+      if (saved == null) saved = am.getStreamVolume(AudioManager.STREAM_MUSIC)
+      am.setStreamVolume(AudioManager.STREAM_MUSIC, mid, 0)
+    }
+    last = am.getStreamVolume(AudioManager.STREAM_MUSIC)
+    main.removeCallbacks(poll)
+    main.postDelayed(poll, POLL_MS)
   }
 
   private fun screenOn() {
+    main.removeCallbacks(poll)
     session?.isActive = false
     restore()
   }
@@ -97,17 +107,20 @@ class SosVolumeModule : Module() {
     saved = null
   }
 
-  private fun volumeChanged(i: Intent) {
+  private fun check() {
     if (session?.isActive != true) return
-    if (i.getIntExtra(EXTRA_STREAM, -1) != AudioManager.STREAM_MUSIC) return
-    val value = i.getIntExtra(EXTRA_VALUE, -1)
-    if (value == mid) return // il nostro ritorno a metà
-    sendEvent("onPress", bundleOf("direction" to if (value > mid) 1 else -1))
     val am = audio ?: return
+    val value = am.getStreamVolume(AudioManager.STREAM_MUSIC)
+    if (value == last) return
+    val dir = if (value > last) 1 else -1
+    // più passi tra due letture (tasto tenuto premuto): una pressione per passo
+    repeat(Math.abs(value - last)) { sendEvent("onPress", bundleOf("direction" to dir)) }
     if (!am.isMusicActive) am.setStreamVolume(AudioManager.STREAM_MUSIC, mid, 0)
+    last = am.getStreamVolume(AudioManager.STREAM_MUSIC)
   }
 
   private fun stop() {
+    main.removeCallbacks(poll)
     val ctx = appContext.reactContext
     receiver?.let { r -> ctx?.let { runCatching { it.unregisterReceiver(r) } } }
     receiver = null

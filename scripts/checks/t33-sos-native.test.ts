@@ -81,13 +81,17 @@ describe('T-33 SOS nativo (D-69 S-4, S-7)', () => {
     expect(kt).toContain('setPlaybackToLocal');
     expect(kt).not.toContain('setPlaybackToRemote');
     expect(kt).toContain('PlaybackState.STATE_PLAYING');
-    expect(kt).toContain('android.media.VOLUME_CHANGED_ACTION');
+    // pressioni lette dal volume ogni 80 ms: VOLUME_CHANGED_ACTION da Android 14 arriva in ritardo e solo l'ultimo
+    expect(kt).not.toContain('VOLUME_CHANGED_ACTION"');
+    expect(kt).toContain('POLL_MS = 80L');
+    expect(kt).toMatch(/main\.postDelayed\(poll, POLL_MS\)/);
     expect(kt).toContain('sendEvent("onPress"');
     // schermo acceso: sessione spenta e volume di prima, i tasti fanno il loro solito lavoro
     expect(kt).toMatch(/Intent\.ACTION_SCREEN_ON -> screenOn\(\)/);
-    expect(kt).toMatch(/private fun screenOn\(\) \{\s*session\?\.isActive = false\s*restore\(\)/);
+    expect(kt).toMatch(/private fun screenOn\(\) \{\s*main\.removeCallbacks\(poll\)\s*session\?\.isActive = false\s*restore\(\)/);
     // musica di un'altra app: il volume non si tocca
-    expect(kt).toMatch(/if \(am\.isMusicActive\) return/);
+    expect(kt).toMatch(/if \(!am\.isMusicActive\) \{/);
+    expect(kt).toContain('RECEIVER_NOT_EXPORTED');
   });
 
   test('TC-444 [T-33] tasti del volume attivi nello Shell solo in turno, senza SOS aperto, e invio dalla coda', () => {
