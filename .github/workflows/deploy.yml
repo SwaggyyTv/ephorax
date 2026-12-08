@@ -65,7 +65,10 @@ jobs:
           pnpm exec supabase link --project-ref "$REF"
           pnpm exec supabase db push --remote --yes --password "$SB_DB_PASSWORD"
           # i prototipi di T-08 (t08-*) solo qui: niente JWT (la pagina di prova non ha sessione), chiavi VAPID di staging
-          for d in supabase/functions/*/; do n=$(basename "$d"); case "$n" in _*) ;; t08-*) pnpm exec supabase functions deploy "$n" --no-verify-jwt --yes;; *) pnpm exec supabase functions deploy "$n" --yes;; esac; done
+          # push, archive-expense-report e sos-live le chiama anche il database (pg_net) con il solo x-webhook-secret, senza JWT:
+          # niente controllo del JWT sul gateway (401 UNAUTHORIZED_NO_AUTH_HEADER, 08/12/2026); ognuna controlla da sé
+          # il segreto o chi chiama (requireAdmin, RPC con il JWT di chi chiama)
+          for d in supabase/functions/*/; do n=$(basename "$d"); case "$n" in _*) ;; t08-*|push|archive-expense-report|sos-live) pnpm exec supabase functions deploy "$n" --no-verify-jwt --yes;; *) pnpm exec supabase functions deploy "$n" --yes;; esac; done
           if [ -n "$VAPID_PUBLIC_KEY" ]; then pnpm exec supabase secrets set --yes VAPID_PUBLIC_KEY="$VAPID_PUBLIC_KEY" VAPID_PRIVATE_KEY="$VAPID_PRIVATE_KEY" T08_PROBE=on > /dev/null; fi
           # T-24: segreto del webhook notifications → push (D-29) e indirizzo della PWA per data.url (11); il database lo legge da Vault (PER-ANDREA)
           if [ -n "$PUSH_WEBHOOK_SECRET" ]; then pnpm exec supabase secrets set --yes PUSH_WEBHOOK_SECRET="$PUSH_WEBHOOK_SECRET" APP_URL="$APP_STAGING" VAPID_SUBJECT="mailto:noreply@k9pro.it" > /dev/null; fi
@@ -167,7 +170,10 @@ jobs:
           REF=$(node -e 'console.log(new URL(process.env.SB_URL).hostname.split(".")[0])')
           pnpm exec supabase link --project-ref "$REF"
           pnpm exec supabase db push --remote --yes --password "$SB_DB_PASSWORD"
-          for d in supabase/functions/*/; do n=$(basename "$d"); case "$n" in _*|t08-*) ;; *) pnpm exec supabase functions deploy "$n" --yes;; esac; done
+          # push, archive-expense-report e sos-live le chiama anche il database (pg_net) con il solo x-webhook-secret, senza JWT:
+          # niente controllo del JWT sul gateway (401 UNAUTHORIZED_NO_AUTH_HEADER, 08/12/2026); ognuna controlla da sé
+          # il segreto o chi chiama (requireAdmin, RPC con il JWT di chi chiama)
+          for d in supabase/functions/*/; do n=$(basename "$d"); case "$n" in _*|t08-*) ;; push|archive-expense-report|sos-live) pnpm exec supabase functions deploy "$n" --no-verify-jwt --yes;; *) pnpm exec supabase functions deploy "$n" --yes;; esac; done
           # T-24 (PER-ANDREA, notifiche push vere)
           if [ -n "$PUSH_WEBHOOK_SECRET" ]; then pnpm exec supabase secrets set --yes PUSH_WEBHOOK_SECRET="$PUSH_WEBHOOK_SECRET" APP_URL="$APP_PROD" VAPID_SUBJECT="mailto:noreply@k9pro.it" > /dev/null; fi
           if [ -n "$VAPID_PUBLIC_KEY" ]; then pnpm exec supabase secrets set --yes VAPID_PUBLIC_KEY="$VAPID_PUBLIC_KEY" VAPID_PRIVATE_KEY="$VAPID_PRIVATE_KEY" > /dev/null; fi

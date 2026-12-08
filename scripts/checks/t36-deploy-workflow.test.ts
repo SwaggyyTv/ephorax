@@ -48,4 +48,11 @@ describe('T-36 workflow di deploy', () => {
     expect(prod.length).toBeGreaterThan(0);
     for (const job of prod) expect(job).toMatch(/startsWith\(github\.ref,\s*'refs\/tags\/v'\)|refs\/tags\/v/);
   });
+
+  test('TC-418 [T-36] funzioni chiamate dal database (pg_net, solo x-webhook-secret) senza JWT sul gateway, in staging e produzione', () => {
+    // senza --no-verify-jwt il gateway risponde 401 UNAUTHORIZED_NO_AUTH_HEADER prima della funzione (08/12/2026)
+    const lines = wf().split('\n').filter((l) => /functions deploy/.test(l));
+    expect(lines).toHaveLength(2);
+    for (const l of lines) expect(l).toMatch(/push\|archive-expense-report\|sos-live\) pnpm exec supabase functions deploy "\$n" --no-verify-jwt/);
+  });
 });
