@@ -64,7 +64,11 @@ function Login({ blocked, badCredentials }: { blocked?: boolean; badCredentials?
   ) : null;
   return (
     <main className="auth">
-      <form className="auth-card" noValidate={expired} onSubmit={expired ? (e) => (e.preventDefault(), void askLink('new')) : submit}>
+      <form
+        className="auth-card"
+        noValidate={expired}
+        onSubmit={expired ? (e) => (e.preventDefault(), void askLink('new')) : submit}
+      >
         <Logo />
         {blocked ? (
           <p className="notice" role="alert">
@@ -130,22 +134,26 @@ function Login({ blocked, badCredentials }: { blocked?: boolean; badCredentials?
   );
 }
 
-/** Configurazione (con QR) o verifica del codice TOTP. Si conferma con Invio (D-31). */
+/** Configurazione (con QR) o verifica del codice TOTP: 6 caselle, parte da solo alla sesta cifra (D-31, D-80). */
 function Mfa({ enrollment }: { enrollment?: Enrollment }) {
   const { submitCode, signOut } = useAuth();
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [wrong, setWrong] = useState(false);
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    if (busy || code.trim().length !== 6) return;
+  const [focused, setFocused] = useState(false);
+  const send = async (value: string) => {
+    if (busy || value.length !== 6) return;
     setBusy(true);
-    const ok = await submitCode(code);
+    const ok = await submitCode(value);
     setBusy(false);
     if (!ok) {
       setWrong(true);
       setCode('');
     }
+  };
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    void send(code);
   };
   return (
     <main className="auth">
@@ -166,18 +174,38 @@ function Mfa({ enrollment }: { enrollment?: Enrollment }) {
         ) : null}
         <label className="field code">
           {t('mfa.prompt')}
-          <input
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={6}
-            value={code}
-            aria-invalid={wrong || undefined}
-            onChange={(e) => {
-              setWrong(false);
-              setCode(e.target.value.replace(/\D/g, ''));
-            }}
-            autoFocus
-          />
+          {/* un solo campo vero (incolla, completamento del codice, lettori di schermo) sopra 6 caselle disegnate */}
+          <span className="otp">
+            <input
+              className="otp-input"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              value={code}
+              disabled={busy}
+              aria-invalid={wrong || undefined}
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
+              onChange={(e) => {
+                const digits = e.target.value.replace(/\D/g, '').slice(0, 6);
+                setWrong(false);
+                setCode(digits);
+                if (digits.length === 6) void send(digits);
+              }}
+              autoFocus
+            />
+            <span className="otp-slots" aria-hidden="true" data-invalid={wrong || undefined}>
+              {Array.from({ length: 6 }, (_, i) => (
+                <span
+                  key={i}
+                  className="otp-slot"
+                  data-active={(focused && i === Math.min(code.length, 5)) || undefined}
+                >
+                  {code[i] ?? ''}
+                </span>
+              ))}
+            </span>
+          </span>
         </label>
         {enrollment ? null : <p className="notice">{t('mfa.lost')}</p>}
         <button className="btn btn-secondary" type="button" onClick={() => void signOut()}>

@@ -16,6 +16,13 @@ button { font: inherit; }
 .field input { height: 40px; border: 0; border-radius: var(--radius-field); background: var(--surface-2); color: var(--ink); padding: 0 12px; font: inherit; font-size: 15px; }
 .field input:focus { outline: 2px solid var(--link); outline-offset: 0; }
 .code input { letter-spacing: 4px; font-variant-numeric: tabular-nums; }
+/* D-80: codice a 6 cifre in 6 caselle; il campo vero è trasparente sopra le caselle */
+.otp { position: relative; display: block; }
+.field .otp-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; padding: 0; caret-color: transparent; z-index: 1; }
+.otp-slots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.otp-slot { height: 48px; border-radius: var(--radius-field); background: var(--surface-2); color: var(--ink); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.otp-slot[data-active] { outline: 2px solid var(--link); }
+.otp-slots[data-invalid] .otp-slot { outline: 2px solid var(--bad); }
 .notice { font-size: 13px; color: var(--muted); }
 .error { font-size: 13px; color: var(--bad); }
 .qr { align-self: center; width: 180px; height: 180px; background: var(--surface); }
