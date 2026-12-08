@@ -21,6 +21,8 @@ Nessuno di questi test entra nel gate finché l'accesso non c'è: girano solo in
 
 Staging è configurato e online (Supabase `ephorax-staging`, sottodominio Cloudflare `k9pro`). Per la produzione serve un altro progetto Supabase in un'altra organizzazione: BRNDStudio ha già 2 progetti, il massimo del piano Free.
 
+**Produzione, 08/12:** Andrea ha scelto di mettere in pausa il progetto `K9 Pro` (BRNDStudio; si riattiva entro un anno da Settings), perché il piano Free conta 2 progetti attivi per persona su tutte le organizzazioni. Creato `ephorax-prod` nell'organizzazione Free `K9pro`, regione eu-central-1 (D-41), vuoto. Password del DB, chiave anon, chiavi VAPID e segreto del webhook di produzione sono generati e stanno solo in `%USERPROFILE%\.ephorax-secrets` sul PC di Andrea. Il token d'accesso Supabase locale (30 giorni, organizzazioni BRNDStudio e K9pro) sta nello stesso posto. Cloudflare Realtime è attivo (app SFU `ephorax-sos`, 1.000 GB al mese gratis, poi 0,05 $/GB) con App ID e token nella stessa cartella, per S-9.
+
 Il workflow `deploy.yml` è pronto: a ogni merge su `main` pubblica migrazioni, pannello e PWA su **staging** e prova TC-273. Finché i secret mancano si salta da solo con un avviso. La produzione parte solo con un tag `v*`, che creo solo dopo il tuo sì.
 
 Ogni secret si salva in GitHub: repository **SwaggyyTv/ephorax** → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**. Nome esattamente come scritto qui, valore incollato lì (mai in chat).
