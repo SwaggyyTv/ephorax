@@ -86,12 +86,15 @@ jobs:
       - if: steps.need.outputs.db == 'true' && hashFiles('supabase/scripts/restore-check.sh') != ''
         run: bash supabase/scripts/restore-check.sh
 
-  maestro:
-    # PIANO.md, CI: l'emulatore consuma molti minuti; solo su main e a mano. In parallelo al gate (non dopo):
-    # la run dura quanto il job più lungo invece della somma (01/12/2026, richiesta di Andrea: meno tempo morto)
+  apk:
+    # PIANO.md, CI: emulatore solo su main e a mano, in parallelo al gate. Dal 08/12/2026 (repo pubblico, minuti gratis)
+    # l'APK di test si costruisce una volta qui e i flussi Maestro girano divisi su 3 job: ~15 minuti invece di ~32.
+    # Se il repo torna privato: un solo job (matrix shard: [1], MAESTRO_SHARD 1/1).
     if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 40
+    outputs:
+      maestro: ${{ steps.need.outputs.maestro }}
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v5
@@ -100,27 +103,14 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - id: need
         run: echo "maestro=$(node -e "import('./scripts/needs.mjs').then(m=>console.log(m.needs('gate','maestro')))")" >> $GITHUB_OUTPUT
-      # spazio per l'emulatore (l'AVD chiede ~4-7 GB): via i toolchain non usati del runner
-      - if: steps.need.outputs.maestro == 'true'
-        run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift /usr/local/share/powershell
-          df -h /
-      - if: steps.need.outputs.maestro == 'true'
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-          curl -fsSL "https://get.maestro.mobile.dev" | bash
-          echo "$HOME/.maestro/bin" >> $GITHUB_PATH
-      - if: steps.need.outputs.maestro == 'true'
-        run: pnpm exec supabase start -x studio,imgproxy,vector,logflare && pnpm db:test-mode && { [ ! -f supabase/scripts/seed-passwords.mjs ] || pnpm db:seed-passwords; } && node scripts/db-fast-reset.mjs --snapshot
-      # APK già costruito con gli stessi sorgenti dell'app: si riusa (la build costa ~19 minuti). Le modifiche solo a
+      # APK già costruito con gli stessi sorgenti dell'app: si riusa (la build costa ~8-19 minuti). Le modifiche solo a
       # test, SQL o pannello non lo ricostruiscono; la chiave cambia con codice, pacchetti, configurazione e script.
       - if: steps.need.outputs.maestro == 'true'
         id: apk
         uses: actions/cache@v4
         with:
           path: apps/mobile/android/app/build/outputs/apk/release/app-release.apk
-          key: apk-e2e-${{ hashFiles('apps/mobile/app/**', 'apps/mobile/src/**', 'apps/mobile/assets/**', 'apps/mobile/plugins/**', 'apps/mobile/app.json', 'apps/mobile/package.json', 'apps/mobile/scripts/android-e2e.sh', 'packages/shared/**', 'packages/tokens/**', 'pnpm-lock.yaml') }}
+          key: apk-e2e-${{ hashFiles('apps/mobile/app/**', 'apps/mobile/src/**', 'apps/mobile/assets/**', 'apps/mobile/plugins/**', 'apps/mobile/modules/**', 'apps/mobile/app.json', 'apps/mobile/package.json', 'apps/mobile/scripts/android-e2e.sh', 'packages/shared/**', 'packages/tokens/**', 'pnpm-lock.yaml') }}
       # cache di Gradle (dipendenze e build) per quando l'APK va ricostruito
       - if: steps.need.outputs.maestro == 'true' && steps.apk.outputs.cache-hit != 'true'
         uses: actions/cache@v4
@@ -130,11 +120,42 @@ jobs:
             ~/.gradle/wrapper
           key: gradle-${{ hashFiles('pnpm-lock.yaml', 'apps/mobile/app.json') }}
           restore-keys: gradle-
-      # APK prima dell'emulatore: build ed emulatore insieme saturano il runner
       - if: steps.need.outputs.maestro == 'true' && steps.apk.outputs.cache-hit != 'true'
         run: pnpm --filter @ephorax/mobile android:e2e:build
       - if: steps.need.outputs.maestro == 'true'
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: actions/upload-artifact@v5
+        with: { name: apk-e2e, path: apps/mobile/android/app/build/outputs/apk/release/app-release.apk, retention-days: 1 }
+
+  maestro:
+    needs: apk
+    if: needs.apk.outputs.maestro == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      # spazio per l'emulatore (l'AVD chiede ~4-7 GB): via i toolchain non usati del runner
+      - run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift /usr/local/share/powershell
+          df -h /
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> $GITHUB_PATH
+      - run: pnpm exec supabase start -x studio,imgproxy,vector,logflare && pnpm db:test-mode && { [ ! -f supabase/scripts/seed-passwords.mjs ] || pnpm db:seed-passwords; } && node scripts/db-fast-reset.mjs --snapshot
+      - uses: actions/download-artifact@v5
+        with: { name: apk-e2e, path: apps/mobile/android/app/build/outputs/apk/release }
+      - uses: reactivecircus/android-emulator-runner@v2
+        env:
+          MAESTRO_SHARD: ${{ matrix.shard }}/3
         with:
           api-level: 34
           arch: x86_64
@@ -143,20 +164,19 @@ jobs:
           disk-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics
           script: pnpm --filter @ephorax/mobile android:e2e:install && { node scripts/test-gate.mjs --layer maestro || bash scripts/maestro-diag.sh; }
-      - if: failure() && steps.need.outputs.maestro == 'true'
+      - if: failure()
         run: |
           find .maestro-out -name 'maestro.log' -exec tail -n 120 {} + || true
           find .maestro-out -name 'commands-*.json' -exec sh -c 'echo "== $1"; node -e "const c=require(process.argv[1]);for(const x of c){const s=x.metadata?.status;if(s!==\"COMPLETED\")console.log(s, JSON.stringify(x.command).slice(0,200), x.metadata?.error?.message??\"\")}" "$1"' _ {} \; || true
       # i nomi dei flussi contengono ':' e altri caratteri che upload-artifact rifiuta: si sostituiscono con '_'
-      - if: failure() && steps.need.outputs.maestro == 'true'
+      - if: failure()
         run: |
           find .maestro-out -depth -name '*[:<>|*?"]*' | while IFS= read -r p; do
             mv "$p" "$(dirname "$p")/$(basename "$p" | tr ':<>|*?"' '_______')"
           done || true
-      - if: failure() && steps.need.outputs.maestro == 'true'
+      - if: failure()
         uses: actions/upload-artifact@v5
-        with: { name: maestro-out, path: .maestro-out, retention-days: 3, include-hidden-files: true }
-
+        with: { name: 'maestro-out-${{ matrix.shard }}', path: .maestro-out, retention-days: 3, include-hidden-files: true }
   all:
     # solo a mano con all=true: tutti i ticket sono nel codice e a ogni push su main costava 40 minuti (07/12/2026)
     if: inputs.all

@@ -116,8 +116,13 @@ export function run(mode) {
       // Maestro gira sulla cartella dei flussi (così _lib/, con scontrino.jpg per addMedia, fa parte del workspace;
       // con un elenco di file il workspace sono solo quei file). Quali flussi: una config temporanea con `flows`.
       const dir = 'apps/mobile/e2e/maestro';
+      // MAESTRO_SHARD=i/n (CI): solo un flusso ogni n, partendo dall'i-esimo; n job in parallelo invece di uno
+      // (08/12/2026, repo pubblico: minuti di Actions gratis)
+      const [si, sn] = (process.env.MAESTRO_SHARD ?? '1/1').split('/').map(Number);
+      const flows = [...present].sort().filter((_, i) => i % sn === si - 1);
+      console.log(`maestro: ${flows.length} flussi su ${present.length} (parte ${si}/${sn})`);
       mkdirSync('.maestro-run', { recursive: true });
-      writeFileSync('.maestro-run/config.yaml', `flows:\n${present.map((f) => `  - "${f.slice(dir.length + 1)}"`).join('\n')}\n`);
+      writeFileSync('.maestro-run/config.yaml', `flows:\n${flows.map((f) => `  - "${f.slice(dir.length + 1)}"`).join('\n')}\n`);
       sh('maestro', ['test', '--debug-output', '.maestro-out', '--config', '.maestro-run/config.yaml', dir]);
       ctl.kill();
     }
