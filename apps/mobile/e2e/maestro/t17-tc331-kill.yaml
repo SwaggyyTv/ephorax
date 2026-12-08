@@ -16,7 +16,11 @@ tags: [T-17]
 # killApp non basta più: il servizio in primo piano "SOS pronto" (S-7) tiene vivo il processo; stopApp lo chiude del tutto
 - stopApp
 - launchApp: { stopApp: false }
-- tapOn: { id: "tab-timbra", optional: true }
+# a freddo e senza rete le schede arrivano dopo qualche secondo; l'app si apre su Turni perché l'inizio turno è solo in coda
+- extendedWaitUntil:
+    visible: { id: "tab-timbra" }
+    timeout: 30000
+- tapOn: { id: "tab-timbra" }
 - assertVisible: { id: "queue-badge", text: "In coda: 2 azioni.*" }
 - setAirplaneMode: disabled
 # attesa: l'emulatore si ricollega in qualche secondo; i primi tentativi falliti seguono il backoff di 12 (5 s, 15 s, …)
