@@ -33,8 +33,10 @@ describe('D-76 D-77 configurazione di Supabase Auth', () => {
     expect(wf.match(/node scripts\/auth-config\.mjs "\$REF"/g)).toHaveLength(2);
     expect(wf.match(/secrets set --yes NEXT_PUBLIC_APP_URL=/g)).toHaveLength(2);
   });
-  test('invite-user torna con ?link=invite', () => {
-    const src = readFileSync(new URL('../../supabase/functions/invite-user/index.ts', import.meta.url), 'utf8');
-    expect(src).toContain('/?link=invite');
+  test('invite-user e request-link tornano con ?link= (D-77, D-78)', () => {
+    const shared = readFileSync(new URL('../../supabase/functions/_shared/admin.ts', import.meta.url), 'utf8');
+    expect(shared).toContain('/?link=${kind}');
+    const invite = readFileSync(new URL('../../supabase/functions/invite-user/index.ts', import.meta.url), 'utf8');
+    expect(invite).toContain("linkRedirect(role, 'invite')");
   });
 });

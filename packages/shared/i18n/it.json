@@ -322,8 +322,9 @@
       "submit": "Salva e accedi",
       "short": "La password deve avere almeno 10 caratteri.",
       "mismatch": "Le due password non sono uguali.",
-      "expiredInvite": "Il link è scaduto. Chiedi un nuovo invito all'amministratore.",
-      "expiredRecovery": "Il link è scaduto. Chiedi un nuovo link da Password dimenticata?"
+      "expired": "Il link è scaduto. Scrivi la tua email e tocca Mandami un nuovo link.",
+      "newLink": "Mandami un nuovo link",
+      "newLinkSent": "Se l'email è di un utente Ephorax, ti arriva un nuovo link entro qualche minuto."
     }
   },
   "mfa": {

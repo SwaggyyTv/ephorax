@@ -48,12 +48,22 @@ test('D-77 invito admin: Scegli la password (minimo 10, uguali), poi la verifica
   await other.close();
 });
 
-test('D-77 link scaduto: avviso sulla pagina di accesso, diverso per invito e reset', async ({ page }) => {
+test('D-77 D-78 link scaduto: avviso, poi Mandami un nuovo link → arriva un nuovo invito', async ({ page }) => {
+  await inviteLink(); // utente invitato e mai entrato (generate_link non manda email)
+  const mail = (stack().INBUCKET_URL ?? stack().MAILPIT_URL ?? 'http://127.0.0.1:54324').replace(/\/$/, '');
+  const count = async () =>
+    ((await (await fetch(`${mail}/api/v1/search?query=${encodeURIComponent('to:' + EMAIL)}`)).json()) as { messages: unknown[] }).messages.length;
+  const before = await count();
   const err = '#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired';
   await page.goto(`/?link=invite${err}`);
-  await expect(page.getByText(t("Il link è scaduto. Chiedi un nuovo invito all'amministratore."))).toBeVisible();
-  await expect(page.getByRole('button', { name: t('Accedi') })).toBeVisible();
+  await expect(page.getByText(t('Il link è scaduto. Scrivi la tua email e tocca Mandami un nuovo link.'))).toBeVisible();
+  await page.getByLabel(t('Email')).fill(EMAIL);
+  await page.getByRole('button', { name: t('Mandami un nuovo link') }).click();
+  await expect(page.getByText(t("Se l'email è di un utente Ephorax, ti arriva un nuovo link entro qualche minuto."))).toBeVisible({ timeout: 20_000 }); // prima chiamata: la funzione parte a freddo
+  await expect.poll(count, { timeout: 15_000 }).toBe(before + 1);
+  // fuori dal link scaduto il tasto non c'è
   await page.goto('about:blank');
-  await page.goto(`/?link=recovery${err}`);
-  await expect(page.getByText(t('Il link è scaduto. Chiedi un nuovo link da Password dimenticata?'))).toBeVisible();
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: t('Accedi') })).toBeVisible();
+  await expect(page.getByRole('button', { name: t('Mandami un nuovo link') })).toHaveCount(0);
 });

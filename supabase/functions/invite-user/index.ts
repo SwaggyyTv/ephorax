@@ -2,17 +2,12 @@
 // Crea l'utente con inviteUserByEmail (l'email parte dall'SMTP personalizzato, D-27), poi il profilo (con email) e,
 // se K9, la certificazione k9, in quest'ordine. Se il profilo fallisce cancella l'utente Auth: niente utenti orfani.
 // Con { email, resend: true } reinvia l'invito. Registro `user.created`.
-import { AppError, audit, handle, ok, requireAdmin, serviceClient } from '../_shared/admin.ts';
+import { AppError, audit, handle, linkRedirect, ok, requireAdmin, serviceClient } from '../_shared/admin.ts';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ROLES = ['operator', 'admin']; // enum system_role (04; niente planner, D-08). Il TL è per turno, non un ruolo
 
-function redirectFor(role: string): string | undefined {
-  // gli operatori entrano dal telefono (PWA), gli admin dal pannello (09)
-  const url = role === 'admin' ? Deno.env.get('NEXT_PUBLIC_ADMIN_URL') : Deno.env.get('NEXT_PUBLIC_APP_URL');
-  // D-77: ?link=invite fa aprire "Scegli la password" (e dice che era un invito se il link è scaduto)
-  return url ? `${url.replace(/\/+$/, '')}/?link=invite` : undefined;
-}
+const redirectFor = (role: string) => linkRedirect(role, 'invite');
 
 Deno.serve(
   handle(async (req, body) => {

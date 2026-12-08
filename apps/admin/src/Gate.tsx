@@ -29,6 +29,15 @@ function Login({ blocked, badCredentials }: { blocked?: boolean; badCredentials?
     await signIn(email, password);
     setBusy(false);
   };
+  // D-78: dal link scaduto si chiede da soli un link nuovo; la risposta è sempre la stessa
+  const [linkSent, setLinkSent] = useState(false);
+  const newLink = async () => {
+    if (busy || !email.trim()) return;
+    setBusy(true);
+    await supabase().functions.invoke('request-link', { body: { email: email.trim() } }).catch(() => undefined);
+    setBusy(false);
+    setLinkSent(true);
+  };
   const forgot = async () => {
     if (email.trim())
       await supabase().auth.resetPasswordForEmail(email.trim(), { redirectTo: authRedirect(window.location.origin, 'recovery') });
@@ -44,13 +53,21 @@ function Login({ blocked, badCredentials }: { blocked?: boolean; badCredentials?
         ) : null}
         {passwordLink.expired ? (
           <p className="error" role="alert">
-            {t(passwordLink.kind === 'recovery' ? 'login.setPassword.expiredRecovery' : 'login.setPassword.expiredInvite')}
+            {t('login.setPassword.expired')}
           </p>
         ) : null}
         <label className="field">
           {t('login.email')}
           <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </label>
+        {passwordLink.expired ? (
+          <>
+            <button className="btn btn-secondary" type="button" onClick={newLink} disabled={busy}>
+              {t('login.setPassword.newLink')}
+            </button>
+            {linkSent ? <p className="notice">{t('login.setPassword.newLinkSent')}</p> : null}
+          </>
+        ) : null}
         <label className="field">
           {t('login.password')}
           <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />

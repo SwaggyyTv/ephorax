@@ -25,6 +25,15 @@ export function Login() {
     if (r.error === 'badCredentials') setError(t('login.badCredentials'));
     else if (r.error) setError(t('common.loadError'));
   };
+  // D-78: dal link scaduto si chiede da soli un link nuovo; la risposta è sempre la stessa
+  const [linkSent, setLinkSent] = useState(false);
+  const newLink = async () => {
+    if (busy || !email.trim()) return;
+    setBusy(true);
+    await supabase.functions.invoke('request-link', { body: { email: email.trim() } }).catch(() => undefined);
+    setBusy(false);
+    setLinkSent(true);
+  };
   const forgot = async () => {
     if (email.trim()) await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: recoveryRedirect() });
   };
@@ -49,11 +58,7 @@ export function Login() {
         <T v="title">{t('common.appName')}</T>
       </View>
       {notice ? <T muted>{t('login.inactive', { days: notice.days })}</T> : null}
-      {passwordLink.expired ? (
-        <T color={c.bad}>
-          {t(passwordLink.kind === 'recovery' ? 'login.setPassword.expiredRecovery' : 'login.setPassword.expiredInvite')}
-        </T>
-      ) : null}
+      {passwordLink.expired ? <T color={c.bad}>{t('login.setPassword.expired')}</T> : null}
       <Field
         label={t('login.email')}
         value={email}
@@ -63,6 +68,12 @@ export function Login() {
         keyboardType="email-address"
         inputMode="email"
       />
+      {passwordLink.expired ? (
+        <>
+          <Button label={t('login.setPassword.newLink')} onPress={newLink} disabled={busy} />
+          {linkSent ? <T muted>{t('login.setPassword.newLinkSent')}</T> : null}
+        </>
+      ) : null}
       <Field
         label={t('login.password')}
         value={password}

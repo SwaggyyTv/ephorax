@@ -48,9 +48,12 @@ test('D-77 invito operatore: Scegli la password, poi l app; la password vale per
   await other.close();
 });
 
-test('D-77 link scaduto: avviso sulla pagina di accesso', async ({ page }) => {
+test('D-77 D-78 link scaduto: avviso e Mandami un nuovo link', async ({ page }) => {
   const err = '#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired';
   await page.goto(`/?link=recovery${err}`);
   await page.getByRole('button', { name: t('Continua nel browser') }).click();
-  await expect(page.getByText(t('Il link è scaduto. Chiedi un nuovo link da Password dimenticata?'))).toBeVisible();
+  await expect(page.getByText(t('Il link è scaduto. Scrivi la tua email e tocca Mandami un nuovo link.'))).toBeVisible();
+  await page.getByLabel(t('Email')).fill('nessuno@example.test');
+  await page.getByRole('button', { name: t('Mandami un nuovo link') }).click();
+  await expect(page.getByText(t("Se l'email è di un utente Ephorax, ti arriva un nuovo link entro qualche minuto."))).toBeVisible({ timeout: 20_000 }); // prima chiamata: la funzione parte a freddo
 });

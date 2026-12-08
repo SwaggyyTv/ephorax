@@ -99,3 +99,12 @@ export function handle(fn: (req: Request, body: Record<string, unknown>) => Prom
     }
   };
 }
+
+/**
+ * D-77: indirizzo di ritorno dei link di invito e di reset. Operatori alla PWA, admin al pannello (09); ?link= fa aprire
+ * "Scegli la password" e dice di che tipo era il link se è scaduto.
+ */
+export function linkRedirect(role: string, kind: 'invite' | 'recovery'): string | undefined {
+  const url = role === 'admin' ? Deno.env.get('NEXT_PUBLIC_ADMIN_URL') : Deno.env.get('NEXT_PUBLIC_APP_URL');
+  return url ? `${url.replace(/\/+$/, '')}/?link=${kind}` : undefined;
+}
