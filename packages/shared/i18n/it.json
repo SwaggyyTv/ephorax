@@ -328,7 +328,8 @@
       "mismatch": "Le due password non sono uguali.",
       "expired": "Il link è scaduto. Scrivi la tua email e tocca Mandami un nuovo link.",
       "newLink": "Mandami un nuovo link",
-      "newLinkSent": "Se l'email è di un utente Ephorax, ti arriva un nuovo link entro qualche minuto."
+      "newLinkSent": "Se l'email è di un utente Ephorax, ti arriva un nuovo link entro qualche minuto.",
+      "same": "La nuova password deve essere diversa da quella di prima."
     }
   },
   "mfa": {

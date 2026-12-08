@@ -35,6 +35,8 @@ function Root() {
   // D-77: dal link di invito o di reset si sceglie la password prima di tutto (anche prima di M-00 nel browser)
   if (passwordLink.kind && !passwordLink.expired && phase !== 'signedOut') {
     if (phase === 'loading') return <View style={{ flex: 1, backgroundColor: c.bg }} />;
+    // con la verifica in due passaggi attiva la password si cambia solo dopo il codice (aal2)
+    if (mfaPrompt) return <Mfa />;
     return <SetPassword kind={passwordLink.kind} />;
   }
   if (!continued) return <Install onContinue={() => setContinued(true)} />;

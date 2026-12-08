@@ -152,7 +152,7 @@ function SetPassword({ kind }: { kind: AuthLinkKind }) {
     setError(null);
     const { error: err } = await supabase().auth.updateUser({ password: pw });
     setBusy(false);
-    if (err) return setError(t('common.loadError'));
+    if (err) return setError(t(err.code === 'same_password' ? 'login.setPassword.same' : 'common.loadError'));
     passwordSet();
   };
   return (
@@ -184,10 +184,12 @@ function SetPassword({ kind }: { kind: AuthLinkKind }) {
 function Door({ children }: { children: ReactNode }) {
   const { phase, passwordLink } = useAuth();
   if (phase.kind === 'loading') return <main className="auth" aria-busy="true" />;
+  // D-77: con la verifica in due passaggi già attiva Supabase cambia la password solo dopo il codice (aal2): prima il
+  // codice, poi "Scegli la nuova password". Al primo invito (nessun fattore) la password viene prima dell'attivazione.
+  if (phase.kind === 'verify') return <Mfa />;
   if (passwordLink.kind && !passwordLink.expired && phase.kind !== 'signedOut') return <SetPassword kind={passwordLink.kind} />;
   if (phase.kind === 'signedOut') return <Login blocked={phase.blocked} badCredentials={phase.badCredentials} />;
   if (phase.kind === 'enroll') return <Mfa enrollment={phase.enrollment} />;
-  if (phase.kind === 'verify') return <Mfa />;
   return (
     <Shell profile={phase.profile} testId={TID.sidebar}>
       {children}

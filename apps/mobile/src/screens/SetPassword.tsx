@@ -24,7 +24,7 @@ export function SetPassword({ kind }: { kind: AuthLinkKind }) {
     setError(null);
     const { error: e } = await supabase.auth.updateUser({ password: pw });
     setBusy(false);
-    if (e) return setError(t('common.loadError'));
+    if (e) return setError(t(e.code === 'same_password' ? 'login.setPassword.same' : 'common.loadError'));
     passwordSet();
   };
 
