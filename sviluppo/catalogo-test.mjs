@@ -644,7 +644,7 @@ export const tests = [
   { id: 'TC-446', tipo: 'e2e-mobile', t: 'T-33', file: MA + 't33-tc446-volume-acceso.yaml', fonte: 'D-69, D-74', titolo: 'tasti del volume a schermo acceso: prima la conferma',
     d: 'Davide in turno su s3 (APK), Ephorax davanti', q: '4 pressioni del volume, Annulla; dopo 10 s altre 4 pressioni, Invia SOS', a: 'si apre "Stai attivando SOS"; con Annulla niente SOS; con Invia SOS la card mostra "Il tuo SOS è attivo." (D-74, Andrea 08/12)' },
   { id: 'TC-447', tipo: 'e2e-mobile', t: 'T-33', file: MA + 't33-tc447-volume-insiste.yaml', fonte: 'D-69, D-74', titolo: 'schermata di conferma aperta e i tasti continuano',
-    d: 'Davide in turno su s3 (APK), Ephorax davanti', q: '4 pressioni del volume; con "Stai attivando SOS" aperta, altre 4 pressioni entro 5 s senza toccare lo schermo', a: 'la schermata si chiude e l'SOS parte: la card mostra "Il tuo SOS è attivo." (D-74, Andrea 08/12)' },
+    d: 'Davide in turno su s3 (APK), Ephorax davanti', q: '4 pressioni del volume; con "Stai attivando SOS" aperta, altre 4 pressioni entro 5 s senza toccare lo schermo', a: 'la schermata si chiude e l\'SOS parte: la card mostra "Il tuo SOS è attivo." (D-74, Andrea 08/12)' },
 
   // ---------------- T-34 Rifiniture ----------------
   { id: 'TC-413', tipo: 'pwa', t: 'T-34', file: PW + 't34-a11y.spec.ts', fonte: '10 Accessibilità, 13 Prima del rilascio', titolo: 'accessibilità automatica',

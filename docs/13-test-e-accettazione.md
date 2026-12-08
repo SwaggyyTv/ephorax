@@ -535,6 +535,7 @@ Casi scritti nella Parte B per coprire ciò che i documenti chiedono e i casi so
 | TC-444 | contatore delle pressioni; sorgenti dell'APK (modulo sos-volume, Shell) | 4 pressioni entro 3 s; 3 pressioni; pressioni distanziate; pressioni subito dopo un invio | SOS alla quarta pressione entro 3 s, niente con 3 o distanziate, 10 s di pausa dopo un invio; MediaSession locale attiva a schermo spento o con Ephorax davanti (il volume multimediale torna com'era quando si spegne), dentro un'altra app a schermo acceso i tasti fanno il loro solito lavoro; a schermo acceso prima "Stai attivando SOS"; attivo solo in turno e senza SOS aperto; invio send_sos dalla coda con la posizione |
 | TC-445 | Davide in turno su s3 (APK) | schermo spento, 4 pressioni: volume su, giù, su, giù; schermo riacceso | l'SOS parte senza toccare lo schermo: la card mostra "Il tuo SOS è attivo." (D-74) |
 | TC-446 | Davide in turno su s3 (APK), Ephorax davanti | 4 pressioni del volume, Annulla; dopo 10 s altre 4 pressioni, Invia SOS | si apre "Stai attivando SOS"; con Annulla niente SOS; con Invia SOS la card mostra "Il tuo SOS è attivo." (D-74, Andrea 08/12) |
+| TC-447 | Davide in turno su s3 (APK), Ephorax davanti | 4 pressioni del volume; con "Stai attivando SOS" aperta, altre 4 pressioni entro 5 s senza toccare lo schermo | la schermata si chiude e l'SOS parte: la card mostra "Il tuo SOS è attivo." (D-74, Andrea 08/12) |
 
 ### T-34
 
