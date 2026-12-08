@@ -32,7 +32,7 @@
 - Controllare il risultato dei job (`gh run view --json jobs`), non l'uscita di `gh run watch`.
 
 ## Prossimo passo
-(07/12) Tutti i ticket sono in main; D-40…D-67 confermate o decise da Andrea il 04/12. D-23 e D-33…D-39 confermate il 07/12: nessuna decisione aperta. CI ancora ferma per la fatturazione (anche i backup del 05/12 e 06/12 falliti in 5 s): serve Andrea. Intanto si lavora con i test locali (DB, e2e, unit, lint, typecheck); restano fermi Maestro, deploy e backup. CI più parca dal 07/12: niente CI per soli docs/sviluppo/md, test:all solo a mano, prova di avvio dell'APK prima di Maestro. sos-s4-s7 in main dopo Maestro verde in locale (07/12). Prossimo: collegare la posizione dal vivo di S-8 al servizio di S-7 (app chiusa), poi S-2b; S-9 aspetta l'accesso a Cloudflare Realtime. Resta T-36 con Andrea (produzione, EAS/Firebase, tag v1.0.0) e la lista manuale di T-34.
+(08/12) Tutti i ticket in main; nessuna decisione aperta (D-72, D-73, D-74 confermate da Andrea il 07-08/12). SOS fatto in main: S-1, S-2a, S-4, S-5, S-6, S-7, S-8 (anche in secondo piano), tasti del volume (schermo spento e acceso, TC-444…TC-447). Bloccati: S-2b (squillo con Accetta/Rifiuta ad app chiusa: serve Firebase, PER-ANDREA D), S-9 (diretta audio/video: serve Cloudflare Realtime), CI (fatturazione di GitHub Actions o reset di gennaio), T-36 produzione/EAS/tag con Andrea, lista manuale di T-34 sui telefoni veri. Si lavora con i test locali e l'emulatore.
 
 ## Ambiente (provato il 2026-11-27, PC Windows 11 di Andrea, F:\Ephorax)
 | Cosa | Esito |
