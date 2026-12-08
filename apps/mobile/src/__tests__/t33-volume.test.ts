@@ -1,6 +1,6 @@
 // TC-444 [T-33] D-69 tasti del volume: 4 pressioni entro 3 s mandano l'SOS (D-74).
 import { describe, expect, test } from 'vitest';
-import { COOLDOWN_MS, pressCounter, WINDOW_MS } from '../sos/volumeCount';
+import { CONFIRM_WINDOW_MS, COOLDOWN_MS, pressCounter, PRESSES_SCREEN_ON, WINDOW_MS } from '../sos/volumeCount';
 
 const run = (times: number[]) => {
   const c = pressCounter();
@@ -28,5 +28,24 @@ describe('T-33 SOS dai tasti del volume (D-69, D-74)', () => {
     expect([400, 500, 600, 700].map((t) => c(t))).toEqual([false, false, false, false]);
     const after = 300 + COOLDOWN_MS;
     expect([after, after + 100, after + 200, after + 300].map((t) => c(t))).toEqual([false, false, false, true]);
+  });
+});
+
+describe('TC-444 [T-33] "Stai attivando SOS" aperta e i tasti continuano (D-74, Andrea 08/12)', () => {
+  test('altre 4 pressioni entro 5 s mandano comunque, senza pausa', () => {
+    const c = pressCounter(CONFIRM_WINDOW_MS, 0);
+    expect([0, 1_500, 3_000].map((t) => c(t))).toEqual([false, false, false]);
+    expect(c(4_500)).toBe(true);
+  });
+  test('pressioni sparse con la schermata aperta: niente', () => {
+    const c = pressCounter(CONFIRM_WINDOW_MS, 0);
+    expect([0, 2_000, 4_000, 6_000, 8_000].some((t) => c(t))).toBe(false);
+  });
+});
+
+describe('TC-444 [T-33] schermo acceso: la prima pressione apre solo il pannello del volume', () => {
+  test('3 cambi di volume entro 3 s (= 4 pressioni) aprono la conferma', () => {
+    const c = pressCounter(WINDOW_MS, COOLDOWN_MS, PRESSES_SCREEN_ON);
+    expect([0, 500, 1_000].map((t) => c(t))).toEqual([false, false, true]);
   });
 });

@@ -73,7 +73,7 @@ describe('T-33 SOS nativo (D-69 S-4, S-7)', () => {
     expect(app.expo.android.blockedPermissions).toContain('android.permission.ACCESS_BACKGROUND_LOCATION');
   });
 
-  test('TC-444 [T-33] tasti del volume: modulo nativo locale con MediaSession locale attiva solo a schermo spento', () => {
+  test('TC-444 [T-33] tasti del volume: modulo nativo locale con MediaSession locale attiva a schermo spento o con Ephorax davanti', () => {
     const cfg = JSON.parse(read('apps/mobile/modules/sos-volume/expo-module.config.json')) as { platforms: string[] };
     expect(cfg.platforms).toEqual(['android']);
     const kt = read('apps/mobile/modules/sos-volume/android/src/main/java/it/k9pro/ephorax/sosvolume/SosVolumeModule.kt');
@@ -81,19 +81,34 @@ describe('T-33 SOS nativo (D-69 S-4, S-7)', () => {
     expect(kt).toContain('setPlaybackToLocal');
     expect(kt).not.toContain('setPlaybackToRemote');
     expect(kt).toContain('PlaybackState.STATE_PLAYING');
-    expect(kt).toContain('android.media.VOLUME_CHANGED_ACTION');
-    expect(kt).toContain('sendEvent("onPress"');
-    // schermo acceso: sessione spenta e volume di prima, i tasti fanno il loro solito lavoro
-    expect(kt).toMatch(/Intent\.ACTION_SCREEN_ON -> screenOn\(\)/);
-    expect(kt).toMatch(/private fun screenOn\(\) \{\s*session\?\.isActive = false\s*restore\(\)/);
+    // pressioni lette dal volume ogni 80 ms: VOLUME_CHANGED_ACTION da Android 14 arriva in ritardo e solo l'ultimo
+    expect(kt).not.toContain('VOLUME_CHANGED_ACTION"');
+    expect(kt).toContain('POLL_MS = 80L');
+    expect(kt).toMatch(/main\.postDelayed\(poll, POLL_MS\)/);
+    expect(kt).toMatch(/sendEvent\("onPress", bundleOf\("direction" to dir, "screenOn" to interactive\)\)/);
+    // sessione attiva a schermo spento o con Ephorax davanti; dentro un'altra app i tasti fanno il loro solito lavoro
+    expect(kt).toMatch(/val want = !interactive \|\| foreground/);
+    expect(kt).toContain('OnActivityEntersBackground { main.post { foreground = false; update() } }');
+    expect(kt).toMatch(/private fun deactivate\(\) \{\s*main\.removeCallbacks\(poll\)\s*session\?\.isActive = false\s*restore\(\)/);
     // musica di un'altra app: il volume non si tocca
-    expect(kt).toMatch(/if \(am\.isMusicActive\) return/);
+    expect(kt).toMatch(/if \(!am\.isMusicActive\) \{/);
+    expect(kt).toContain('RECEIVER_NOT_EXPORTED');
   });
 
   test('TC-444 [T-33] tasti del volume attivi nello Shell solo in turno, senza SOS aperto, e invio dalla coda', () => {
-    expect(read('apps/mobile/src/Shell.tsx')).toMatch(/useVolumeSos\(onDuty && !liveSos && section === 'operator'\)/);
+    expect(read('apps/mobile/src/Shell.tsx')).toMatch(/const volumeSos = useVolumeSos\(onDuty && !liveSos && section === 'operator'\)/);
     const v = read('apps/mobile/src/sos/volume.ts');
     expect(v).toMatch(/enqueue\(\s*'send_sos'/);
     expect(v).toMatch(/readFixOnce\(5_000\)/);
+    // a schermo acceso prima "Stai attivando SOS": si manda solo con Invia SOS (D-74, Andrea 08/12)
+    expect(v).toMatch(/if \(p\.screenOn\) \{\s*Vibration\.vibrate\(200\);\s*open\(true\);\s*\} else \{\s*void send\.current/);
+    expect(v).toMatch(/\(p\.screenOn \? countOn : countOff\)\(now\)/);
+    // schermata aperta ma i tasti continuano: altre 4 pressioni entro 5 s mandano comunque (Andrea 08/12)
+    expect(v).toMatch(/if \(pending\.current\(now\)\) \{\s*open\(false\);\s*void send\.current/);
+    expect(read('apps/mobile/src/Shell.tsx')).toContain('<VolumeConfirm v={volumeSos} />');
+    const ui = read('apps/mobile/src/sos/VolumeConfirm.tsx');
+    expect(ui).toContain("t('sos.volumeTitle')");
+    expect(ui).toMatch(/label=\{t\('sos\.volumeSend'\)\} onPress=\{v\.confirm\}/);
+    expect(ui).toMatch(/label=\{t\('common\.cancel'\)\} onPress=\{v\.cancel\}/);
   });
 });

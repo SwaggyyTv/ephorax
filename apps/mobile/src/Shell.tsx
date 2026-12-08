@@ -9,6 +9,7 @@ import { useLiveSosPosition } from './sos/live';
 import { loadMine, mineKey, mineRefetch } from './sos/mine';
 import { syncSosService } from './sos/service';
 import { useVolumeSos } from './sos/volume';
+import { VolumeConfirm } from './sos/VolumeConfirm';
 import { startTab, tabsFor, type Tab } from './nav';
 import { listenPushTaps, syncPushToken } from './notifiche/push';
 import { loadService, serviceKey } from './servizio/data';
@@ -45,8 +46,9 @@ export function Shell() {
     void syncSosService({ onDuty, sosOpen: !!liveSos });
   }, [onDuty, !!liveSos]);
   useEffect(() => () => void syncSosService({ onDuty: false, sosOpen: false }), []);
-  // D-69: 4 pressioni dei tasti del volume mandano l'SOS durante il turno (solo APK; con un SOS aperto non servono)
-  useVolumeSos(onDuty && !liveSos && section === 'operator');
+  // D-69: 4 pressioni dei tasti del volume mandano l'SOS durante il turno (solo APK; con un SOS aperto non servono);
+  // a schermo acceso prima "Stai attivando SOS" (D-74)
+  const volumeSos = useVolumeSos(onDuty && !liveSos && section === 'operator');
   // badge della scheda Servizio: "da gestire" (08 M-09; T-19), stessi dati della scheda
   const svcShift = nav.isTeamLeader ? (cur.data?.currentShiftId ?? null) : null;
   const svc = useQuery({
@@ -89,6 +91,7 @@ export function Shell() {
         active={tabs.includes(active) ? active : tabs[0]!}
         onSelect={(t) => router.replace(`/${t}`)}
       />
+      <VolumeConfirm v={volumeSos} />
     </View>
   );
 }

@@ -17,6 +17,7 @@ next-env.d.ts
 .wrangler/
 apps/mobile/android/
 apps/mobile/ios/
+apps/mobile/modules/*/android/build/
 .maestro-out/
 
 # Firebase (FCM): solo come variabile di EAS, mai nel repository (T-36)
