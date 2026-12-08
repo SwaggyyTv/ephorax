@@ -97,12 +97,22 @@ jobs:
       maestro: ${{ steps.need.outputs.maestro }}
     steps:
       - uses: actions/checkout@v5
+        with: { fetch-depth: 0 } # serve il commit di prima per vedere quali file sono cambiati
       - uses: pnpm/action-setup@v5
       - uses: actions/setup-node@v5
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
+      # Maestro solo se il push tocca app, pacchetti, database/funzioni o gli script dei test (08/12/2026: una riga di un
+      # controllo non deve costare 12 minuti di emulatori). A mano (workflow_dispatch) gira sempre.
       - id: need
-        run: echo "maestro=$(node -e "import('./scripts/needs.mjs').then(m=>console.log(m.needs('gate','maestro')))")" >> $GITHUB_OUTPUT
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "${{ github.event_name }}" = push ] && [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            CH=$(git diff --name-only "$BEFORE" HEAD | grep -E '^(apps/mobile/|packages/|supabase/|e2e-support/|scripts/(test-run|test-gate|needs|maestro)|package\.json|pnpm-lock\.yaml)' || true)
+            if [ -z "$CH" ]; then echo "Maestro saltato: nessun file dell'app cambiato"; echo "maestro=false" >> $GITHUB_OUTPUT; exit 0; fi
+          fi
+          echo "maestro=$(node -e "import('./scripts/needs.mjs').then(m=>console.log(m.needs('gate','maestro')))")" >> $GITHUB_OUTPUT
       # APK già costruito con gli stessi sorgenti dell'app: si riusa (la build costa ~8-19 minuti). Le modifiche solo a
       # test, SQL o pannello non lo ricostruiscono; la chiave cambia con codice, pacchetti, configurazione e script.
       - if: steps.need.outputs.maestro == 'true'
