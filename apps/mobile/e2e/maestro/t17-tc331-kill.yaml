@@ -27,4 +27,7 @@ tags: [T-17]
 - extendedWaitUntil:
     notVisible: { id: "queue-badge" }
     timeout: 60000
-- assertVisible: "In pausa"
+# dopo l'invio Timbra ricarica lo stato dal server: a freddo può volerci qualche secondo (CI del 09/12/2026)
+- extendedWaitUntil:
+    visible: "In pausa"
+    timeout: 30000
