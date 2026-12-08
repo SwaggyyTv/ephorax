@@ -13,6 +13,5 @@ tags: [T-33]
 # nessuno tocca lo schermo ma le pressioni continuano: altre 4 entro 5 s (D-74, Andrea 08/12)
 - runScript: { file: _lib/ctl.js, env: { CTL: "${MAESTRO_CTL}", P: "/volume?keys=down,down,down,down" } }
 - assertNotVisible: { id: "sos-volume-confirm" }
-- extendedWaitUntil:
-    visible: 'Il tuo SOS è attivo\.'
-    timeout: 30000
+# la riga sta in fondo alla card dell'SOS, sotto lo schermo dell'emulatore: si scorre (CI 08/12)
+- scrollUntilVisible: { element: 'Il tuo SOS è attivo\.', timeout: 30000 }

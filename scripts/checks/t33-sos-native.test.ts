@@ -96,6 +96,12 @@ describe('T-33 SOS nativo (D-69 S-4, S-7)', () => {
     // musica di un'altra app: il volume non si tocca
     expect(kt).toMatch(/if \(!am\.isMusicActive\) \{/);
     expect(kt).toContain('RECEIVER_NOT_EXPORTED');
+    // a schermo acceso con Ephorax davanti i tasti si leggono dalla finestra dell'app (KeyTap), il volume cambia come
+    // sempre; il cambio di volume conta solo quando la finestra dell'app non ha il fuoco (conferma aperta)
+    expect(kt).toMatch(/if \(interactive && foreground\) tap\(\) else untap\(\)/);
+    expect(kt).toMatch(/return orig\.dispatchKeyEvent\(e\)/);
+    expect(kt).toMatch(/if \(!byKeys\(\)\) repeat/);
+    expect(kt).toMatch(/hasWindowFocus\(\)/);
   });
 
   test('TC-444 [T-33] tasti del volume attivi nello Shell solo in turno, senza SOS aperto, e invio dalla coda', () => {

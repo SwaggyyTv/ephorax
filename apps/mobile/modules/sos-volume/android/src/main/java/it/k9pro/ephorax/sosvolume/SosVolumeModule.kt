@@ -11,6 +11,11 @@
 // valore: con pressioni rapide su e giù se ne perdono). Per sentire anche le pressioni a volume massimo o minimo, il
 // volume multimediale si porta a metà e ci si rimette dopo ogni pressione; quando la sessione si spegne torna quello di
 // prima. Se sta suonando musica di un'altra app i tasti restano suoi e il volume non si tocca.
+// Con lo schermo acceso e Ephorax davanti le pressioni si contano anche direttamente dalla finestra dell'app (un evento
+// per tasto, il volume cambia come sempre): il cambio di volume non basta, perché la prima o le prime due pressioni
+// servono ad Android solo per mostrare il pannello del volume e su un telefono lento se ne perdono due (CI 08/12/2026).
+// Quando la finestra dell'app non ha il fuoco (per esempio "Stai attivando SOS" è aperta, che è un'altra finestra) si
+// torna al cambio di volume.
 // Il processo resta vivo grazie al servizio SOS in primo piano (S-7). Il conteggio delle pressioni è nel JS
 // (src/sos/volumeCount.ts).
 package it.k9pro.ephorax.sosvolume
@@ -27,6 +32,8 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
+import android.view.KeyEvent
+import android.view.Window
 import androidx.core.os.bundleOf
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -43,6 +50,7 @@ class SosVolumeModule : Module() {
   private var last = 0 // volume multimediale alla lettura precedente
   private var interactive = true // schermo acceso
   private var foreground = false // Ephorax davanti
+  private var tapped: Window? = null // finestra dell'attività con KeyTap
   private val poll = object : Runnable {
     override fun run() {
       check()
@@ -97,9 +105,43 @@ class SosVolumeModule : Module() {
   private fun update() {
     val s = session ?: return
     val want = !interactive || foreground
+    if (interactive && foreground) tap() else untap()
     if (want == s.isActive) return
     if (want) activate() else deactivate()
   }
+
+  /** Tasti del volume letti dalla finestra dell'attività (schermo acceso, Ephorax davanti). */
+  private inner class KeyTap(val orig: Window.Callback) : Window.Callback by orig {
+    override fun dispatchKeyEvent(e: KeyEvent): Boolean {
+      if (e.action == KeyEvent.ACTION_DOWN && interactive && foreground && session?.isActive == true) {
+        when (e.keyCode) {
+          KeyEvent.KEYCODE_VOLUME_UP -> press(1)
+          KeyEvent.KEYCODE_VOLUME_DOWN -> press(-1)
+        }
+      }
+      return orig.dispatchKeyEvent(e) // il volume cambia come sempre
+    }
+  }
+
+  private fun press(dir: Int) = sendEvent("onPress", bundleOf("direction" to dir, "screenOn" to interactive))
+
+  private fun tap() {
+    val w = appContext.currentActivity?.window ?: return
+    if (tapped === w && w.callback is KeyTap) return
+    untap()
+    val cb = w.callback ?: return
+    w.callback = KeyTap(cb)
+    tapped = w
+  }
+
+  private fun untap() {
+    val w = tapped ?: return
+    (w.callback as? KeyTap)?.let { w.callback = it.orig }
+    tapped = null
+  }
+
+  /** Le pressioni arrivano già da KeyTap: la finestra dell'app ha il fuoco. */
+  private fun byKeys() = interactive && foreground && tapped?.decorView?.hasWindowFocus() == true
 
   private fun activate() {
     val am = audio ?: return
@@ -131,14 +173,16 @@ class SosVolumeModule : Module() {
     val value = am.getStreamVolume(AudioManager.STREAM_MUSIC)
     if (value == last) return
     val dir = if (value > last) 1 else -1
-    // più passi tra due letture (tasto tenuto premuto): una pressione per passo
-    repeat(Math.abs(value - last)) { sendEvent("onPress", bundleOf("direction" to dir, "screenOn" to interactive)) }
+    // più passi tra due letture (tasto tenuto premuto): una pressione per passo; con la finestra dell'app a fuoco le
+    // pressioni le ha già contate KeyTap
+    if (!byKeys()) repeat(Math.abs(value - last)) { press(dir) }
     if (!am.isMusicActive) am.setStreamVolume(AudioManager.STREAM_MUSIC, mid, 0)
     last = am.getStreamVolume(AudioManager.STREAM_MUSIC)
   }
 
   private fun stop() {
     main.removeCallbacks(poll)
+    untap()
     val ctx = appContext.reactContext
     receiver?.let { r -> ctx?.let { runCatching { it.unregisterReceiver(r) } } }
     receiver = null

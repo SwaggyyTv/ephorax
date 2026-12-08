@@ -19,6 +19,5 @@ tags: [T-33]
 - runScript: { file: _lib/ctl.js, env: { CTL: "${MAESTRO_CTL}", P: "/volume?keys=down,down,down,down&wait=11000" } }
 - assertVisible: { id: "sos-volume-confirm" }
 - tapOn: "Invia SOS"
-- extendedWaitUntil:
-    visible: 'Il tuo SOS è attivo\.'
-    timeout: 30000
+# la riga sta in fondo alla card dell'SOS, sotto lo schermo dell'emulatore: si scorre (CI 08/12)
+- scrollUntilVisible: { element: 'Il tuo SOS è attivo\.', timeout: 30000 }

@@ -13,7 +13,8 @@ tags: [T-17]
 - runFlow: { file: _lib/now.yaml, env: { NOW: "2026-11-26 07:45" } }
 - tapOn: "Pausa"
 - assertVisible: { id: "queue-badge", text: "In coda: 2 azioni.*" }
-- killApp
+# killApp non basta più: il servizio in primo piano "SOS pronto" (S-7) tiene vivo il processo; stopApp lo chiude del tutto
+- stopApp
 - launchApp: { stopApp: false }
 - tapOn: { id: "tab-timbra", optional: true }
 - assertVisible: { id: "queue-badge", text: "In coda: 2 azioni.*" }

@@ -1,6 +1,6 @@
 // TC-444 [T-33] D-69 tasti del volume: 4 pressioni entro 3 s mandano l'SOS (D-74).
 import { describe, expect, test } from 'vitest';
-import { CONFIRM_WINDOW_MS, COOLDOWN_MS, pressCounter, PRESSES_SCREEN_ON, WINDOW_MS } from '../sos/volumeCount';
+import { CONFIRM_WINDOW_MS, COOLDOWN_MS, pressCounter, PRESSES_CONFIRM, WINDOW_MS } from '../sos/volumeCount';
 
 const run = (times: number[]) => {
   const c = pressCounter();
@@ -43,9 +43,14 @@ describe('TC-444 [T-33] "Stai attivando SOS" aperta e i tasti continuano (D-74, 
   });
 });
 
-describe('TC-444 [T-33] schermo acceso: la prima pressione apre solo il pannello del volume', () => {
-  test('3 cambi di volume entro 3 s (= 4 pressioni) aprono la conferma', () => {
-    const c = pressCounter(WINDOW_MS, COOLDOWN_MS, PRESSES_SCREEN_ON);
+describe('TC-444 [T-33] schermo acceso', () => {
+  test('con Ephorax davanti i tasti arrivano uno per uno: 4 pressioni entro 3 s aprono la conferma, 3 no', () => {
+    const c = pressCounter(WINDOW_MS, COOLDOWN_MS);
+    expect([0, 300, 600].map((t) => c(t))).toEqual([false, false, false]);
+    expect(c(900)).toBe(true);
+  });
+  test('con la conferma aperta si leggono i cambi di volume: la prima pressione apre solo il pannello, ne bastano 3', () => {
+    const c = pressCounter(CONFIRM_WINDOW_MS, 0, PRESSES_CONFIRM);
     expect([0, 500, 1_000].map((t) => c(t))).toEqual([false, false, true]);
   });
 });

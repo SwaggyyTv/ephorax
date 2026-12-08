@@ -6,9 +6,11 @@ export const COOLDOWN_MS = 10_000;
 // "Stai attivando SOS" aperta e i tasti continuano: altre 4 pressioni entro 5 s mandano l'SOS anche senza toccare
 // Invia SOS (Andrea 08/12/2026: se non risponde ma le pressioni continuano, manda comunque; 5 s scelta di sviluppo)
 export const CONFIRM_WINDOW_MS = 5_000;
-// A schermo acceso Android usa la prima pressione solo per mostrare il pannello del volume (il volume non cambia e
-// l'app non la vede): 4 pressioni fisiche = 3 cambi di volume (trovato con TC-446).
-export const PRESSES_SCREEN_ON = PRESSES - 1;
+// Con "Stai attivando SOS" aperta le pressioni si leggono dal cambio di volume (la schermata è un'altra finestra e i
+// tasti non passano dall'app): Android usa la prima pressione solo per mostrare il pannello del volume, quindi 4
+// pressioni fisiche = 3 cambi di volume (trovato con TC-446). Senza la schermata, con Ephorax davanti, i tasti arrivano
+// uno per uno dalla finestra dell'app (modules/sos-volume) e ne servono 4.
+export const PRESSES_CONFIRM = PRESSES - 1;
 
 /** Contatore delle pressioni: true alla pressione che completa le 4 entro `windowMs` (fuori dalla pausa dopo un invio). */
 export function pressCounter(windowMs = WINDOW_MS, cooldownMs = COOLDOWN_MS, presses = PRESSES) {
