@@ -13,7 +13,7 @@ import { SosVolume } from '../../modules/sos-volume';
 import { useOffline } from '../offline/OfflineProvider';
 import { readFixOnce } from '../timbra/geo';
 import { mineKey } from './mine';
-import { CONFIRM_WINDOW_MS, pressCounter } from './volumeCount';
+import { CONFIRM_WINDOW_MS, COOLDOWN_MS, pressCounter, PRESSES_SCREEN_ON, WINDOW_MS } from './volumeCount';
 
 export interface VolumeSos {
   /** schermata "Stai attivando SOS" aperta (4 pressioni a schermo acceso) */
@@ -30,7 +30,7 @@ export function useVolumeSos(enabled: boolean): VolumeSos {
   // contatore delle pressioni con la schermata aperta (null = schermata chiusa)
   const pending = useRef<((now: number) => boolean) | null>(null);
   const open = (on: boolean) => {
-    pending.current = on ? pressCounter(CONFIRM_WINDOW_MS, 0) : null;
+    pending.current = on ? pressCounter(CONFIRM_WINDOW_MS, 0, PRESSES_SCREEN_ON) : null;
     setConfirming(on);
   };
   const send = useRef<(at: Date) => Promise<void>>(async () => undefined);
@@ -50,7 +50,9 @@ export function useVolumeSos(enabled: boolean): VolumeSos {
   useEffect(() => {
     if (!enabled) open(false);
     if (!enabled || !SosVolume) return;
-    const count = pressCounter();
+    // a schermo acceso la prima pressione apre solo il pannello del volume: se ne vedono 3 su 4 (volumeCount.ts)
+    const countOff = pressCounter();
+    const countOn = pressCounter(WINDOW_MS, COOLDOWN_MS, PRESSES_SCREEN_ON);
     const sub = SosVolume.addListener('onPress', (p) => {
       const now = Date.now();
       if (pending.current) {
@@ -61,7 +63,7 @@ export function useVolumeSos(enabled: boolean): VolumeSos {
         }
         return;
       }
-      if (!count(now)) return;
+      if (!(p.screenOn ? countOn : countOff)(now)) return;
       if (p.screenOn) {
         Vibration.vibrate(200);
         open(true);
