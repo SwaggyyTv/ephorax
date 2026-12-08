@@ -1,7 +1,7 @@
 'use client';
 // Porta del pannello: A-01 Login, configurazione e verifica MFA, poi la struttura con barra laterale (09).
 import { authRedirect, passwordProblem, t, TID, type AuthLinkKind } from '@ephorax/shared';
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { AuthProvider, useAuth, type Enrollment } from './auth';
 import { Shell } from './Shell';
 import { supabase } from './supabase';
@@ -17,11 +17,23 @@ function Logo() {
   );
 }
 
+const RETRY_S = 60; // Supabase Auth: un'email di link ogni 60 s per utente (smtp_max_frequency)
+
 function Login({ blocked, badCredentials }: { blocked?: boolean; badCredentials?: boolean }) {
-  const { signIn, passwordLink } = useAuth();
+  const { signIn, passwordLink, passwordSet } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
+  const [missing, setMissing] = useState(false);
+  // D-78: link nuovo (dal link scaduto) o Password dimenticata?: sempre lo stesso riscontro, poi 60 s di attesa
+  const [sentAt, setSentAt] = useState<number | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  const left = sentAt ? Math.max(0, RETRY_S - Math.floor((now - sentAt) / 1000)) : 0;
+  useEffect(() => {
+    if (!left) return;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [left > 0]);
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (busy) return;
@@ -29,56 +41,90 @@ function Login({ blocked, badCredentials }: { blocked?: boolean; badCredentials?
     await signIn(email, password);
     setBusy(false);
   };
-  // D-78: dal link scaduto si chiede da soli un link nuovo; la risposta è sempre la stessa
-  const [linkSent, setLinkSent] = useState(false);
-  const newLink = async () => {
-    if (busy || !email.trim()) return;
+  const askLink = async (how: 'new' | 'forgot') => {
+    const to = email.trim();
+    setMissing(!to);
+    if (!to || busy || left) return;
     setBusy(true);
-    await supabase().functions.invoke('request-link', { body: { email: email.trim() } }).catch(() => undefined);
+    if (how === 'new')
+      await supabase()
+        .functions.invoke('request-link', { body: { email: to } })
+        .catch(() => undefined);
+    else
+      await supabase().auth.resetPasswordForEmail(to, { redirectTo: authRedirect(window.location.origin, 'recovery') });
     setBusy(false);
-    setLinkSent(true);
+    setSentAt(Date.now());
+    setNow(Date.now());
   };
-  const forgot = async () => {
-    if (email.trim())
-      await supabase().auth.resetPasswordForEmail(email.trim(), { redirectTo: authRedirect(window.location.origin, 'recovery') });
-  };
+  const expired = passwordLink.expired;
+  const sent = sentAt ? (
+    <p className="notice" role="status">
+      {t('login.setPassword.newLinkSent')} {left ? t('login.setPassword.retryIn', { s: left }) : null}
+    </p>
+  ) : null;
   return (
     <main className="auth">
-      <form className="auth-card" onSubmit={submit}>
+      <form className="auth-card" noValidate={expired} onSubmit={expired ? (e) => (e.preventDefault(), void askLink('new')) : submit}>
         <Logo />
         {blocked ? (
           <p className="notice" role="alert">
             {t('admin.operatorBlocked')}
           </p>
         ) : null}
-        {passwordLink.expired ? (
+        {expired ? (
           <p className="error" role="alert">
             {t('login.setPassword.expired')}
           </p>
         ) : null}
         <label className="field">
           {t('login.email')}
-          <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <input
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            autoFocus={expired}
+          />
         </label>
-        {passwordLink.expired ? (
+        {missing ? <p className="error">{t('login.emailMissing')}</p> : null}
+        {expired ? (
           <>
-            <button className="btn btn-secondary" type="button" onClick={newLink} disabled={busy}>
+            <button className="btn btn-primary" type="submit" disabled={busy || left > 0}>
               {t('login.setPassword.newLink')}
             </button>
-            {linkSent ? <p className="notice">{t('login.setPassword.newLinkSent')}</p> : null}
+            {sent}
+            <button className="btn btn-link" type="button" onClick={passwordSet}>
+              {t('login.backToLogin')}
+            </button>
           </>
-        ) : null}
-        <label className="field">
-          {t('login.password')}
-          <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-        </label>
-        {badCredentials ? <p className="error">{t('login.badCredentials')}</p> : null}
-        <button className="btn btn-primary" type="submit" disabled={busy}>
-          {t('login.submit')}
-        </button>
-        <button className="btn btn-link" type="button" onClick={forgot}>
-          {t('login.forgot')}
-        </button>
+        ) : (
+          <>
+            <label className="field">
+              {t('login.password')}
+              <input
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </label>
+            {badCredentials ? <p className="error">{t('login.badCredentials')}</p> : null}
+            <button className="btn btn-primary" type="submit" disabled={busy}>
+              {t('login.submit')}
+            </button>
+            <button
+              className="btn btn-link"
+              type="button"
+              onClick={() => void askLink('forgot')}
+              disabled={busy || left > 0}
+            >
+              {t('login.forgot')}
+            </button>
+            {sent}
+          </>
+        )}
       </form>
     </main>
   );
@@ -108,7 +154,13 @@ function Mfa({ enrollment }: { enrollment?: Enrollment }) {
         {enrollment ? (
           <>
             {/* data-otpauth / data-secret: lo stesso segreto del QR, per chi lo inserisce a mano */}
-            <img className="qr" src={enrollment.qr} alt={t('admin.qrAlt')} data-otpauth={enrollment.uri} data-secret={enrollment.secret} />
+            <img
+              className="qr"
+              src={enrollment.qr}
+              alt={t('admin.qrAlt')}
+              data-otpauth={enrollment.uri}
+              data-secret={enrollment.secret}
+            />
             <p className="secret">{enrollment.secret}</p>
           </>
         ) : null}
@@ -159,14 +211,29 @@ function SetPassword({ kind }: { kind: AuthLinkKind }) {
     <main className="auth">
       <form className="auth-card" onSubmit={submit}>
         <Logo />
-        <h1 className="auth-title">{t(kind === 'invite' ? 'login.setPassword.titleInvite' : 'login.setPassword.titleRecovery')}</h1>
+        <h1 className="auth-title">
+          {t(kind === 'invite' ? 'login.setPassword.titleInvite' : 'login.setPassword.titleRecovery')}
+        </h1>
         <label className="field">
           {t('login.setPassword.new')}
-          <input type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} required autoFocus />
+          <input
+            type="password"
+            autoComplete="new-password"
+            value={pw}
+            onChange={(e) => setPw(e.target.value)}
+            required
+            autoFocus
+          />
         </label>
         <label className="field">
           {t('login.setPassword.again')}
-          <input type="password" autoComplete="new-password" value={again} onChange={(e) => setAgain(e.target.value)} required />
+          <input
+            type="password"
+            autoComplete="new-password"
+            value={again}
+            onChange={(e) => setAgain(e.target.value)}
+            required
+          />
         </label>
         {error ? (
           <p className="error" role="alert">
@@ -187,7 +254,8 @@ function Door({ children }: { children: ReactNode }) {
   // D-77: con la verifica in due passaggi già attiva Supabase cambia la password solo dopo il codice (aal2): prima il
   // codice, poi "Scegli la nuova password". Al primo invito (nessun fattore) la password viene prima dell'attivazione.
   if (phase.kind === 'verify') return <Mfa />;
-  if (passwordLink.kind && !passwordLink.expired && phase.kind !== 'signedOut') return <SetPassword kind={passwordLink.kind} />;
+  if (passwordLink.kind && !passwordLink.expired && phase.kind !== 'signedOut')
+    return <SetPassword kind={passwordLink.kind} />;
   if (phase.kind === 'signedOut') return <Login blocked={phase.blocked} badCredentials={phase.badCredentials} />;
   if (phase.kind === 'enroll') return <Mfa enrollment={phase.enrollment} />;
   return (

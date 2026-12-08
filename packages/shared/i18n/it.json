@@ -326,11 +326,14 @@
       "submit": "Salva e accedi",
       "short": "La password deve avere almeno 10 caratteri.",
       "mismatch": "Le due password non sono uguali.",
-      "expired": "Il link è scaduto. Scrivi la tua email e tocca Mandami un nuovo link.",
+      "expired": "Il link è scaduto o è già stato usato. Scrivi la tua email e tocca Mandami un nuovo link.",
       "newLink": "Mandami un nuovo link",
-      "newLinkSent": "Se l'email è di un utente Ephorax, ti arriva un nuovo link entro qualche minuto.",
-      "same": "La nuova password deve essere diversa da quella di prima."
-    }
+      "newLinkSent": "Fatto. Se l'email è di un utente Ephorax, ti arriva un link entro qualche minuto (guarda anche nello spam).",
+      "same": "La nuova password deve essere diversa da quella di prima.",
+      "retryIn": "Puoi chiederne un altro tra {{s}} s."
+    },
+    "emailMissing": "Scrivi la tua email.",
+    "backToLogin": "Torna all'accesso"
   },
   "mfa": {
     "prompt": "Inserisci il codice a 6 cifre dell'app di autenticazione.",

@@ -56,10 +56,15 @@ test('D-77 D-78 link scaduto: avviso, poi Mandami un nuovo link → arriva un nu
   const before = await count();
   const err = '#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired';
   await page.goto(`/?link=invite${err}`);
-  await expect(page.getByText(t('Il link è scaduto. Scrivi la tua email e tocca Mandami un nuovo link.'))).toBeVisible();
+  await expect(page.getByText(t('Il link è scaduto o è già stato usato. Scrivi la tua email e tocca Mandami un nuovo link.'))).toBeVisible();
+  await expect(page.getByLabel(t('Password'), { exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: t('Mandami un nuovo link') }).click();
+  await expect(page.getByText(t('Scrivi la tua email.'))).toBeVisible();
   await page.getByLabel(t('Email')).fill(EMAIL);
   await page.getByRole('button', { name: t('Mandami un nuovo link') }).click();
-  await expect(page.getByText(t("Se l'email è di un utente Ephorax, ti arriva un nuovo link entro qualche minuto."))).toBeVisible({ timeout: 20_000 }); // prima chiamata: la funzione parte a freddo
+  await expect(page.getByText(t("Fatto. Se l'email è di un utente Ephorax, ti arriva un link entro qualche minuto (guarda anche nello spam)."))).toBeVisible({ timeout: 20_000 }); // prima chiamata: la funzione parte a freddo
+  await expect(page.getByText(/Puoi chiederne un altro tra \d+ s\./)).toBeVisible();
+  await expect(page.getByRole('button', { name: t('Mandami un nuovo link') })).toBeDisabled();
   await expect.poll(count, { timeout: 15_000 }).toBe(before + 1);
   // fuori dal link scaduto il tasto non c'è
   await page.goto('about:blank');
