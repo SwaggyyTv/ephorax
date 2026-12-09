@@ -84,6 +84,9 @@ Ognuna con: cosa preparo io, cosa fai tu, cosa deve succedere. Le faccio partire
 | MAN-12 | T-34 | computer | con la chiave age stampata, ripristino completo di prova (database e file da R2) su un progetto vuoto | stessi conteggi e stessi file |
 | MAN-13 | T-34 | Android pulito | installi l'APK dal link con "origini sconosciute"; poi alzo `min_android_version` | installazione riuscita; poi foglio "C'è una nuova versione di Ephorax" che non si chiude |
 
+## Admin della CI su staging (09/12/2026)
+TC-273 (controllo di staging nel deploy) entra con un admin solo suo, "Admin CI" (`ci-admin@ephorax.test`), con password e verifica in due passaggi generate a caso: secret `STAGING_ADMIN_EMAIL/PASSWORD/TOTP`, copia in `~/.ephorax-secrets/staging-ci-admin-*.txt`. Il tuo admin di staging è solo tuo: cambiarne la password non rompe più la CI.
+
 ## Prova dello squillo SOS ad app chiusa (S-2b, D-79), 10 minuti
 Serve l'APK nuovo (chiedimi la build) su due Android, con due utenti di staging in servizio (timbratura aperta) sullo stesso turno.
 1. Sul telefono B chiudi Ephorax (scorri via dalle app recenti) e blocca lo schermo.
