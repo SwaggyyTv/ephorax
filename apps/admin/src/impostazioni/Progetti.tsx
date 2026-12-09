@@ -8,6 +8,7 @@ import { useAuth } from '../auth';
 import { supabase } from '../supabase';
 import { LoadError } from '../ui/LoadError';
 import { Modal } from '../ui/Modal';
+import { PlaceSearch } from './PlaceSearch';
 import { ProjectMap } from './ProjectMap';
 
 const COLORS = ['blue', 'purple', 'pink', 'sand', 'sage'] as const;
@@ -213,11 +214,14 @@ function ProjectModal({
         </label>
         <label className="field">
           {t('admin.impostazioni.progetti.location')}
-          <input
+          <PlaceSearch
             value={p.location_name}
-            onChange={(e) => set({ location_name: e.target.value })}
-            required
-            maxLength={80}
+            onChange={(v) => set({ location_name: v })}
+            onPick={(pl) => {
+              set({ location_name: pl.name, lat: pl.lat, lng: pl.lng });
+              setLatText(String(pl.lat));
+              setLngText(String(pl.lng));
+            }}
           />
         </label>
         <ProjectMap

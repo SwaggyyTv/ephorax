@@ -204,3 +204,9 @@ td .chip + .chip { margin-left: 4px; }
 .list-row { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
 .banner { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; }
 .banner > span { flex: 1; }
+/* D-83: suggerimenti degli indirizzi sotto il campo Luogo */
+.place-search { position: relative; }
+.place-search input { width: 100%; }
+.place-hits { position: absolute; z-index: 1000; left: 0; right: 0; top: 100%; margin: 4px 0 0; padding: 4px; list-style: none; background: var(--surface); border-radius: var(--radius-field); box-shadow: var(--shadow-modal); max-height: 240px; overflow-y: auto; }
+.place-hits button { display: block; width: 100%; text-align: left; border: 0; background: transparent; color: var(--ink); padding: 8px 10px; border-radius: 6px; font: inherit; font-size: 13px; cursor: pointer; }
+.place-hits button:hover { background: var(--surface-2); }

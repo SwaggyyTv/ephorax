@@ -1,8 +1,8 @@
 # Intestazioni di sicurezza del pannello (15 Dati; 02 Hosting web: un sito statico non ha middleware). D-25: tile OSM.
-# connect-src: Supabase di staging e produzione; nella prova locale scripts/csp-local.mjs aggiunge l'indirizzo locale.
+# connect-src: Supabase di staging e produzione, Nominatim per i suggerimenti degli indirizzi (D-83); nella prova locale scripts/csp-local.mjs aggiunge l'indirizzo locale.
 /*
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin
   X-Frame-Options: DENY
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://tile.openstreetmap.org; connect-src 'self' https://*.supabase.co wss://*.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://tile.openstreetmap.org; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'

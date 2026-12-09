@@ -32,6 +32,6 @@ test('TC-294 [T-12] modale progetto: clic sulla mappa, cursore del raggio, coord
   await m.getByLabel(t('Longitudine')).blur();
   await expect(map.locator('.leaflet-marker-icon')).toHaveCount(1);
   const allowed = new Set([new URL(baseURL!).host, new URL(stack().API_URL!).host]);
-  const others = [...hosts].filter((h) => !allowed.has(h) && !/(^|\.)tile\.openstreetmap\.org$/.test(h));
+  const others = [...hosts].filter((h) => !allowed.has(h) && !/(^|\.)(tile|nominatim)\.openstreetmap\.org$/.test(h));
   expect(others).toEqual([]);
 });

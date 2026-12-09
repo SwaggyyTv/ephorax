@@ -467,14 +467,15 @@
         "lat": "Latitudine",
         "lng": "Longitudine",
         "active": "Attivo",
-        "mapHint": "Clicca sulla mappa per mettere il punto, oppure scrivi le coordinate.",
+        "mapHint": "Scrivi la via e scegli un suggerimento, oppure clicca sulla mappa o scrivi le coordinate. Il cerchio blu è la zona in cui si può timbrare.",
         "colors": {
           "blue": "Blu",
           "purple": "Viola",
           "pink": "Rosa",
           "sand": "Sabbia",
           "sage": "Salvia"
-        }
+        },
+        "suggestions": "Indirizzi trovati"
       },
       "tipi": {
         "type": "Tipo",
