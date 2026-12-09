@@ -162,6 +162,13 @@ export function Editor({
           {t('admin.calendario.editor.close')}
         </button>
       </div>
+      {/* senza progetti il turno non si può salvare: si dice dove crearli */}
+      {!data.projects.some((p) => p.active) ? (
+        <p className="notice" role="alert">
+          {t('admin.calendario.editor.noProjects')}{' '}
+          <a href="/impostazioni/?tab=progetti">{t('admin.calendario.editor.goProjects')}</a>
+        </p>
+      ) : null}
       <label className="field">
         {t('admin.calendario.editor.project')}
         <select value={d.project_id} onChange={(e) => set({ project_id: e.target.value })}>
