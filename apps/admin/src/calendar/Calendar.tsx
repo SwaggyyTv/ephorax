@@ -209,6 +209,7 @@ export function Calendar() {
           onSaved={(id) => {
             void reload().then((d) => setSide(d?.shifts.some((s) => s.id === id) ? { kind: 'shift', id } : { kind: 'none' }));
           }}
+          onProjectsChanged={reload}
           onReload={async (id) => {
             const d = await reload();
             const s = d?.shifts.find((x) => x.id === id);

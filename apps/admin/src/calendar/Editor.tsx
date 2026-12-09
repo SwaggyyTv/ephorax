@@ -2,9 +2,21 @@
 // A-04 Editor turno (09; campi e regole di 08 M-24). Avvisi ricalcolati con conflicts() locale a ogni modifica (R-11);
 // al salvataggio decide il server (save_shift). Con avvisi: conferma "Salvare con {n} avvisi? Verrà registrato che hai
 // forzato."; STALE: "Il turno è stato modificato da {nome}. Ricarica per vedere le modifiche." con Ricarica. T-14, TC-81, TC-307.
-import { addLocalDays, conflicts, countConflicts, defaultDogFor, errorText, formatRome, romeToUtc, shiftDay, t, type Conflict } from '@ephorax/shared';
+import {
+  addLocalDays,
+  conflicts,
+  countConflicts,
+  defaultDogFor,
+  errorText,
+  formatRome,
+  romeToUtc,
+  shiftDay,
+  t,
+  type Conflict,
+} from '@ephorax/shared';
 import { useMemo, useState } from 'react';
 import { useAuth } from '../auth';
+import { NewProjectModal } from '../impostazioni/Progetti';
 import { Modal } from '../ui/Modal';
 import { lastEditor, RpcError, saveShift, deleteShift, type CalendarData, type Shift } from './data';
 
@@ -41,7 +53,14 @@ export function draftOf(s: Shift): Draft {
 export function conflictsOf(d: Draft, data: CalendarData): Conflict[] {
   const { s, e } = timesOf(d);
   return conflicts(
-    { ...(d.id ? { id: d.id } : {}), projectId: d.project_id, startsAt: s, endsAt: e, requiresK9: d.k9, assignments: d.people.map((p) => ({ profileId: p.profile_id, dogId: p.dog_id })) },
+    {
+      ...(d.id ? { id: d.id } : {}),
+      projectId: d.project_id,
+      startsAt: s,
+      endsAt: e,
+      requiresK9: d.k9,
+      assignments: d.people.map((p) => ({ profileId: p.profile_id, dogId: p.dog_id })),
+    },
     data.ctx,
   );
 }
@@ -60,12 +79,15 @@ export function Editor({
   onClose,
   onSaved,
   onReload,
+  onProjectsChanged,
 }: {
   data: CalendarData;
   initial: Draft;
   onClose(): void;
   onSaved(id: string): void;
   onReload(id: string): Promise<Draft | null>;
+  /** Ricarica i dati del calendario dopo un progetto nuovo creato da qui. */
+  onProjectsChanged(): Promise<unknown>;
 }) {
   const { requireAal2 } = useAuth();
   const [d, setD] = useState<Draft>(initial);
@@ -75,13 +97,16 @@ export function Editor({
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const set = (p: Partial<Draft>) => setD((x) => ({ ...x, ...p }));
+  const [newProject, setNewProject] = useState(false);
 
   const people = data.people.filter((p) => p.active && p.works_shifts);
   const valid = /^\d{4}-\d{2}-\d{2}$/.test(d.day) && /^\d{2}:\d{2}$/.test(d.start) && /^\d{2}:\d{2}$/.test(d.end);
   const list: Conflict[] = useMemo(() => (valid && d.project_id ? conflictsOf(d, data) : []), [d, data, valid]);
   // in modifica contano solo gli avvisi nuovi: quelli che il turno aveva già erano stati accettati (D-45, come save_shift)
   const before = useMemo(() => (initial.id ? conflictsOf(initial, data) : []), [initial, data]);
-  const n = countConflicts(list.filter((c) => !before.some((b) => b.code === c.code && b.profileId === c.profileId && b.text === c.text)));
+  const n = countConflicts(
+    list.filter((c) => !before.some((b) => b.code === c.code && b.profileId === c.profileId && b.text === c.text)),
+  );
 
   function toggle(pid: string, on: boolean) {
     const person = data.people.find((p) => p.id === pid)!;
@@ -89,12 +114,22 @@ export function Editor({
     setD((x) => ({
       ...x,
       people: on
-        ? [...x.people, { profile_id: pid, dog_id: person.is_k9 ? defaultDogFor({ id: pid, personalDogId: own }, { requiresK9: x.k9 }) : null, tl: x.people.length === 0 }]
+        ? [
+            ...x.people,
+            {
+              profile_id: pid,
+              dog_id: person.is_k9 ? defaultDogFor({ id: pid, personalDogId: own }, { requiresK9: x.k9 }) : null,
+              tl: x.people.length === 0,
+            },
+          ]
         : x.people.filter((p) => p.profile_id !== pid),
     }));
   }
   const patch = (pid: string, p: Partial<Draft['people'][number]>) =>
-    setD((x) => ({ ...x, people: x.people.map((y) => (y.profile_id === pid ? { ...y, ...p } : p.tl ? { ...y, tl: false } : y)) }));
+    setD((x) => ({
+      ...x,
+      people: x.people.map((y) => (y.profile_id === pid ? { ...y, ...p } : p.tl ? { ...y, tl: false } : y)),
+    }));
 
   async function save(force: boolean) {
     setErr(null);
@@ -123,7 +158,9 @@ export function Editor({
     } catch (x) {
       setConfirmN(null);
       if (x instanceof RpcError && x.code === 'CONFLICTS') {
-        const w = ((x.detail as { warnings?: Conflict[] } | null)?.warnings ?? []).filter((c) => c.level === 'warning').length;
+        const w = ((x.detail as { warnings?: Conflict[] } | null)?.warnings ?? []).filter(
+          (c) => c.level === 'warning',
+        ).length;
         setConfirmN(w || n || 1);
       } else if (x instanceof RpcError && x.code === 'STALE' && d.id) {
         setStale((await lastEditor(d.id)) ?? t('admin.calendario.editor.someone'));
@@ -165,22 +202,36 @@ export function Editor({
       {/* senza progetti il turno non si può salvare: si dice dove crearli */}
       {!data.projects.some((p) => p.active) ? (
         <p className="notice" role="alert">
-          {t('admin.calendario.editor.noProjects')}{' '}
-          <a href="/impostazioni/?tab=progetti">{t('admin.calendario.editor.goProjects')}</a>
+          {t('admin.calendario.editor.noProjects')}
         </p>
       ) : null}
       <label className="field">
         {t('admin.calendario.editor.project')}
-        <select value={d.project_id} onChange={(e) => set({ project_id: e.target.value })}>
-          {data.projects
-            .filter((p) => p.active || p.id === d.project_id)
-            .map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.code_name}
-              </option>
-            ))}
-        </select>
+        <span className="field-row">
+          <select value={d.project_id} onChange={(e) => set({ project_id: e.target.value })}>
+            {data.projects
+              .filter((p) => p.active || p.id === d.project_id)
+              .map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.code_name}
+                </option>
+              ))}
+          </select>
+          {/* il progetto si crea anche da qui, senza lasciare il turno a metà */}
+          <button className="btn btn-secondary" type="button" onClick={() => setNewProject(true)}>
+            {t('admin.calendario.editor.newProject')}
+          </button>
+        </span>
       </label>
+      {newProject ? (
+        <NewProjectModal
+          onClose={() => setNewProject(false)}
+          onSaved={(id) => {
+            setNewProject(false);
+            void onProjectsChanged().then(() => set({ project_id: id }));
+          }}
+        />
+      ) : null}
       <label className="field">
         {t('admin.calendario.editor.day')}
         <input type="date" value={d.day} onChange={(e) => set({ day: e.target.value })} />
@@ -196,7 +247,12 @@ export function Editor({
         </label>
       </div>
       <label className="check">
-        <input type="checkbox" checked={d.open} onChange={(e) => set({ open: e.target.checked })} aria-describedby="open-hint" />
+        <input
+          type="checkbox"
+          checked={d.open}
+          onChange={(e) => set({ open: e.target.checked })}
+          aria-describedby="open-hint"
+        />
         {t('admin.calendario.editor.open')}
       </label>
       {/* seconda frase fuori dall'etichetta: "fine" non deve dare il nome al campo Fine */}
@@ -214,7 +270,12 @@ export function Editor({
       ))}
       <label className="field">
         {t('admin.calendario.editor.notes')}
-        <input value={d.notes} placeholder={t('admin.calendario.editor.notesPlaceholder')} onChange={(e) => set({ notes: e.target.value })} maxLength={1000} />
+        <input
+          value={d.notes}
+          placeholder={t('admin.calendario.editor.notesPlaceholder')}
+          onChange={(e) => set({ notes: e.target.value })}
+          maxLength={1000}
+        />
       </label>
       <div className="lbl">{t('admin.calendario.editor.operators')}</div>
       <div className="people">
@@ -237,11 +298,16 @@ export function Editor({
                   {p.is_k9 ? (
                     <label className="field field-inline">
                       {t('admin.calendario.editor.dog')}
-                      <select value={sel.dog_id ?? ''} onChange={(e) => patch(p.id, { dog_id: e.target.value || null })}>
+                      <select
+                        value={sel.dog_id ?? ''}
+                        onChange={(e) => patch(p.id, { dog_id: e.target.value || null })}
+                      >
                         <option value="">{t('admin.calendario.editor.noDog')}</option>
                         {dogs.map((g) => (
                           <option key={g.id} value={g.id}>
-                            {g.ownership === 'personal' ? t('admin.calendario.editor.personalDog', { name: g.name }) : g.name}
+                            {g.ownership === 'personal'
+                              ? t('admin.calendario.editor.personalDog', { name: g.name })
+                              : g.name}
                           </option>
                         ))}
                       </select>
@@ -258,7 +324,9 @@ export function Editor({
           );
         })}
       </div>
-      <div className={n ? 'ed-sum warn' : 'ed-sum ok'}>{n ? t('admin.calendario.editor.warn', { n }) : t('admin.calendario.editor.ok')}</div>
+      <div className={n ? 'ed-sum warn' : 'ed-sum ok'}>
+        {n ? t('admin.calendario.editor.warn', { n }) : t('admin.calendario.editor.ok')}
+      </div>
       {stale ? (
         <div className="warn" role="alert">
           {t('admin.calendario.editor.stale', { nome: stale })}{' '}
@@ -273,7 +341,12 @@ export function Editor({
         </div>
       ) : null}
       <div className="modal-actions">
-        <button className={n ? 'btn btn-warn' : 'btn btn-primary'} type="button" disabled={busy} onClick={() => (n ? setConfirmN(n) : void save(false))}>
+        <button
+          className={n ? 'btn btn-warn' : 'btn btn-primary'}
+          type="button"
+          disabled={busy}
+          onClick={() => (n ? setConfirmN(n) : void save(false))}
+        >
           {n ? t('admin.calendario.editor.saveAnyway', { n }) : t('admin.calendario.editor.save')}
         </button>
         {d.id ? (

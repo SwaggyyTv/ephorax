@@ -114,9 +114,8 @@ button { font: inherit; }
 .field-row > * { flex: 1; }
 .project-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
 .project-map { height: 260px; border-radius: var(--radius-field); overflow: hidden; background: var(--surface-2); }
-.project-map .map-tiles { filter: grayscale(1); }
-.project-map .map-radius { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 4 4; fill: var(--ink); fill-opacity: 0.06; }
-.project-map .map-pin { background: var(--ink); border: 2px solid var(--surface); border-radius: 50%; box-sizing: border-box; }
+.project-map .map-radius { stroke: var(--link); stroke-width: 2; fill: var(--link); fill-opacity: 0.18; }
+.project-map .map-pin { background: var(--bad); border: 2px solid var(--surface); border-radius: 50%; box-sizing: border-box; }
 .modal { max-height: calc(100vh - 32px); overflow-y: auto; }
 
 /* ---------- T-14 Calendario (09 A-02, A-03, A-04) ---------- */

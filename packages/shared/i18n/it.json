@@ -619,8 +619,8 @@
         "reload": "Ricarica",
         "someone": "un altro admin",
         "openHint": "La fine indicata è la durata presunta.",
-        "noProjects": "Non c'è ancora nessun progetto attivo. Crealo da Impostazioni → Progetti.",
-        "goProjects": "Apri Progetti"
+        "noProjects": "Non c'è ancora nessun progetto attivo: crealo con Nuovo progetto.",
+        "newProject": "Nuovo progetto"
       }
     },
     "ferie": {

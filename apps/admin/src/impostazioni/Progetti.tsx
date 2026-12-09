@@ -38,7 +38,10 @@ export function Progetti() {
   const reload = useCallback(async () => {
     const sb = supabase();
     const [p, ty] = await Promise.all([
-      sb.from('projects').select('id, code_name, project_type, color, location_name, lat, lng, radius_m, active').order('code_name'),
+      sb
+        .from('projects')
+        .select('id, code_name, project_type, color, location_name, lat, lng, radius_m, active')
+        .order('code_name'),
       sb.from('project_types').select('code, label_it').order('code'),
     ]);
     if (p.error || ty.error) return setError(true);
@@ -57,7 +60,17 @@ export function Progetti() {
         <button
           className="btn btn-primary"
           type="button"
-          onClick={() => setEdit({ code_name: '', project_type: types[0]?.code ?? '', color: 'blue', location_name: '', ...START, radius_m: 150, active: true })}
+          onClick={() =>
+            setEdit({
+              code_name: '',
+              project_type: types[0]?.code ?? '',
+              color: 'blue',
+              location_name: '',
+              ...START,
+              radius_m: 150,
+              active: true,
+            })
+          }
         >
           {t('admin.impostazioni.progetti.new')}
         </button>
@@ -84,7 +97,9 @@ export function Progetti() {
                 <td>{typeLabel(p.project_type)}</td>
                 <td>{p.location_name}</td>
                 <td>{t('admin.impostazioni.progetti.radiusValue', { r: p.radius_m })}</td>
-                <td>{p.active ? t('admin.impostazioni.certificazioni.yes') : t('admin.impostazioni.certificazioni.no')}</td>
+                <td>
+                  {p.active ? t('admin.impostazioni.certificazioni.yes') : t('admin.impostazioni.certificazioni.no')}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -105,7 +120,46 @@ export function Progetti() {
   );
 }
 
-function ProjectModal({ initial, types, onClose, onSaved }: { initial: Project; types: PType[]; onClose(): void; onSaved(): void }) {
+/** Nuovo progetto aperto da fuori (editor del turno, A-02): carica i tipi e restituisce l'id del progetto creato. */
+export function NewProjectModal({ onClose, onSaved }: { onClose(): void; onSaved(id: string): void }) {
+  const [types, setTypes] = useState<PType[] | null>(null);
+  useEffect(() => {
+    void supabase()
+      .from('project_types')
+      .select('code, label_it')
+      .order('code')
+      .then(({ data }) => setTypes((data as PType[] | null) ?? []));
+  }, []);
+  if (!types) return null;
+  return (
+    <ProjectModal
+      initial={{
+        code_name: '',
+        project_type: types[0]?.code ?? '',
+        color: 'blue',
+        location_name: '',
+        ...START,
+        radius_m: 150,
+        active: true,
+      }}
+      types={types}
+      onClose={onClose}
+      onSaved={(id) => id && onSaved(id)}
+    />
+  );
+}
+
+function ProjectModal({
+  initial,
+  types,
+  onClose,
+  onSaved,
+}: {
+  initial: Project;
+  types: PType[];
+  onClose(): void;
+  onSaved(id?: string): void;
+}) {
   const { requireAal2 } = useAuth();
   const [p, setP] = useState<Project>(initial);
   // i campi delle coordinate restano testo mentre si scrive; il punto si sposta quando il numero è valido
@@ -122,10 +176,12 @@ function ProjectModal({ initial, types, onClose, onSaved }: { initial: Project; 
     setErr(null);
     const row = { ...p, code_name: p.code_name.trim(), location_name: p.location_name.trim() };
     const { id, ...fields } = row;
-    const res = id ? await supabase().from('projects').update(fields).eq('id', id) : await supabase().from('projects').insert(fields);
+    const res = id
+      ? await supabase().from('projects').update(fields).eq('id', id)
+      : await supabase().from('projects').insert(fields).select('id').single();
     setBusy(false);
     if (res.error) return setErr(errorText(res.error.code === '42501' ? 'FORBIDDEN' : 'VALIDATION'));
-    onSaved();
+    onSaved(id ?? (res.data as { id: string } | null)?.id);
   }
 
   return (
@@ -157,7 +213,12 @@ function ProjectModal({ initial, types, onClose, onSaved }: { initial: Project; 
         </label>
         <label className="field">
           {t('admin.impostazioni.progetti.location')}
-          <input value={p.location_name} onChange={(e) => set({ location_name: e.target.value })} required maxLength={80} />
+          <input
+            value={p.location_name}
+            onChange={(e) => set({ location_name: e.target.value })}
+            required
+            maxLength={80}
+          />
         </label>
         <ProjectMap
           lat={p.lat}
@@ -201,8 +262,25 @@ function ProjectModal({ initial, types, onClose, onSaved }: { initial: Project; 
         <div className="field">
           <label htmlFor="project-radius">{t('admin.impostazioni.progetti.radius')}</label>
           <div className="field-row">
-            <input type="range" min={25} max={2000} step={5} value={p.radius_m} aria-hidden="true" tabIndex={-1} onChange={(e) => set({ radius_m: Number(e.target.value) })} />
-            <input id="project-radius" type="number" min={25} max={2000} value={p.radius_m} onChange={(e) => set({ radius_m: Number(e.target.value) })} required />
+            <input
+              type="range"
+              min={25}
+              max={2000}
+              step={5}
+              value={p.radius_m}
+              aria-hidden="true"
+              tabIndex={-1}
+              onChange={(e) => set({ radius_m: Number(e.target.value) })}
+            />
+            <input
+              id="project-radius"
+              type="number"
+              min={25}
+              max={2000}
+              value={p.radius_m}
+              onChange={(e) => set({ radius_m: Number(e.target.value) })}
+              required
+            />
           </div>
         </div>
         <label className="check">
